@@ -48,19 +48,20 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.BitSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A {@link HollowTypeReadState} for MAP type records. 
+ * A {@link HollowTypeReadState} for MAP type records.
  */
 public class HollowMapTypeReadState extends HollowTypeReadState implements HollowMapTypeDataAccess {
     private static final Logger LOG = Logger.getLogger(HollowMapTypeReadState.class.getName());
 
     private final HollowMapSampler sampler;
-    
+
     private int maxOrdinal;
 
     private volatile HollowPrimaryKeyValueDeriver keyDeriver;
@@ -97,25 +98,25 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
         this.sampler = new HollowMapSampler(schema.getName(), DisabledSamplingDirector.INSTANCE);
 
         HollowMapTypeReadStateShard newShard = new HollowMapTypeReadStateShard(dataElements, 0);
-        this.shardsVolatile = new HollowMapTypeShardsHolder(new HollowMapTypeReadStateShard[] {newShard});
+        this.shardsVolatile = new HollowMapTypeShardsHolder(new HollowMapTypeReadStateShard[]{newShard});
         this.maxOrdinal = dataElements.maxOrdinal;
     }
 
     @Override
     public void readSnapshot(HollowBlobInput in, ArraySegmentRecycler memoryRecycler, int numShards) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             maxOrdinal = VarInt.readVInt(in);
 
         HollowMapTypeReadStateShard[] newShards = new HollowMapTypeReadStateShard[numShards];
         int shardOrdinalShift = 31 - Integer.numberOfLeadingZeros(numShards);
-        for(int i=0; i<numShards; i++) {
+        for (int i = 0; i < numShards; i++) {
             HollowMapTypeDataElements shardDataElements = new HollowMapTypeDataElements(memoryMode, memoryRecycler);
             shardDataElements.readSnapshot(in);
             newShards[i] = new HollowMapTypeReadStateShard(shardDataElements, shardOrdinalShift);
         }
         shardsVolatile = new HollowMapTypeShardsHolder(newShards);
 
-        if(shardsVolatile.shards.length == 1)
+        if (shardsVolatile.shards.length == 1)
             maxOrdinal = shardsVolatile.shards[0].dataElements.maxOrdinal;
 
         SnapshotPopulatedOrdinalsReader.readOrdinals(in, stateListeners);
@@ -123,24 +124,24 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
     @Override
     public void applyDelta(HollowBlobInput in, HollowSchema schema, ArraySegmentRecycler memoryRecycler, int deltaNumShards) throws IOException {
-        if(shardsVolatile.shards.length > 1)
+        if (shardsVolatile.shards.length > 1)
             maxOrdinal = VarInt.readVInt(in);
 
-        for(int i=0; i<shardsVolatile.shards.length; i++) {
+        for (int i = 0; i < shardsVolatile.shards.length; i++) {
             HollowMapTypeDataElements deltaData = new HollowMapTypeDataElements(memoryMode, memoryRecycler);
             deltaData.readDelta(in);
-            if(stateEngine.isSkipTypeShardUpdateWithNoAdditions() && deltaData.encodedAdditions.isEmpty()) {
+            if (stateEngine.isSkipTypeShardUpdateWithNoAdditions() && deltaData.encodedAdditions.isEmpty()) {
 
-                if(!deltaData.encodedRemovals.isEmpty())
+                if (!deltaData.encodedRemovals.isEmpty())
                     notifyListenerAboutDeltaChanges(deltaData.encodedRemovals, deltaData.encodedAdditions, i, shardsVolatile.shards.length);
 
                 HollowMapTypeDataElements currentData = shardsVolatile.shards[i].dataElements;
                 GapEncodedVariableLengthIntegerReader oldRemovals = currentData.encodedRemovals == null ? GapEncodedVariableLengthIntegerReader.EMPTY_READER : currentData.encodedRemovals;
-                if(oldRemovals.isEmpty()) {
+                if (oldRemovals.isEmpty()) {
                     currentData.encodedRemovals = deltaData.encodedRemovals;
                     oldRemovals.destroy();
                 } else {
-                    if(!deltaData.encodedRemovals.isEmpty()) {
+                    if (!deltaData.encodedRemovals.isEmpty()) {
                         currentData.encodedRemovals = GapEncodedVariableLengthIntegerReader.combine(oldRemovals, deltaData.encodedRemovals, memoryRecycler);
                         oldRemovals.destroy();
                     }
@@ -164,7 +165,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
             stateEngine.getMemoryRecycler().swap();
         }
 
-        if(shardsVolatile.shards.length == 1)
+        if (shardsVolatile.shards.length == 1)
             maxOrdinal = shardsVolatile.shards[0].dataElements.maxOrdinal;
     }
 
@@ -178,7 +179,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
     public static void discardType(HollowBlobInput in, int numShards, boolean delta) throws IOException {
         HollowMapTypeDataElements.discardFromInput(in, numShards, delta);
-        if(!delta)
+        if (!delta)
             SnapshotPopulatedOrdinalsReader.discardOrdinals(in);
     }
 
@@ -200,7 +201,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
 
             size = shard.size(ordinal >> shard.shardOrdinalShift);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return size;
     }
@@ -229,14 +230,14 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
                 startBucket = shard.dataElements.getStartBucket(shardOrdinal);
                 endBucket = shard.dataElements.getEndBucket(shardOrdinal);
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             valueOrdinal = shard.get(hashCode, startBucket, endBucket, keyOrdinal);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return valueOrdinal;
     }
-    
+
     @Override
     public int findKey(int ordinal, Object... hashKey) {
         sampler.recordGet();
@@ -245,12 +246,12 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
         HollowMapTypeReadStateShard shard;
         int shardOrdinal;
 
-        if(keyDeriver == null)
+        if (keyDeriver == null)
             return ORDINAL_NONE;
-        
+
         FieldType fieldTypes[] = keyDeriver.getFieldTypes();
-        
-        if(hashKey.length != fieldTypes.length)
+
+        if (hashKey.length != fieldTypes.length)
             return ORDINAL_NONE;
 
         int hashCode = SetMapKeyHasher.hash(hashKey, keyDeriver.getFieldTypes());
@@ -266,35 +267,35 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
                 startBucket = shard.dataElements.getStartBucket(shardOrdinal);
                 endBucket = shard.dataElements.getEndBucket(shardOrdinal);
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             long bucket = startBucket + (hashCode & (endBucket - startBucket - 1));
             int bucketKeyOrdinal = shard.dataElements.getBucketKeyByAbsoluteIndex(bucket);
 
-            while(bucketKeyOrdinal != shard.dataElements.emptyBucketKeyValue) {
-                if(readWasUnsafe(shardsHolder, ordinal, shard))
+            while (bucketKeyOrdinal != shard.dataElements.emptyBucketKeyValue) {
+                if (readWasUnsafe(shardsHolder, ordinal, shard))
                     continue threadsafe;
 
-                if(keyDeriver.keyMatches(bucketKeyOrdinal, hashKey)) {
+                if (keyDeriver.keyMatches(bucketKeyOrdinal, hashKey)) {
                     return bucketKeyOrdinal;
                 }
 
                 bucket++;
-                if(bucket == endBucket)
+                if (bucket == endBucket)
                     bucket = startBucket;
                 bucketKeyOrdinal = shard.dataElements.getBucketKeyByAbsoluteIndex(bucket);
             }
 
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return ORDINAL_NONE;
     }
 
     @Override
     public int findValue(int ordinal, Object... hashKey) {
-        return (int)findEntry(ordinal, hashKey);
+        return (int) findEntry(ordinal, hashKey);
     }
-    
+
     @Override
     public long findEntry(int ordinal, Object... hashKey) {
         sampler.recordGet();
@@ -303,12 +304,12 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
         HollowMapTypeReadStateShard shard;
         int shardOrdinal;
 
-        if(keyDeriver == null)
+        if (keyDeriver == null)
             return -1L;
-        
+
         FieldType fieldTypes[] = keyDeriver.getFieldTypes();
-        
-        if(hashKey.length != fieldTypes.length)
+
+        if (hashKey.length != fieldTypes.length)
             return -1L;
 
         int hashCode = SetMapKeyHasher.hash(hashKey, keyDeriver.getFieldTypes());
@@ -324,30 +325,30 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
                 startBucket = shard.dataElements.getStartBucket(shardOrdinal);
                 endBucket = shard.dataElements.getEndBucket(shardOrdinal);
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             long bucket = startBucket + (hashCode & (endBucket - startBucket - 1));
             int bucketKeyOrdinal = shard.dataElements.getBucketKeyByAbsoluteIndex(bucket);
 
-            while(bucketKeyOrdinal != shard.dataElements.emptyBucketKeyValue) {
-                if(readWasUnsafe(shardsHolder, ordinal, shard))
+            while (bucketKeyOrdinal != shard.dataElements.emptyBucketKeyValue) {
+                if (readWasUnsafe(shardsHolder, ordinal, shard))
                     continue threadsafe;
 
-                if(keyDeriver.keyMatches(bucketKeyOrdinal, hashKey)) {
+                if (keyDeriver.keyMatches(bucketKeyOrdinal, hashKey)) {
                     long valueOrdinal = shard.dataElements.getBucketValueByAbsoluteIndex(bucket);
-                    if(readWasUnsafe(shardsHolder, ordinal, shard))
+                    if (readWasUnsafe(shardsHolder, ordinal, shard))
                         continue threadsafe;
 
-                    return (long)bucketKeyOrdinal << 32 | valueOrdinal;
+                    return (long) bucketKeyOrdinal << 32 | valueOrdinal;
                 }
 
                 bucket++;
-                if(bucket == endBucket)
+                if (bucket == endBucket)
                     bucket = startBucket;
                 bucketKeyOrdinal = shard.dataElements.getBucketKeyByAbsoluteIndex(bucket);
             }
 
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return -1L;
     }
@@ -356,7 +357,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     public HollowMapEntryOrdinalIterator potentialMatchOrdinalIterator(int ordinal, int hashCode) {
         sampler.recordGet();
 
-        if(size(ordinal) == 0)
+        if (size(ordinal) == 0)
             return EmptyMapOrdinalIterator.INSTANCE;
         return new PotentialMatchHollowMapEntryOrdinalIteratorImpl(ordinal, this, hashCode);
     }
@@ -365,7 +366,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     public HollowMapEntryOrdinalIterator ordinalIterator(int ordinal) {
         sampler.recordIterator();
 
-        if(size(ordinal) == 0)
+        if (size(ordinal) == 0)
             return EmptyMapOrdinalIterator.INSTANCE;
         return new HollowMapEntryOrdinalIteratorImpl(ordinal, this);
     }
@@ -383,9 +384,9 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
                 shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
 
                 absoluteBucketIndex = shard.dataElements.getStartBucket(ordinal >> shard.shardOrdinalShift) + bucketIndex;
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
             bucketValue = shard.relativeBucket(absoluteBucketIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return bucketValue;
     }
@@ -399,7 +400,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
 
     @Override
     public HollowMapSchema getSchema() {
-        return (HollowMapSchema)schema;
+        return (HollowMapSchema) schema;
     }
 
     @Override
@@ -411,7 +412,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     public void setSamplingDirector(HollowSamplingDirector director) {
         sampler.setSamplingDirector(director);
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
         sampler.setFieldSpecificSamplingDirector(fieldSpec, director);
@@ -428,7 +429,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
         final HollowMapTypeReadStateShard[] shards = this.shardsVolatile.shards;
         int numShards = shards.length;
         HollowMapTypeReadStateShard[] newShards = new HollowMapTypeReadStateShard[numShards];
-        for (int i=0;i<numShards;i++) {
+        for (int i = 0; i < numShards; i++) {
             newShards[i] = new HollowMapTypeReadStateShard(null, shards[i].shardOrdinalShift);
         }
         this.shardsVolatile = new HollowMapTypeShardsHolder(newShards);
@@ -437,7 +438,7 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     HollowMapTypeDataElements[] currentDataElements() {
         final HollowMapTypeReadStateShard[] shards = this.shardsVolatile.shards;
         HollowMapTypeDataElements[] elements = new HollowMapTypeDataElements[shards.length];
-        for (int i=0;i<shards.length;i++) {
+        for (int i = 0; i < shards.length; i++) {
             elements[i] = shards[i].dataElements;
         }
         return elements;
@@ -446,12 +447,12 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     @Override
     protected void applyToChecksum(HollowChecksum checksum, HollowSchema withSchema) {
         HollowMapTypeReadStateShard[] shards = this.shardsVolatile.shards;
-        if(!getSchema().equals(withSchema))
+        if (!getSchema().equals(withSchema))
             throw new IllegalArgumentException("HollowMapTypeReadState cannot calculate checksum with unequal schemas: " + getSchema().getName());
-        
+
         BitSet populatedOrdinals = getListener(PopulatedOrdinalListener.class).getPopulatedOrdinals();
 
-        for(int i=0; i<shards.length; i++)
+        for (int i = 0; i < shards.length; i++)
             shards[i].applyShardToChecksum(checksum, populatedOrdinals, i, shards.length);
     }
 
@@ -459,38 +460,38 @@ public class HollowMapTypeReadState extends HollowTypeReadState implements Hollo
     public long getApproximateHeapFootprintInBytes() {
         HollowMapTypeReadStateShard[] shards = this.shardsVolatile.shards;
         long totalApproximateHeapFootprintInBytes = 0;
-        
-        for(int i=0; i<shards.length; i++)
+
+        for (int i = 0; i < shards.length; i++)
             totalApproximateHeapFootprintInBytes += shards[i].getApproximateHeapFootprintInBytes();
-        
+
         return totalApproximateHeapFootprintInBytes;
     }
-    
+
     @Override
     public long getApproximateHoleCostInBytes() {
         HollowMapTypeReadStateShard[] shards = this.shardsVolatile.shards;
         long totalApproximateHoleCostInBytes = 0;
-        
+
         BitSet populatedOrdinals = getPopulatedOrdinals();
 
-        for(int i=0; i<shards.length; i++)
+        for (int i = 0; i < shards.length; i++)
             totalApproximateHoleCostInBytes += shards[i].getApproximateHoleCostInBytes(populatedOrdinals, i, shards.length);
-        
+
         return totalApproximateHoleCostInBytes;
     }
-    
+
     public HollowPrimaryKeyValueDeriver getKeyDeriver() {
         return keyDeriver;
     }
-    
+
     public void buildKeyDeriver() {
-        if(getSchema().getHashKey() != null) {
+        if (getSchema().getHashKey() != null) {
             try {
                 this.keyDeriver = new HollowPrimaryKeyValueDeriver(getSchema().getHashKey(), getStateEngine());
             } catch (FieldPaths.FieldPathException e) {
                 if (e.error == NOT_BINDABLE) {
                     LOG.log(Level.WARNING, "Failed to create a key value deriver for " + getSchema().getHashKey() +
-                        " because a field could not be bound to a type in the state");
+                            " because a field could not be bound to a type in the state");
                 } else {
                     throw e;
                 }

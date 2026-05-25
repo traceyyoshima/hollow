@@ -6,6 +6,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchemaParser;
 import com.netflix.hollow.core.schema.SimpleHollowDataset;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -13,6 +14,7 @@ import java.io.InputStreamReader;
 import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
+
 import org.junit.Test;
 
 public class HollowAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
@@ -67,7 +69,7 @@ public class HollowAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
     public void testGenerateWithPostfixAndPrimitiveTypes() throws Exception {
         runGenerator("MyClassTestAPI", "codegen.api", MyClass.class,
                 builder -> builder.withClassPostfix("Generated").withPackageGrouping()
-                .withHollowPrimitiveTypes(true));
+                        .withHollowPrimitiveTypes(true));
         assertFileDoesNotExist("codegen/api/core/StringGenerated.java");
         assertFileDoesNotExist("codegen/api/StringGenerated.java");
     }
@@ -76,7 +78,7 @@ public class HollowAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
     public void testGenerateWithPostfixAndAggressiveSubstitutions() throws Exception {
         runGenerator("MyClassTestAPI", "codegen.api", MyClass.class,
                 builder -> builder.withClassPostfix("Generated").withPackageGrouping()
-                .withHollowPrimitiveTypes(true).withAggressiveSubstitutions(true));
+                        .withHollowPrimitiveTypes(true).withAggressiveSubstitutions(true));
         assertFileDoesNotExist("codegen/api/core/StringGenerated.java");
         assertFileDoesNotExist("codegen/api/StringGenerated.java");
     }
@@ -93,7 +95,7 @@ public class HollowAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
         String schemaResourcePath = "/hollow_code_gen_test.schema";
 
         // Generate code from schema file
-        runGeneratorFromSchemaFile("TestSchemaAPI", "codegen.api", schemaResourcePath, b->b);
+        runGeneratorFromSchemaFile("TestSchemaAPI", "codegen.api", schemaResourcePath, b -> b);
 
         // Verify valid types exist (types that have complete definitions)
         assertNonEmptyFileExists(Paths.get(sourceFolder, "codegen/api/TopLevelObject.java"));

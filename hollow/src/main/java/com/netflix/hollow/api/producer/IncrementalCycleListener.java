@@ -25,11 +25,11 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Beta API subject to change.
- *
+ * <p>
  * A class should implement {@code IncrementalCycleListener}, if it wants to be notified on start/completion of various stages of the {@link HollowIncrementalProducer}.
  *
- * @deprecated see {@link com.netflix.hollow.api.producer.listener.IncrementalPopulateListener}
  * @see com.netflix.hollow.api.producer.listener.IncrementalPopulateListener
+ * @deprecated see {@link com.netflix.hollow.api.producer.listener.IncrementalPopulateListener}
  */
 @Deprecated
 public interface IncrementalCycleListener extends EventListener {
@@ -38,10 +38,10 @@ public interface IncrementalCycleListener extends EventListener {
      * Called after {@code HollowIncrementalProducer} has completed a cycle normally or abnormally. A {@code SUCCESS} status indicates that the
      * entire cycle was successful and the producer is available to begin another cycle.
      *
-     * @param status IncrementalCycleStatus of this cycle. {@link IncrementalCycleListener.IncrementalCycleStatus#getStatus()} will return {@code SUCCESS}
-     *   when the a new data state has been announced to consumers or when there were no changes to the data.
+     * @param status  IncrementalCycleStatus of this cycle. {@link IncrementalCycleListener.IncrementalCycleStatus#getStatus()} will return {@code SUCCESS}
+     *                when the a new data state has been announced to consumers or when there were no changes to the data.
      * @param elapsed duration of the cycle in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     public void onCycleComplete(IncrementalCycleStatus status, long elapsed, TimeUnit unit);
 
@@ -49,9 +49,9 @@ public interface IncrementalCycleListener extends EventListener {
      * Called after {@code HollowIncrementalProducer} has completed a cycle normally or abnormally. A {@code FAIL} status indicates that the
      * entire cycle failed.
      *
-     * @param status IncrementalCycleStatus of this cycle. {@link IncrementalCycleListener.IncrementalCycleStatus#getStatus()} will return {@code FAIL}
+     * @param status  IncrementalCycleStatus of this cycle. {@link IncrementalCycleListener.IncrementalCycleStatus#getStatus()} will return {@code FAIL}
      * @param elapsed duration of the cycle in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     public void onCycleFail(IncrementalCycleStatus status, long elapsed, TimeUnit unit);
 
@@ -89,6 +89,7 @@ public interface IncrementalCycleListener extends EventListener {
         public Status getStatus() {
             return status;
         }
+
         /**
          *
          * @return the number of records that potentially were added/modified from the dataset.

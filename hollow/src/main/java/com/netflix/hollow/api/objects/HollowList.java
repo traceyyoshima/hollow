@@ -20,6 +20,7 @@ import com.netflix.hollow.api.objects.delegate.HollowListDelegate;
 import com.netflix.hollow.api.objects.delegate.HollowRecordDelegate;
 import com.netflix.hollow.core.read.dataaccess.HollowListTypeDataAccess;
 import com.netflix.hollow.core.schema.HollowListSchema;
+
 import java.util.AbstractList;
 
 /**
@@ -67,6 +68,7 @@ public abstract class HollowList<T> extends AbstractList<T> implements HollowRec
     }
 
     public abstract T instantiateElement(int elementOrdinal);
+
     public abstract boolean equalsElement(int elementOrdinal, Object testObject);
 
     @Override

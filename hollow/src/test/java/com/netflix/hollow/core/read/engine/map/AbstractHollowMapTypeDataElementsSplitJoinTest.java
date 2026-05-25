@@ -11,11 +11,13 @@ import com.netflix.hollow.core.write.HollowMapTypeWriteState;
 import com.netflix.hollow.core.write.HollowMapWriteRecord;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+
 import org.junit.Before;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -55,7 +57,7 @@ public class AbstractHollowMapTypeDataElementsSplitJoinTest extends AbstractHoll
 
             // populate write state with that many ordinals
             HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
-            for(int i=0;i<numKeyValueOrdinals;i++) {
+            for (int i = 0; i < numKeyValueOrdinals; i++) {
                 rec.reset();
                 rec.setLong("longField", i);
                 rec.setString("stringField", "Value" + i);
@@ -69,7 +71,7 @@ public class AbstractHollowMapTypeDataElementsSplitJoinTest extends AbstractHoll
     }
 
     protected void populateWriteStateEngineWithMap(HollowWriteStateEngine writeStateEngine, int[][][] maps) {
-        for(int[][] map : maps) {
+        for (int[][] map : maps) {
             HollowMapWriteRecord rec = new HollowMapWriteRecord();
             for (int[] entry : map) {
                 assertEquals(2, entry.length);    // key value pair
@@ -89,10 +91,10 @@ public class AbstractHollowMapTypeDataElementsSplitJoinTest extends AbstractHoll
         int[][][] maps = new int[numRecords][][];
         Random random = new Random();
         int maxEntries = 10;
-        for (int i=0;i<numRecords;i++) {
+        for (int i = 0; i < numRecords; i++) {
             int numEntries = 1 + random.nextInt(maxEntries);
             maps[i] = new int[numEntries][2];
-            for (int j=0;j<numEntries;j++) {
+            for (int j = 0; j < numEntries; j++) {
                 maps[i][j][0] = (i * maxEntries) + j;
                 maps[i][j][1] = (i * maxEntries) + j + 1;
             }
@@ -102,10 +104,10 @@ public class AbstractHollowMapTypeDataElementsSplitJoinTest extends AbstractHoll
 
     protected void assertDataUnchanged(HollowMapTypeReadState typeState, int[][][] maps) {
         int numMapRecords = maps.length;
-        for(int i=0;i<numMapRecords;i++) {
+        for (int i = 0; i < numMapRecords; i++) {
             Map<Integer, Integer> expected = convertToMap(maps[i]);
             boolean matched = false;
-            for (int mapRecordOridnal=0; mapRecordOridnal<=typeState.maxOrdinal(); mapRecordOridnal++) {
+            for (int mapRecordOridnal = 0; mapRecordOridnal <= typeState.maxOrdinal(); mapRecordOridnal++) {
                 Map<Integer, Integer> actual = new HashMap<>();
                 HollowMapEntryOrdinalIterator iter = typeState.ordinalIterator(mapRecordOridnal);
                 boolean hasMore = iter.next();

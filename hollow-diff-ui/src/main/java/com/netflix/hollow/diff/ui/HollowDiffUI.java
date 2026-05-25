@@ -32,11 +32,13 @@ import com.netflix.hollow.diffview.effigy.HollowRecordDiffUI;
 import com.netflix.hollow.diffview.effigy.pairer.exact.DiffExactRecordMatcher;
 import com.netflix.hollow.diffview.effigy.pairer.exact.ExactRecordMatcher;
 import com.netflix.hollow.tools.diff.HollowDiff;
+
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.apache.velocity.app.VelocityEngine;
 
 public class HollowDiffUI implements HollowRecordDiffUI {
@@ -77,25 +79,25 @@ public class HollowDiffUI implements HollowRecordDiffUI {
         this.matchHints = new HashMap<String, PrimaryKey>();
         this.exactRecordMatcher = new DiffExactRecordMatcher(diff.getEqualityMapping());
     }
-    
+
     public boolean serveRequest(String pageName, HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if("diffrowdata".equals(pageName)) {
+        if ("diffrowdata".equals(pageName)) {
             diffViewOutputGenerator.uncollapseRow(req, resp);
             return true;
-        } else if("collapsediffrow".equals(pageName)) {
+        } else if ("collapsediffrow".equals(pageName)) {
             diffViewOutputGenerator.collapseRow(req, resp);
             return true;
         }
 
         resp.setContentType("text/html");
 
-        if("".equals(pageName) || "overview".equals(pageName)) {
+        if ("".equals(pageName) || "overview".equals(pageName)) {
             render(overviewPage, req, resp);
-        } else if("typediff".equals(pageName)) {
+        } else if ("typediff".equals(pageName)) {
             render(typePage, req, resp);
-        } else if("fielddiff".equals(pageName)) {
+        } else if ("fielddiff".equals(pageName)) {
             render(fieldPage, req, resp);
-        } else if("objectdiff".equals(pageName)) {
+        } else if ("objectdiff".equals(pageName)) {
             render(objectPage, req, resp);
         } else {
             return false;
@@ -136,7 +138,7 @@ public class HollowDiffUI implements HollowRecordDiffUI {
     public CustomHollowEffigyFactory getCustomHollowEffigyFactory(String typeName) {
         return customHollowEffigyFactories.get(typeName);
     }
-    
+
     public void addMatchHint(PrimaryKey matchHint) {
         this.matchHints.put(matchHint.getType(), matchHint);
     }
@@ -145,7 +147,7 @@ public class HollowDiffUI implements HollowRecordDiffUI {
     public Map<String, PrimaryKey> getMatchHints() {
         return matchHints;
     }
-    
+
     @Override
     public ExactRecordMatcher getExactRecordMatcher() {
         return exactRecordMatcher;

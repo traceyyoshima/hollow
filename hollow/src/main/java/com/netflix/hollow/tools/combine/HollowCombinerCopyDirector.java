@@ -21,9 +21,9 @@ import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 /**
  * Specifies specific records (via their ordinals) to include/exclude while copying.
  * <p>
- * 
+ * <p>
  * The most useful implementation of this is likely the {@link HollowCombinerExcludePrimaryKeysCopyDirector}
- * 
+ *
  * @author dkoszewnik
  *
  */
@@ -31,10 +31,10 @@ public interface HollowCombinerCopyDirector {
 
     /**
      * @param typeState the read state
-     * @param ordinal the ordinal to copy
+     * @param ordinal   the ordinal to copy
      * @return whether or not to include the specified ordinal from the supplied {@link HollowTypeReadState} in the output.
-     * If this method returns false, then the copier will not attempt to directly copy the matching record.  However, if 
-     * the matching record is referenced via <i>another</i> record for which this method returns true, then it will still be copied.  
+     * If this method returns false, then the copier will not attempt to directly copy the matching record.  However, if
+     * the matching record is referenced via <i>another</i> record for which this method returns true, then it will still be copied.
      */
     boolean shouldCopy(HollowTypeReadState typeState, int ordinal);
 

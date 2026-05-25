@@ -26,6 +26,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchemaParser;
 import com.netflix.hollow.core.schema.SimpleHollowDataset;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -40,6 +41,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+
 import org.junit.After;
 
 public class AbstractHollowAPIGeneratorTest {
@@ -49,7 +51,7 @@ public class AbstractHollowAPIGeneratorTest {
     private Path metaInfoPath = null;
 
     protected void runGenerator(String apiClassName, String packageName, Class<?> clazz,
-            UnaryOperator<HollowAPIGenerator.Builder> generatorCustomizer) throws Exception {
+                                UnaryOperator<HollowAPIGenerator.Builder> generatorCustomizer) throws Exception {
         setupFolders();
 
         // Run Generator
@@ -58,7 +60,7 @@ public class AbstractHollowAPIGeneratorTest {
                 .withDestination(sourceFolder).build();
         generator.generateSourceFiles();
 
-        if(generator.config.isUseMetaInfo()) {
+        if (generator.config.isUseMetaInfo()) {
             metaInfoPath = generator.config.getMetaInfoPath();
         }
 
@@ -98,11 +100,11 @@ public class AbstractHollowAPIGeneratorTest {
         // Run generator
         com.netflix.hollow.api.codegen.perfapi.HollowPerformanceAPIGenerator generator =
                 com.netflix.hollow.api.codegen.perfapi.HollowPerformanceAPIGenerator.newBuilder()
-                .withDestination(sourceFolder)
-                .withPackageName(packageName)
-                .withAPIClassname(apiClassName)
-                .withDataset(SimpleHollowDataset.fromClassDefinitions(clazz))
-                .build();
+                        .withDestination(sourceFolder)
+                        .withPackageName(packageName)
+                        .withAPIClassname(apiClassName)
+                        .withDataset(SimpleHollowDataset.fromClassDefinitions(clazz))
+                        .build();
         generator.generateSourceFiles();
 
         HollowCodeGenerationCompileUtil.compileSrcFilesAndCheckForBugs(sourceFolder, clazzFolder);
@@ -121,7 +123,7 @@ public class AbstractHollowAPIGeneratorTest {
                 .build();
         generator.generateSourceFiles();
 
-        if(generator.config.isUseMetaInfo()) {
+        if (generator.config.isUseMetaInfo()) {
             metaInfoPath = generator.config.getMetaInfoPath();
         }
 
@@ -129,7 +131,7 @@ public class AbstractHollowAPIGeneratorTest {
     }
 
     protected void runGeneratorFromSchemaFile(String apiClassName, String packageName, String schemaFilePathOrResource,
-            UnaryOperator<HollowAPIGenerator.Builder> generatorCustomizer) throws Exception {
+                                              UnaryOperator<HollowAPIGenerator.Builder> generatorCustomizer) throws Exception {
         setupFolders();
 
         SimpleHollowDataset dataset = readSchemaFile(schemaFilePathOrResource);
@@ -143,7 +145,7 @@ public class AbstractHollowAPIGeneratorTest {
                 .build();
         generator.generateSourceFiles();
 
-        if(generator.config.isUseMetaInfo()) {
+        if (generator.config.isUseMetaInfo()) {
             metaInfoPath = generator.config.getMetaInfoPath();
         }
 
@@ -155,13 +157,13 @@ public class AbstractHollowAPIGeneratorTest {
         SimpleHollowDataset dataset = readSchemaFile(schemaFilePathOrResource);
 
         // Run Generator
-        com.netflix.hollow.api.codegen.perfapi.HollowPerformanceAPIGenerator generator = 
+        com.netflix.hollow.api.codegen.perfapi.HollowPerformanceAPIGenerator generator =
                 com.netflix.hollow.api.codegen.perfapi.HollowPerformanceAPIGenerator.newBuilder()
-                .withDataset(dataset)
-                .withAPIClassname(apiClassName)
-                .withPackageName(packageName)
-                .withDestination(sourceFolder)
-                .build();
+                        .withDataset(dataset)
+                        .withAPIClassname(apiClassName)
+                        .withPackageName(packageName)
+                        .withDestination(sourceFolder)
+                        .build();
 
         generator.generateSourceFiles();
         HollowCodeGenerationCompileUtil.compileSrcFilesAndCheckForBugs(sourceFolder, clazzFolder);

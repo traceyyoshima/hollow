@@ -23,7 +23,7 @@ class HollowListTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Holl
 
     @Override
     public void populateStats() {
-        for(int fromIndex=0;fromIndex<from.length;fromIndex++) {
+        for (int fromIndex = 0; fromIndex < from.length; fromIndex++) {
             int mappedMaxOrdinal = from[fromIndex].maxOrdinal == -1 ? -1 : (from[fromIndex].maxOrdinal * from.length) + fromIndex;
             to.maxOrdinal = Math.max(to.maxOrdinal, mappedMaxOrdinal);
             if (from[fromIndex].bitsPerElement > to.bitsPerElement) {
@@ -33,7 +33,7 @@ class HollowListTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Holl
         }
 
         long totalOfListSizes = 0;
-        for(int ordinal=0;ordinal<=to.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= to.maxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
             if (fromOrdinal > from[fromIndex].maxOrdinal) {
@@ -54,10 +54,10 @@ class HollowListTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Holl
     public void copyRecords() {
         long elementCounter = 0;
 
-        to.listPointerData = FixedLengthDataFactory.get((long)to.bitsPerListPointer * (to.maxOrdinal + 1), to.memoryMode, to.memoryRecycler);
+        to.listPointerData = FixedLengthDataFactory.get((long) to.bitsPerListPointer * (to.maxOrdinal + 1), to.memoryMode, to.memoryRecycler);
         to.elementData = FixedLengthDataFactory.get(to.bitsPerElement * to.totalNumberOfElements, to.memoryMode, to.memoryRecycler);
 
-        for(int ordinal=0;ordinal<=to.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= to.maxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
 
@@ -70,7 +70,7 @@ class HollowListTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Holl
                 to.copyElementsFrom(elementCounter, source, startElement, endElement);
                 elementCounter += numElements;
             }
-            to.listPointerData.setElementValue((long)to.bitsPerListPointer * ordinal, to.bitsPerListPointer, elementCounter);
+            to.listPointerData.setElementValue((long) to.bitsPerListPointer * ordinal, to.bitsPerListPointer, elementCounter);
         }
     }
 }

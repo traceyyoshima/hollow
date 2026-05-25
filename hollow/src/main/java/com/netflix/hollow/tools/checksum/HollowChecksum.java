@@ -21,6 +21,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
+
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Vector;
@@ -43,7 +44,8 @@ public class HollowChecksum {
         return sortedTypeChecksums;
     }
 
-    public HollowChecksum() { }
+    public HollowChecksum() {
+    }
 
     public void applyType(TypeChecksum typeChecksum) {
         if (this.sortedTypeChecksums == null) {
@@ -69,7 +71,7 @@ public class HollowChecksum {
 
     @Override
     public boolean equals(Object other) {
-        if(other instanceof HollowChecksum)
+        if (other instanceof HollowChecksum)
             return ((HollowChecksum) other).currentChecksum == currentChecksum;
         return false;
     }
@@ -86,14 +88,14 @@ public class HollowChecksum {
     public static HollowChecksum forStateEngine(HollowReadStateEngine stateEngine) {
         return forStateEngineWithCommonSchemas(stateEngine, stateEngine);
     }
-    
+
     public static HollowChecksum forStateEngineWithCommonSchemas(HollowReadStateEngine stateEngine, HollowReadStateEngine commonSchemasWithState) {
         final Vector<TypeChecksum> typeChecksums = new Vector<TypeChecksum>();
         SimultaneousExecutor executor = new SimultaneousExecutor(HollowChecksum.class, "checksum-common-schemas");
 
-        for(final HollowTypeReadState typeState : stateEngine.getTypeStates()) {
+        for (final HollowTypeReadState typeState : stateEngine.getTypeStates()) {
             HollowTypeReadState commonSchemasWithType = commonSchemasWithState.getTypeState(typeState.getSchema().getName());
-            if(commonSchemasWithType != null) {
+            if (commonSchemasWithType != null) {
                 final HollowSchema commonSchemasWith = commonSchemasWithType.getSchema();
                 executor.execute(new Runnable() {
                     public void run() {
@@ -113,7 +115,7 @@ public class HollowChecksum {
         Collections.sort(typeChecksums);
 
         HollowChecksum totalChecksum = new HollowChecksum();
-        for(TypeChecksum cksum : typeChecksums) {
+        for (TypeChecksum cksum : typeChecksums) {
             totalChecksum.applyType(cksum);
         }
 
@@ -121,7 +123,7 @@ public class HollowChecksum {
     }
 
 
-    public static class TypeChecksum implements Comparable<TypeChecksum>{
+    public static class TypeChecksum implements Comparable<TypeChecksum> {
         private final String type;
         private final int checksum;
 

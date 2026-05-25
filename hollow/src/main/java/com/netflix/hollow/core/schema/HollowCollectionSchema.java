@@ -19,11 +19,10 @@ package com.netflix.hollow.core.schema;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 
 /**
- * A schema for a Collection record type -- parent class of both {@link HollowListSchema} or a {@link HollowSetSchema} 
- * 
- * @see HollowSchema
- * 
+ * A schema for a Collection record type -- parent class of both {@link HollowListSchema} or a {@link HollowSetSchema}
+ *
  * @author dkoszewnik
+ * @see HollowSchema
  *
  */
 public abstract class HollowCollectionSchema extends HollowSchema {

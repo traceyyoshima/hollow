@@ -33,7 +33,7 @@ public class MultiLinkedElementArray {
     }
 
     public HollowOrdinalIterator iterator(int listIdx) {
-        if((listPointersAndSizes.get(listIdx) & Long.MIN_VALUE) != 0)
+        if ((listPointersAndSizes.get(listIdx) & Long.MIN_VALUE) != 0)
             return new PivotedElementIterator(listIdx);
         return new LinkedElementIterator(listIdx);
     }
@@ -41,34 +41,34 @@ public class MultiLinkedElementArray {
     public void add(int listIdx, int value) {
         long listPtr = listPointersAndSizes.get(listIdx);
 
-        if(listPtr == 0) {
-            listPointersAndSizes.set(listIdx, Long.MIN_VALUE | (long)value << 32);
+        if (listPtr == 0) {
+            listPointersAndSizes.set(listIdx, Long.MIN_VALUE | (long) value << 32);
             return;
         }
 
-        if((listPtr & 0xFFFFFFFFL) == 0) {
+        if ((listPtr & 0xFFFFFFFFL) == 0) {
             listPointersAndSizes.set(listIdx, listPtr | 0x80000000L | value);
             return;
         }
 
-        if((listPtr & Long.MIN_VALUE) != 0) {
+        if ((listPtr & Long.MIN_VALUE) != 0) {
             linkedElements.set(nextLinkedElement, listPtr);
 
-            long newLink = (long)value << 32 | nextLinkedElement;
+            long newLink = (long) value << 32 | nextLinkedElement;
 
             linkedElements.set(++nextLinkedElement, newLink);
 
-            listPtr = (long)(nextLinkedElement++) << 32 | 3;
+            listPtr = (long) (nextLinkedElement++) << 32 | 3;
             listPointersAndSizes.set(listIdx, listPtr);
         } else {
             long linkedElement = listPtr >> 32;
             long size = listPtr & Integer.MAX_VALUE;
 
-            long newLink = (long)value << 32 | linkedElement;
+            long newLink = (long) value << 32 | linkedElement;
 
             linkedElements.set(nextLinkedElement, newLink);
 
-            listPtr = (long)(nextLinkedElement++) << 32 | (size + 1);
+            listPtr = (long) (nextLinkedElement++) << 32 | (size + 1);
 
             listPointersAndSizes.set(listIdx, listPtr);
         }
@@ -84,11 +84,11 @@ public class MultiLinkedElementArray {
 
     public int listSize(int listIdx) {
         long listPtr = listPointersAndSizes.get(listIdx);
-        if(listPtr == 0)
+        if (listPtr == 0)
             return 0;
-        if((listPtr & Long.MIN_VALUE) != 0)
+        if ((listPtr & Long.MIN_VALUE) != 0)
             return (listPtr & 0xFFFFFFFFL) == 0 ? 1 : 2;
-        return (int)(listPtr & Integer.MAX_VALUE);
+        return (int) (listPtr & Integer.MAX_VALUE);
     }
 
     public void destroy() {
@@ -103,25 +103,25 @@ public class MultiLinkedElementArray {
         private boolean finished;
 
         private LinkedElementIterator(int listIdx) {
-            this.currentElement = (int)(listPointersAndSizes.get(listIdx) >> 32);
+            this.currentElement = (int) (listPointersAndSizes.get(listIdx) >> 32);
         }
 
         @Override
         public int next() {
-            if(finished)
+            if (finished)
                 return NO_MORE_ORDINALS;
-            if(lastElement) {
-                int value = (int)(linkedElements.get(currentElement) >>> 32) & Integer.MAX_VALUE;
+            if (lastElement) {
+                int value = (int) (linkedElements.get(currentElement) >>> 32) & Integer.MAX_VALUE;
                 finished = true;
                 return value;
             } else {
                 long element = linkedElements.get(currentElement);
-                if(element < 0) {
+                if (element < 0) {
                     lastElement = true;
-                    return (int)element & Integer.MAX_VALUE;
+                    return (int) element & Integer.MAX_VALUE;
                 } else {
-                    currentElement = (int)element;
-                    return (int)(element >> 32);
+                    currentElement = (int) element;
+                    return (int) (element >> 32);
                 }
             }
         }
@@ -138,19 +138,19 @@ public class MultiLinkedElementArray {
 
         @Override
         public int next() {
-            if(currentElement > 1)
+            if (currentElement > 1)
                 return NO_MORE_ORDINALS;
 
             long element = listPointersAndSizes.get(listIdx);
 
-            if(currentElement++ == 0) {
-                if((element & 0xFFFFFFFFL) != 0)
-                    return (int)element & Integer.MAX_VALUE;
+            if (currentElement++ == 0) {
+                if ((element & 0xFFFFFFFFL) != 0)
+                    return (int) element & Integer.MAX_VALUE;
             }
 
             currentElement++;
 
-            return (int)(element >>> 32) & Integer.MAX_VALUE;
+            return (int) (element >>> 32) & Integer.MAX_VALUE;
         }
 
     }

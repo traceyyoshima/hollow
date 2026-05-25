@@ -20,6 +20,7 @@ import com.netflix.hollow.api.custom.HollowAPI;
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,9 @@ public class HollowPerformanceAPI extends HollowAPI {
 
     public PerfAPITypeIdentifiers getTypeIdentifiers() {
         return types;
-    };
+    }
+
+    ;
 
     public static class PerfAPITypeIdentifiers {
         private final String[] typeNames;

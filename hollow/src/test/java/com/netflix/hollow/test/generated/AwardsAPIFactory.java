@@ -4,6 +4,7 @@ import com.netflix.hollow.api.client.HollowAPIFactory;
 import com.netflix.hollow.api.custom.HollowAPI;
 import com.netflix.hollow.api.objects.provider.HollowFactory;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
+
 import java.util.Collections;
 import java.util.Set;
 
@@ -28,7 +29,8 @@ public class AwardsAPIFactory implements HollowAPIFactory {
     @Override
     public HollowAPI createAPI(HollowDataAccess dataAccess, HollowAPI previousCycleAPI) {
         if (!(previousCycleAPI instanceof AwardsAPI)) {
-            throw new ClassCastException(previousCycleAPI.getClass() + " not instance of AwardsAPI");        }
+            throw new ClassCastException(previousCycleAPI.getClass() + " not instance of AwardsAPI");
+        }
         return new AwardsAPI(dataAccess, cachedTypes, Collections.<String, HollowFactory<?>>emptyMap(), (AwardsAPI) previousCycleAPI);
     }
 

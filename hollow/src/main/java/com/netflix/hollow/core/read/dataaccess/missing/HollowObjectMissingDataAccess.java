@@ -29,7 +29,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 
 /**
- * Used when an entire OBJECT type, which is expected by a Generated Hollow API, is missing from the actual data.  
+ * Used when an entire OBJECT type, which is expected by a Generated Hollow API, is missing from the actual data.
  */
 public class HollowObjectMissingDataAccess implements HollowObjectTypeDataAccess {
 
@@ -104,7 +104,7 @@ public class HollowObjectMissingDataAccess implements HollowObjectTypeDataAccess
     @Override
     public int findVarLengthFieldHashCode(int ordinal, int fieldIndex) {
         HollowObjectSchema schema = getSchema();
-        if(schema.getFieldType(fieldIndex) == FieldType.STRING) {
+        if (schema.getFieldType(fieldIndex) == FieldType.STRING) {
             return HashCodes.hashCode(missingDataHandler().handleString(typeName, ordinal, schema.getFieldName(fieldIndex)));
         } else {
             return HashCodes.hashCode(missingDataHandler().handleBytes(typeName, ordinal, schema.getFieldName(fieldIndex)));
@@ -127,7 +127,7 @@ public class HollowObjectMissingDataAccess implements HollowObjectTypeDataAccess
     @Override
     public void setSamplingDirector(HollowSamplingDirector director) {
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
     }

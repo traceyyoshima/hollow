@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowCollectionSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 
 /**
- * The parent class for {@link HollowTypeReadState}s for SET or LIST records. 
+ * The parent class for {@link HollowTypeReadState}s for SET or LIST records.
  */
 public abstract class HollowCollectionTypeReadState extends HollowTypeReadState implements HollowCollectionTypeDataAccess {
 
@@ -32,6 +32,7 @@ public abstract class HollowCollectionTypeReadState extends HollowTypeReadState 
     }
 
     public abstract int size(int ordinal);
+
     public abstract HollowOrdinalIterator ordinalIterator(int ordinal);
 
     public abstract HollowCollectionSchema getSchema();

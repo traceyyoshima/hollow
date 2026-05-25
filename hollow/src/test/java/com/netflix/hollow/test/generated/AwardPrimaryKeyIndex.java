@@ -25,7 +25,7 @@ public class AwardPrimaryKeyIndex extends AbstractHollowUniqueKeyIndex<AwardsAPI
     }
 
     public AwardPrimaryKeyIndex(HollowConsumer consumer, boolean isListenToDataRefresh) {
-        this(consumer, isListenToDataRefresh, ((HollowObjectSchema)consumer.getStateEngine().getNonNullSchema("Award")).getPrimaryKey().getFieldPaths());
+        this(consumer, isListenToDataRefresh, ((HollowObjectSchema) consumer.getStateEngine().getNonNullSchema("Award")).getPrimaryKey().getFieldPaths());
     }
 
     public AwardPrimaryKeyIndex(HollowConsumer consumer, String... fieldPaths) {
@@ -39,7 +39,7 @@ public class AwardPrimaryKeyIndex extends AbstractHollowUniqueKeyIndex<AwardsAPI
     @Override
     public Award findMatch(Object... keys) {
         int ordinal = idx.getMatchingOrdinal(keys);
-        if(ordinal == -1)
+        if (ordinal == -1)
             return null;
         return api.getAward(ordinal);
     }

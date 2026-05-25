@@ -19,6 +19,7 @@ package com.netflix.hollow.api.producer.validation;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.listener.AnnouncementListener;
 import com.netflix.hollow.api.producer.listener.HollowProducerEventListener;
+
 import java.time.Duration;
 
 /**
@@ -51,7 +52,7 @@ public interface ValidationStatusListener extends HollowProducerEventListener {
      * The status of the cycle complete event will contain a {@code cause} that is an instance of
      * {@link ValidationStatusException} holding the validation results reported by the validation {@code status}.
      *
-     * @param status the validation status
+     * @param status  the validation status
      * @param version the version
      * @param elapsed the time elapsed between this event and {@link #onValidationStatusStart}
      */

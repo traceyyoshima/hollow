@@ -30,15 +30,17 @@ import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryKeyIndex;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryTypeKeyIndex;
+
 import java.io.IOException;
 import java.util.Map;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 public class HollowHistoryTest extends AbstractStateEngineTest {
 
-    ///TODO: Use key index to test double snapshot behavior.
+    /// TODO: Use key index to test double snapshot behavior.
 
     private HollowObjectSchema aSchema;
     private HollowObjectSchema bSchema;
@@ -46,7 +48,7 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
 
     private static final String B_TYPE = "B";
     private static final String B_FN_PREFIX = "b";
-    
+
     @Override
     @Before
     public void setUp() {
@@ -58,7 +60,7 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
         aSchema.addField("a2", FieldType.INT);
         aSchema.addField("a3", FieldType.INT);
 
-        bSchema = new HollowObjectSchema(B_TYPE, 2,  B_FN_PREFIX + "1");
+        bSchema = new HollowObjectSchema(B_TYPE, 2, B_FN_PREFIX + "1");
         bSchema.addField(B_FN_PREFIX + "1", FieldType.INT);
         bSchema.addField(B_FN_PREFIX + "2", FieldType.INT);
 
@@ -119,19 +121,19 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
         history.deltaOccurred(5L);
 
         assertRecord(retrieveRemovedRecord(history, 2L, 2), 2, 3, 4);
-        assertRecord(retrieveAddedRecord  (history, 2L, 2), 2, 3, 7);
+        assertRecord(retrieveAddedRecord(history, 2L, 2), 2, 3, 7);
 
         assertRecord(retrieveRemovedRecord(history, 3L, 3), 3, 4, 5);
-        assertRecord(retrieveAddedRecord  (history, 3L, 3), 3, 4, 7);
+        assertRecord(retrieveAddedRecord(history, 3L, 3), 3, 4, 7);
 
         assertRecord(retrieveRemovedRecord(history, 4L, 4), 4, 5, 6);
-        assertRecord(retrieveAddedRecord  (history, 4L, 4), 4, 5, 7);
+        assertRecord(retrieveAddedRecord(history, 4L, 4), 4, 5, 7);
         assertRecord(retrieveRemovedRecord(history, 4L, 3), 3, 4, 7);
 
         assertRecord(retrieveRemovedRecord(history, 5L, 4), 4, 5, 7);
         assertRecord(retrieveRemovedRecord(history, 5L, 2), 2, 3, 7);
-        assertRecord(retrieveAddedRecord  (history, 5L, 5), 5, 6, 7);
-        assertRecord(retrieveAddedRecord  (history, 5L, 3), 3, 4, 7);
+        assertRecord(retrieveAddedRecord(history, 5L, 5), 5, 6, 7);
+        assertRecord(retrieveAddedRecord(history, 5L, 3), 3, 4, 7);
     }
 
     @Test
@@ -177,7 +179,7 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
             assertRecord(retrieveAddedRecord(history, 3L, B_TYPE, 2), B_FN_PREFIX, 2, 3);
         }
     }
-    
+
     @Test
     public void testRemoveType() throws IOException {
         addRecord(1, 2, 3);
@@ -444,7 +446,7 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
 
         writeStateEngine.add("A", rec);
     }
-    
+
     private void assertRecord(HollowObject obj, String fnPrefix, int... vals) {
         for (int i = 0; i < vals.length; i++) {
             String fn = fnPrefix + (i + 1);
@@ -452,7 +454,7 @@ public class HollowHistoryTest extends AbstractStateEngineTest {
         }
     }
 
-    private void addRecord(HollowObjectSchema schema, String fnPrefix, int ... vals) {
+    private void addRecord(HollowObjectSchema schema, String fnPrefix, int... vals) {
         String bType = schema.getName();
         if (writeStateEngine.getTypeState(bType) == null) {
             writeStateEngine.addTypeState(new HollowObjectTypeWriteState(schema));

@@ -9,6 +9,7 @@ import com.netflix.hollow.api.objects.delegate.HollowObjectDelegate;
 import com.netflix.hollow.api.objects.generic.GenericHollowObject;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
@@ -30,6 +31,7 @@ import org.junit.runners.Parameterized.Parameters;
 public class HashIndexTest {
     // Map of primitive class to box class
     private static final Map<Class<?>, Class<?>> primitiveClasses;
+
     static {
         primitiveClasses = new HashMap<>();
         primitiveClasses.put(boolean.class, Boolean.class);
@@ -117,10 +119,10 @@ public class HashIndexTest {
                         throw new InternalError();
                     }
 
-                    Object[] args = new Object[] {path, type, value};
+                    Object[] args = new Object[]{path, type, value};
                     if (type.isPrimitive()) {
                         return Stream.of(args,
-                                new Object[] {path, primitiveClasses.get(type), value}
+                                new Object[]{path, primitiveClasses.get(type), value}
                         );
                     } else {
                         return Stream.<Object[]>of(args);
@@ -332,7 +334,7 @@ public class HashIndexTest {
                         throw new InternalError();
                     }
 
-                    return new Object[] {path, type, value};
+                    return new Object[]{path, type, value};
                 })
                 .collect(toList());
     }
@@ -364,7 +366,7 @@ public class HashIndexTest {
                         throw new InternalError();
                     }
 
-                    return new Object[] {path, type, value};
+                    return new Object[]{path, type, value};
                 })
                 .collect(toList());
     }
@@ -389,8 +391,8 @@ public class HashIndexTest {
         @Parameters(name = "{index}: {0}[{1}] = {2}")
         public static Collection<Object[]> data() {
             return Arrays.asList(
-                    new Object[] {"date.value", long.class, 0L},
-                    new Object[] {"number._name", String.class, "ONE"}
+                    new Object[]{"date.value", long.class, 0L},
+                    new Object[]{"number._name", String.class, "ONE"}
             );
         }
 
@@ -422,7 +424,7 @@ public class HashIndexTest {
         }
 
         static <Q extends HollowRecord> Object[] args(String path, Class<Q> type, Supplier<Q> s) {
-            return new Object[] {path, type, s};
+            return new Object[]{path, type, s};
         }
 
         final String path;
@@ -507,7 +509,7 @@ public class HashIndexTest {
         }
 
         static <S extends HollowRecord> Object[] args(String path, Class<S> type) {
-            return new Object[] {path, type};
+            return new Object[]{path, type};
         }
 
         final String path;

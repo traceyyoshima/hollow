@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * This is a lock-free, thread-safe version of a {@link java.util.BitSet}.<p>
- *
+ * <p>
  * Instead of a long array to hold the bits, this implementation uses an AtomicLongArray, then
  * does the appropriate compare-and-swap operations when setting the bits.
  *
@@ -50,15 +50,15 @@ public class ThreadSafeBitSet {
     }
 
     public ThreadSafeBitSet(int log2SegmentSizeInBits, int numBitsToPreallocate) {
-        if(log2SegmentSizeInBits < 6)
+        if (log2SegmentSizeInBits < 6)
             throw new IllegalArgumentException("Cannot specify fewer than 64 bits in each segment!");
 
         this.log2SegmentSize = log2SegmentSizeInBits;
         this.numLongsPerSegment = (1 << (log2SegmentSizeInBits - 6));
         this.segmentMask = numLongsPerSegment - 1;
-        
+
         long numBitsPerSegment = numLongsPerSegment * 64;
-        int numSegmentsToPreallocate = numBitsToPreallocate == 0 ? 1 : (int)(((numBitsToPreallocate - 1) / numBitsPerSegment) + 1);
+        int numSegmentsToPreallocate = numBitsToPreallocate == 0 ? 1 : (int) (((numBitsToPreallocate - 1) / numBitsPerSegment) + 1);
 
         segments = new AtomicReference<ThreadSafeBitSetSegments>();
         segments.set(new ThreadSafeBitSetSegments(numSegmentsToPreallocate, numLongsPerSegment));
@@ -74,13 +74,13 @@ public class ThreadSafeBitSet {
         long mask = 1L << bitPosition;
 
         // Thread safety: we need to loop until we win the race to set the long value.
-        while(true) {
+        while (true) {
             // determine what the new long value will be after we set the appropriate bit.
             long currentLongValue = segment.get(longPosition);
             long newLongValue = currentLongValue | mask;
 
             // if no other thread has modified the value since we read it, we won the race and we are done.
-            if(segment.compareAndSet(longPosition, currentLongValue, newLongValue))
+            if (segment.compareAndSet(longPosition, currentLongValue, newLongValue))
                 break;
         }
     }
@@ -95,13 +95,13 @@ public class ThreadSafeBitSet {
         long mask = ~(1L << bitPosition);
 
         // Thread safety: we need to loop until we win the race to set the long value.
-        while(true) {
+        while (true) {
             // determine what the new long value will be after we set the appropriate bit.
             long currentLongValue = segment.get(longPosition);
             long newLongValue = currentLongValue & mask;
 
             // if no other thread has modified the value since we read it, we won the race and we are done.
-            if(segment.compareAndSet(longPosition, currentLongValue, newLongValue))
+            if (segment.compareAndSet(longPosition, currentLongValue, newLongValue))
                 break;
         }
     }
@@ -123,11 +123,11 @@ public class ThreadSafeBitSet {
 
         int segmentIdx = segments.numSegments() - 1;
 
-        for(;segmentIdx >= 0; segmentIdx--) {
+        for (; segmentIdx >= 0; segmentIdx--) {
             AtomicLongArray segment = segments.getSegment(segmentIdx);
-            for(int longIdx=segment.length() - 1; longIdx >= 0; longIdx--) {
+            for (int longIdx = segment.length() - 1; longIdx >= 0; longIdx--) {
                 long l = segment.get(longIdx);
-                if(l != 0)
+                if (l != 0)
                     return (segmentIdx << log2SegmentSize) + (longIdx * 64) + (63 - Long.numberOfLeadingZeros(l));
             }
         }
@@ -143,7 +143,7 @@ public class ThreadSafeBitSet {
 
         ThreadSafeBitSetSegments segments = this.segments.get();
 
-        if(segmentPosition >= segments.numSegments())
+        if (segmentPosition >= segments.numSegments())
             return -1;
 
         int longPosition = (fromIndex >>> 6) & segmentMask; /// which long in the segment -- remainder of div by num bits per segment
@@ -157,7 +157,7 @@ public class ThreadSafeBitSet {
                 return (segmentPosition << (log2SegmentSize)) + (longPosition << 6) + Long.numberOfTrailingZeros(word);
             if (++longPosition > segmentMask) {
                 segmentPosition++;
-                if(segmentPosition >= segments.numSegments())
+                if (segmentPosition >= segments.numSegments())
                     return -1;
                 segment = segments.getSegment(segmentPosition);
                 longPosition = 0;
@@ -176,9 +176,9 @@ public class ThreadSafeBitSet {
 
         int numSetBits = 0;
 
-        for(int i=0;i<segments.numSegments();i++) {
+        for (int i = 0; i < segments.numSegments(); i++) {
             AtomicLongArray segment = segments.getSegment(i);
-            for(int j=0;j<segment.length();j++) {
+            for (int j = 0; j < segment.length(); j++) {
                 numSetBits += Long.bitCount(segment.get(j));
             }
         }
@@ -200,10 +200,10 @@ public class ThreadSafeBitSet {
     public void clearAll() {
         ThreadSafeBitSetSegments segments = this.segments.get();
 
-        for(int i=0;i<segments.numSegments();i++) {
+        for (int i = 0; i < segments.numSegments(); i++) {
             AtomicLongArray segment = segments.getSegment(i);
 
-            for(int j=0;j<segment.length();j++) {
+            for (int j = 0; j < segment.length(); j++) {
                 segment.set(j, 0L);
             }
         }
@@ -211,26 +211,26 @@ public class ThreadSafeBitSet {
 
     /**
      * Return a new bit set which contains all bits which are contained in this bit set, and which are NOT contained in the <code>other</code> bit set.<p>
-     *
+     * <p>
      * In other words, return a new bit set, which is a bitwise and with the bitwise not of the other bit set.
      *
      * @param other the other bit set
      * @return the resulting bit set
      */
     public ThreadSafeBitSet andNot(ThreadSafeBitSet other) {
-        if(other.log2SegmentSize != log2SegmentSize)
+        if (other.log2SegmentSize != log2SegmentSize)
             throw new IllegalArgumentException("Segment sizes must be the same");
 
         ThreadSafeBitSetSegments thisSegments = this.segments.get();
         ThreadSafeBitSetSegments otherSegments = other.segments.get();
         ThreadSafeBitSetSegments newSegments = new ThreadSafeBitSetSegments(thisSegments.numSegments(), numLongsPerSegment);
 
-        for(int i=0;i<thisSegments.numSegments();i++) {
+        for (int i = 0; i < thisSegments.numSegments(); i++) {
             AtomicLongArray thisArray = thisSegments.getSegment(i);
             AtomicLongArray otherArray = (i < otherSegments.numSegments()) ? otherSegments.getSegment(i) : null;
             AtomicLongArray newArray = newSegments.getSegment(i);
 
-            for(int j=0;j<thisArray.length();j++) {
+            for (int j = 0; j < thisArray.length(); j++) {
                 long thisLong = thisArray.get(j);
                 long otherLong = (otherArray == null) ? 0 : otherArray.get(j);
 
@@ -250,7 +250,7 @@ public class ThreadSafeBitSet {
      * @return the resulting bit set
      */
     public static ThreadSafeBitSet orAll(ThreadSafeBitSet... bitSets) {
-        if(bitSets.length == 0)
+        if (bitSets.length == 0)
             return new ThreadSafeBitSet();
 
         int log2SegmentSize = bitSets[0].log2SegmentSize;
@@ -259,12 +259,12 @@ public class ThreadSafeBitSet {
         ThreadSafeBitSetSegments segments[] = new ThreadSafeBitSetSegments[bitSets.length];
         int maxNumSegments = 0;
 
-        for(int i=0;i<bitSets.length;i++) {
-            if(bitSets[i].log2SegmentSize != log2SegmentSize)
+        for (int i = 0; i < bitSets.length; i++) {
+            if (bitSets[i].log2SegmentSize != log2SegmentSize)
                 throw new IllegalArgumentException("Segment sizes must be the same");
 
             segments[i] = bitSets[i].segments.get();
-            if(segments[i].numSegments() > maxNumSegments)
+            if (segments[i].numSegments() > maxNumSegments)
                 maxNumSegments = segments[i].numSegments();
         }
 
@@ -272,17 +272,17 @@ public class ThreadSafeBitSet {
 
         AtomicLongArray segment[] = new AtomicLongArray[segments.length];
 
-        for(int i=0;i<maxNumSegments;i++) {
-            for(int j=0;j<segments.length;j++) {
+        for (int i = 0; i < maxNumSegments; i++) {
+            for (int j = 0; j < segments.length; j++) {
                 segment[j] = i < segments[j].numSegments() ? segments[j].getSegment(i) : null;
             }
 
             AtomicLongArray newSegment = newSegments.getSegment(i);
 
-            for(int j=0;j<numLongsPerSegment;j++) {
+            for (int j = 0; j < numLongsPerSegment; j++) {
                 long value = 0;
-                for(int k=0;k<segments.length;k++) {
-                    if(segment[k] != null)
+                for (int k = 0; k < segments.length; k++) {
+                    if (segment[k] != null)
                         value |= segment[k].get(j);
                 }
                 newSegment.set(j, value);
@@ -303,14 +303,14 @@ public class ThreadSafeBitSet {
     private AtomicLongArray getSegment(int segmentIndex) {
         ThreadSafeBitSetSegments visibleSegments = segments.get();
 
-        while(visibleSegments.numSegments() <= segmentIndex) {
+        while (visibleSegments.numSegments() <= segmentIndex) {
             /// Thread safety:  newVisibleSegments contains all of the segments from the currently visible segments, plus extra.
             /// all of the segments in the currently visible segments are canonical and will not change.
             ThreadSafeBitSetSegments newVisibleSegments = new ThreadSafeBitSetSegments(visibleSegments, segmentIndex + 1, numLongsPerSegment);
 
             /// because we are using a compareAndSet, if this thread "wins the race" and successfully sets this variable, then the segments
             /// which are newly defined in newVisibleSegments become canonical.
-            if(segments.compareAndSet(visibleSegments, newVisibleSegments)) {
+            if (segments.compareAndSet(visibleSegments, newVisibleSegments)) {
                 visibleSegments = newVisibleSegments;
             } else {
                 /// If we "lose the race" and are growing the ThreadSafeBitSet segments larger,
@@ -330,7 +330,7 @@ public class ThreadSafeBitSet {
         private ThreadSafeBitSetSegments(int numSegments, int segmentLength) {
             AtomicLongArray segments[] = new AtomicLongArray[numSegments];
 
-            for(int i=0;i<numSegments;i++) {
+            for (int i = 0; i < numSegments; i++) {
                 segments[i] = new AtomicLongArray(segmentLength);
             }
 
@@ -342,7 +342,7 @@ public class ThreadSafeBitSet {
         private ThreadSafeBitSetSegments(ThreadSafeBitSetSegments copyFrom, int numSegments, int segmentLength) {
             AtomicLongArray segments[] = new AtomicLongArray[numSegments];
 
-            for(int i=0;i<numSegments;i++) {
+            for (int i = 0; i < numSegments; i++) {
                 segments[i] = i < copyFrom.numSegments() ? copyFrom.getSegment(i) : new AtomicLongArray(segmentLength);
             }
 
@@ -365,10 +365,10 @@ public class ThreadSafeBitSet {
 
         os.writeInt(segments.numSegments() * numLongsPerSegment);
 
-        for(int i=0;i<segments.numSegments();i++) {
+        for (int i = 0; i < segments.numSegments(); i++) {
             AtomicLongArray arr = segments.getSegment(i);
 
-            for(int j=0;j<arr.length();j++) {
+            for (int j = 0; j < arr.length(); j++) {
                 os.writeLong(arr.get(j));
             }
         }
@@ -376,37 +376,37 @@ public class ThreadSafeBitSet {
 
     @Override
     public boolean equals(Object obj) {
-        if(!(obj instanceof ThreadSafeBitSet))
+        if (!(obj instanceof ThreadSafeBitSet))
             return false;
 
-        ThreadSafeBitSet other = (ThreadSafeBitSet)obj;
+        ThreadSafeBitSet other = (ThreadSafeBitSet) obj;
 
-        if(other.log2SegmentSize != log2SegmentSize)
+        if (other.log2SegmentSize != log2SegmentSize)
             throw new IllegalArgumentException("Segment sizes must be the same");
 
         ThreadSafeBitSetSegments thisSegments = this.segments.get();
         ThreadSafeBitSetSegments otherSegments = other.segments.get();
 
-        for(int i=0;i<thisSegments.numSegments();i++) {
+        for (int i = 0; i < thisSegments.numSegments(); i++) {
             AtomicLongArray thisArray = thisSegments.getSegment(i);
             AtomicLongArray otherArray = (i < otherSegments.numSegments()) ? otherSegments.getSegment(i) : null;
 
-            for(int j=0;j<thisArray.length();j++) {
+            for (int j = 0; j < thisArray.length(); j++) {
                 long thisLong = thisArray.get(j);
                 long otherLong = (otherArray == null) ? 0 : otherArray.get(j);
 
-                if(thisLong != otherLong)
+                if (thisLong != otherLong)
                     return false;
             }
         }
 
-        for(int i=thisSegments.numSegments();i<otherSegments.numSegments();i++) {
+        for (int i = thisSegments.numSegments(); i < otherSegments.numSegments(); i++) {
             AtomicLongArray otherArray = otherSegments.getSegment(i);
 
-            for(int j=0;j<otherArray.length();j++) {
+            for (int j = 0; j < otherArray.length(); j++) {
                 long l = otherArray.get(j);
 
-                if(l != 0)
+                if (l != 0)
                     return false;
             }
         }
@@ -427,7 +427,7 @@ public class ThreadSafeBitSet {
     public BitSet toBitSet() {
         BitSet resultSet = new BitSet();
         int ordinal = this.nextSetBit(0);
-        while(ordinal!=-1) {
+        while (ordinal != -1) {
             resultSet.set(ordinal);
             ordinal = this.nextSetBit(ordinal + 1);
         }

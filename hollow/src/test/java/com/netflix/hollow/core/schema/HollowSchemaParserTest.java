@@ -19,11 +19,13 @@ package com.netflix.hollow.core.schema;
 import com.netflix.hollow.api.codegen.HollowAPIGenerator;
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.List;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -202,9 +204,9 @@ public class HollowSchemaParserTest {
                         "    int a1;\n" +
                         "    \tstring a2; //This is a comment\n" +
                         "    String a3;\n" +
-                        "}\n\n"+
-                        "MapOfStringToTypeA Map<String, TypeA>;\n"+
-                        "ListOfTypeA List<TypeA>;\n"+
+                        "}\n\n" +
+                        "MapOfStringToTypeA Map<String, TypeA>;\n" +
+                        "ListOfTypeA List<TypeA>;\n" +
                         "TypeB { float b1; double b2; boolean b3; }";
 
 

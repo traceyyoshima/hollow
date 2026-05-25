@@ -46,6 +46,7 @@ import com.netflix.hollow.core.read.dataaccess.missing.HollowSetMissingDataAcces
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchemaSorter;
 import com.netflix.hollow.core.util.AllHollowRecordCollection;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -109,7 +110,7 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
         if (config.isUseHollowPrimitiveTypes() && !primitiveTypes.isEmpty()) {
             builder.append("implements ");
             int itemCount = 0;
-            for(String pType : primitiveTypes) {
+            for (String pType : primitiveTypes) {
                 if (itemCount++ > 0) builder.append(",");
 
                 builder.append(" HollowConsumerAPI.").append(HollowCodeGenerationUtils.upperFirstChar(pType)).append("Retriever");
@@ -131,7 +132,7 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
 
         builder.append("\n");
 
-        for(HollowSchema schema : schemaList) {
+        for (HollowSchema schema : schemaList) {
             if (!includeType(schema, dataset))
                 continue;
             builder.append("    private final HollowObjectProvider ").append(hollowObjectProviderName(schema.getName())).append(";\n");
@@ -157,7 +158,7 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
         builder.append("        HollowTypeDataAccess typeDataAccess;\n");
         builder.append("        HollowFactory factory;\n\n");
         builder.append("        objectCreationSampler = new HollowObjectCreationSampler(");
-        for(int i=0;i<schemaList.size();i++) {
+        for (int i = 0; i < schemaList.size(); i++) {
             if (!includeType(schemaList.get(i), dataset))
                 continue;
 
@@ -165,8 +166,8 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
             builder.append(",");
         }
 
-        if (builder.charAt(builder.length()-1) == ',') {
-            builder.deleteCharAt(builder.length()-1);
+        if (builder.charAt(builder.length() - 1) == ',') {
+            builder.deleteCharAt(builder.length() - 1);
         }
 
         builder.append(");\n\n");
@@ -199,7 +200,7 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
         builder.append("/*\n * Cached objects are no longer accessible after this method is called and an attempt to access them will cause an IllegalStateException.\n */\n");
 
         builder.append("    public void detachCaches() {\n");
-        for(HollowSchema schema : schemaList) {
+        for (HollowSchema schema : schemaList) {
             if (!includeType(schema, dataset))
                 continue;
             builder.append("        if(").append(hollowObjectProviderName(schema.getName())).append(" instanceof HollowObjectCacheProvider)\n");
@@ -216,11 +217,11 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
             builder.append("    }\n");
         }
 
-        for(int i=0;i<schemaList.size();i++) {
+        for (int i = 0; i < schemaList.size(); i++) {
             HollowSchema schema = schemaList.get(i);
             if (!includeType(schema, dataset))
                 continue;
-            if(parameterizeClassNames) {
+            if (parameterizeClassNames) {
                 builder.append("    public <T> Collection<T> getAll").append(hollowImplClassname(schema.getName())).append("() {\n");
                 builder.append("        HollowTypeDataAccess tda = Objects.requireNonNull(getDataAccess().getTypeDataAccess(\"").append(schema.getName()).append("\"), \"type not loaded or does not exist in dataset; type=").append(schema.getName()).append("\");\n");
                 builder.append("        return new AllHollowRecordCollection<T>(tda.getTypeState()) {\n");
@@ -237,10 +238,10 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
             } else {
                 String hollowImplClassname = hollowImplClassname(schema.getName());
 
-                builder.append("    public Collection<"+hollowImplClassname+"> getAll").append(hollowImplClassname).append("() {\n");
+                builder.append("    public Collection<" + hollowImplClassname + "> getAll").append(hollowImplClassname).append("() {\n");
                 builder.append("        HollowTypeDataAccess tda = Objects.requireNonNull(getDataAccess().getTypeDataAccess(\"").append(schema.getName()).append("\"), \"type not loaded or does not exist in dataset; type=").append(schema.getName()).append("\");\n");
-                builder.append("        return new AllHollowRecordCollection<"+hollowImplClassname+">(tda.getTypeState()) {\n");
-                builder.append("            protected "+hollowImplClassname+" getForOrdinal(int ordinal) {\n");
+                builder.append("        return new AllHollowRecordCollection<" + hollowImplClassname + ">(tda.getTypeState()) {\n");
+                builder.append("            protected " + hollowImplClassname + " getForOrdinal(int ordinal) {\n");
                 builder.append("                return get").append(hollowImplClassname).append("(ordinal);\n");
                 builder.append("            }\n");
                 builder.append("        };\n");
@@ -268,17 +269,17 @@ public class HollowAPIClassJavaGenerator extends HollowConsumerJavaFileGenerator
     }
 
     private String schemaType(HollowSchema schema) {
-        switch(schema.getSchemaType()) {
-        case OBJECT:
-            return "Object";
-        case LIST:
-            return "List";
-        case SET:
-            return "Set";
-        case MAP:
-            return "Map";
-        default:
-            throw new IllegalArgumentException();
+        switch (schema.getSchemaType()) {
+            case OBJECT:
+                return "Object";
+            case LIST:
+                return "List";
+            case SET:
+                return "Set";
+            case MAP:
+                return "Map";
+            default:
+                throw new IllegalArgumentException();
         }
     }
 

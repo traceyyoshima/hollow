@@ -20,6 +20,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType.UnrecognizedSchemaTypeException;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,7 +66,7 @@ public interface TypeFilter {
      * <p>Returns whether the specified field on the indicated type should be included. For non-{@code OBJECT} types
      * this method always returns false.</p>
      *
-     * @param type the type to check
+     * @param type  the type to check
      * @param field the field to check
      * @return true if the field should be included, false otherwise
      * @see com.netflix.hollow.core.schema.HollowSchema.SchemaType
@@ -159,7 +160,7 @@ public interface TypeFilter {
          */
         public Builder include(String type) {
             requireNonNull(type, "type required");
-            rules.add((t,f) -> type.equals(t) ? include : next);
+            rules.add((t, f) -> type.equals(t) ? include : next);
             return this;
         }
 
@@ -174,7 +175,7 @@ public interface TypeFilter {
          */
         public Builder includeRecursive(String type) {
             requireNonNull(type, "type required");
-            rules.add((t,f) -> type.equals(t) ? includeRecursive : next);
+            rules.add((t, f) -> type.equals(t) ? includeRecursive : next);
             return this;
         }
 
@@ -185,7 +186,7 @@ public interface TypeFilter {
         public Builder include(String type, String field) {
             requireNonNull(type, "type required");
             requireNonNull(field, "field name required");
-            rules.add((t,f) -> type.equals(t) && field.equals(f) ? include : next);
+            rules.add((t, f) -> type.equals(t) && field.equals(f) ? include : next);
             return this;
         }
 
@@ -198,7 +199,7 @@ public interface TypeFilter {
         public Builder includeRecursive(String type, String field) {
             requireNonNull(type, "type required");
             requireNonNull(field, "field name required");
-            rules.add((t,f) -> type.equals(t) && field.equals(f) ? includeRecursive : next);
+            rules.add((t, f) -> type.equals(t) && field.equals(f) ? includeRecursive : next);
             return this;
         }
 
@@ -212,7 +213,7 @@ public interface TypeFilter {
          */
         public Builder exclude(String type) {
             requireNonNull(type, "type required");
-            rules.add((t,f) -> type.equals(t) ? exclude : next);
+            rules.add((t, f) -> type.equals(t) ? exclude : next);
             return this;
         }
 
@@ -227,7 +228,7 @@ public interface TypeFilter {
          */
         public Builder excludeRecursive(String type) {
             requireNonNull(type, "type required");
-            rules.add((t,f) -> type.equals(t) ? excludeRecursive : next);
+            rules.add((t, f) -> type.equals(t) ? excludeRecursive : next);
             return this;
         }
 
@@ -237,7 +238,7 @@ public interface TypeFilter {
         public Builder exclude(String type, String field) {
             requireNonNull(type, "type required");
             requireNonNull(field, "field name required");
-            rules.add((t,f) -> type.equals(t) && field.equals(f) ? exclude : next);
+            rules.add((t, f) -> type.equals(t) && field.equals(f) ? exclude : next);
             return this;
         }
 
@@ -249,7 +250,7 @@ public interface TypeFilter {
         public Builder excludeRecursive(String type, String field) {
             requireNonNull(type, "type required");
             requireNonNull(field, "field name required");
-            rules.add((t,f) -> type.equals(t) && field.equals(f) ? excludeRecursive : next);
+            rules.add((t, f) -> type.equals(t) && field.equals(f) ? excludeRecursive : next);
             return this;
         }
 
@@ -263,7 +264,7 @@ public interface TypeFilter {
 
         @FunctionalInterface
         @com.netflix.hollow.Internal
-        interface Rule extends BiFunction<String,String, Action> {
+        interface Rule extends BiFunction<String, String, Action> {
             @Override
             Action apply(String type, String field);
         }
@@ -276,25 +277,39 @@ public interface TypeFilter {
          */
         @com.netflix.hollow.Internal
         enum Action {
-            /** move on to the next action */
+            /**
+             * move on to the next action
+             */
             next(false, false),
 
-            /** include the target (non-recursive) */
+            /**
+             * include the target (non-recursive)
+             */
             include(true, false),
 
-            /** include the target and its descendants */
+            /**
+             * include the target and its descendants
+             */
             includeRecursive(true, true),
 
-            /** exclude the target (non-recursive) */
+            /**
+             * exclude the target (non-recursive)
+             */
             exclude(false, false),
 
-            /** exclude the target and its descendants */
+            /**
+             * exclude the target and its descendants
+             */
             excludeRecursive(false, true);
 
-            /** {@code true} if target should be included, {@code false} otherwise */
+            /**
+             * {@code true} if target should be included, {@code false} otherwise
+             */
             final boolean included;
 
-            /** {@code true} if action applies to target's descendants, {@code false} otherwise. */
+            /**
+             * {@code true} if action applies to target's descendants, {@code false} otherwise.
+             */
             final boolean recursive;
 
             Action(boolean included, boolean recursive) {
@@ -373,7 +388,7 @@ class UnresolvedTypeFilter implements TypeFilter {
 
 @com.netflix.hollow.Internal
 final class Resolver {
-    private final Map<String,HollowSchema> schemas;
+    private final Map<String, HollowSchema> schemas;
     private final List<Rule> rules;
 
     Resolver(List<Rule> rules, List<HollowSchema> schemas) {
@@ -416,7 +431,7 @@ final class Resolver {
                                 String refType = os.getReferencedType(i);
                                 HollowSchema refSchema = schemas.get(refType);
                                 assert refSchema != null;
-                                Stream<TypeActions> descendants = descendants((t,f) -> descendantAction, refSchema);
+                                Stream<TypeActions> descendants = descendants((t, f) -> descendantAction, refSchema);
                                 return Stream.concat(Stream.of(parent, child), descendants);
                             } else {
                                 return Stream.of(parent, child);
@@ -463,6 +478,7 @@ final class Resolver {
 @com.netflix.hollow.Internal
 class TypeActions {
     private static final String ALL = new String("*"); // avoid interning
+
     static TypeActions newTypeActions(String type, Action action) {
         return new TypeActions(type, singletonMap(ALL, action));
     }
@@ -503,8 +519,8 @@ class TypeActions {
 
         Action all = m.get(ALL);
         m = m.entrySet().stream()
-             .filter(entry -> entry.getKey() == ALL || entry.getValue() != all)
-             .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .filter(entry -> entry.getKey() == ALL || entry.getValue() != all)
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
 
         return new TypeActions(type, m);
     }

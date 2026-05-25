@@ -32,6 +32,7 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.objectmapper.HollowInline;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -42,7 +43,7 @@ import java.util.Set;
 
 /**
  * This class contains template logic for generating POJOs.  Not intended for external consumption.
- * 
+ *
  * @see HollowPOJOGenerator
  */
 public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
@@ -56,12 +57,12 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
     private final Set<Class<?>> importClasses;
 
     public HollowPOJOClassGenerator(HollowDataset dataset, HollowObjectSchema schema,
-            String packageName, String classNameSuffix) {
+                                    String packageName, String classNameSuffix) {
         this(dataset, schema, packageName, classNameSuffix, false);
     }
-    
+
     public HollowPOJOClassGenerator(HollowDataset dataset, HollowObjectSchema schema,
-            String packageName, String classNameSuffix, boolean memoizeOrdinal) {
+                                    String packageName, String classNameSuffix, boolean memoizeOrdinal) {
         this.dataset = dataset;
         this.schema = schema;
         this.packageName = packageName;
@@ -70,7 +71,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
         this.importClasses = new HashSet<Class<?>>();
         this.memoizeOrdinal = memoizeOrdinal;
     }
-    
+
     private static String buildClassName(String name, String suffix) {
         if (suffix == null) return name;
         return name + suffix;
@@ -145,7 +146,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
     }
 
     private void generateInstanceVariables(StringBuilder classBodyBuilder) {
-        for (int i = 0;i < schema.numFields();i++) {
+        for (int i = 0; i < schema.numFields(); i++) {
             if (fieldNeedsTypeNameAnnotation(i)) {
                 classBodyBuilder.append("    @HollowTypeName(name=\"").append(schema.getReferencedType(i)).append("\")\n");
             }
@@ -179,7 +180,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
         for (int i = 0; i < primaryKey.numFields(); i++) {
             int fieldIndex = getIndexFromFieldName(primaryKey.getFieldPath(i));
             classBodyBuilder.append("        this.").append(getFieldName(fieldIndex)).append(" = ")
-                .append(getFieldName(fieldIndex)).append(";\n");
+                    .append(getFieldName(fieldIndex)).append(";\n");
         }
         classBodyBuilder.append("    }\n\n");
     }
@@ -187,10 +188,10 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
     private void generateChainableSetters(StringBuilder classBodyBuilder) {
         for (int i = 0; i < schema.numFields(); i++) {
             classBodyBuilder.append("    public ").append(getClassName()).append(" set")
-                .append(uppercase(getFieldName(i))).append("(")
-                .append(fieldType(i)).append(" ").append(getFieldName(i)).append(") {\n");
+                    .append(uppercase(getFieldName(i))).append("(")
+                    .append(fieldType(i)).append(" ").append(getFieldName(i)).append(") {\n");
             classBodyBuilder.append("        this.").append(getFieldName(i)).append(" = ")
-                .append(getFieldName(i)).append(";\n");
+                    .append(getFieldName(i)).append(";\n");
             classBodyBuilder.append("        return this;\n");
             classBodyBuilder.append("    }\n");
         }
@@ -208,17 +209,17 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
                         : ((HollowSetSchema) referencedSchema).getElementType());
                 String elementType = buildFieldType(elementSchema);
                 Class fieldImplementationType = referencedSchema instanceof HollowListSchema
-                    ? ArrayList.class : HashSet.class;
+                        ? ArrayList.class : HashSet.class;
                 importClasses.add(fieldImplementationType);
                 classBodyBuilder.append("    public ").append(getClassName()).append(" addTo")
-                    .append(uppercase(getFieldName(i))).append("(")
-                    .append(elementType).append(" ").append(lowercase(elementType)).append(") {\n");
+                        .append(uppercase(getFieldName(i))).append("(")
+                        .append(elementType).append(" ").append(lowercase(elementType)).append(") {\n");
                 classBodyBuilder.append("        if (this.").append(getFieldName(i)).append(" == null) {\n");
                 classBodyBuilder.append("            this.").append(getFieldName(i)).append(" = new ")
-                    .append(fieldImplementationType.getSimpleName()).append("<").append(elementType).append(">();\n");
+                        .append(fieldImplementationType.getSimpleName()).append("<").append(elementType).append(">();\n");
                 classBodyBuilder.append("        }\n");
                 classBodyBuilder.append("        this.").append(getFieldName(i)).append(".add(")
-                    .append(lowercase(elementType)).append(");\n");
+                        .append(lowercase(elementType)).append(");\n");
                 classBodyBuilder.append("        return this;\n");
                 classBodyBuilder.append("    }\n");
             }
@@ -231,8 +232,8 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
         classBodyBuilder.append("        if (!(other instanceof ").append(getClassName()).append("))\n");
         classBodyBuilder.append("            return false;\n\n");
         classBodyBuilder.append("        ").append(getClassName()).append(" o = (").append(getClassName()).append(") other;\n");
-        for(int i=0;i<schema.numFields();i++) {
-            switch(schema.getFieldType(i)) {
+        for (int i = 0; i < schema.numFields(); i++) {
+            switch (schema.getFieldType(i)) {
                 case BOOLEAN:
                 case DOUBLE:
                 case FLOAT:
@@ -280,7 +281,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
                     classBodyBuilder.append("        hashCode = hashCode * 31 + " + fieldName + ";\n");
                     break;
                 case LONG:
-                    classBodyBuilder.append("        hashCode = hashCode * 31 + (int) (" + fieldName + " ^ ("+ fieldName + " >>> 32));\n");
+                    classBodyBuilder.append("        hashCode = hashCode * 31 + (int) (" + fieldName + " ^ (" + fieldName + " >>> 32));\n");
                     break;
                 case BYTES:
                 case STRING:
@@ -300,7 +301,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
     private void generateToStringMethod(StringBuilder classBodyBuilder) {
         classBodyBuilder.append("    public String toString() {\n");
         classBodyBuilder.append("        StringBuilder builder = new StringBuilder(\"").append(getClassName()).append("{\");\n");
-        for (int i=0;i<schema.numFields();i++) {
+        for (int i = 0; i < schema.numFields(); i++) {
             classBodyBuilder.append("        builder.append(\"");
             if (i > 0)
                 classBodyBuilder.append(",");
@@ -315,7 +316,7 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
         classBodyBuilder.append("    public ").append(getClassName()).append(" clone() {\n");
         classBodyBuilder.append("        try {\n");
         classBodyBuilder.append("            ").append(getClassName())
-            .append(" clone = (" + getClassName() + ") super.clone();\n");
+                .append(" clone = (" + getClassName() + ") super.clone();\n");
         if (memoizeOrdinal) {
             classBodyBuilder.append("            clone.__assigned_ordinal = -1;\n");
         }
@@ -380,16 +381,16 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
             return buildClassName(referencedSchema.getName(), classNameSuffix);
         } else if (referencedSchema instanceof HollowListSchema) {
             importClasses.add(List.class);
-            HollowSchema elementSchema = dataset.getSchema(((HollowListSchema)referencedSchema).getElementType());
+            HollowSchema elementSchema = dataset.getSchema(((HollowListSchema) referencedSchema).getElementType());
             return "List<" + buildFieldType(elementSchema) + ">";
         } else if (referencedSchema instanceof HollowSetSchema) {
             importClasses.add(Set.class);
-            HollowSchema elementSchema = dataset.getSchema(((HollowSetSchema)referencedSchema).getElementType());
+            HollowSchema elementSchema = dataset.getSchema(((HollowSetSchema) referencedSchema).getElementType());
             return "Set<" + buildFieldType(elementSchema) + ">";
         } else if (referencedSchema instanceof HollowMapSchema) {
             importClasses.add(Map.class);
-            HollowSchema keySchema = dataset.getSchema(((HollowMapSchema)referencedSchema).getKeyType());
-            HollowSchema valueSchema = dataset.getSchema(((HollowMapSchema)referencedSchema).getValueType());
+            HollowSchema keySchema = dataset.getSchema(((HollowMapSchema) referencedSchema).getKeyType());
+            HollowSchema valueSchema = dataset.getSchema(((HollowMapSchema) referencedSchema).getValueType());
             return "Map<" + buildFieldType(keySchema) + ", " + buildFieldType(valueSchema) + ">";
         }
 
@@ -401,16 +402,16 @@ public class HollowPOJOClassGenerator implements HollowJavaFileGenerator {
             return referencedSchema.getName();
         } else if (referencedSchema instanceof HollowListSchema) {
             importClasses.add(List.class);
-            HollowSchema elementSchema = dataset.getSchema(((HollowListSchema)referencedSchema).getElementType());
+            HollowSchema elementSchema = dataset.getSchema(((HollowListSchema) referencedSchema).getElementType());
             return "ListOf" + expectedCollectionClassName(elementSchema);
         } else if (referencedSchema instanceof HollowSetSchema) {
             importClasses.add(Set.class);
-            HollowSchema elementSchema = dataset.getSchema(((HollowSetSchema)referencedSchema).getElementType());
+            HollowSchema elementSchema = dataset.getSchema(((HollowSetSchema) referencedSchema).getElementType());
             return "SetOf" + expectedCollectionClassName(elementSchema);
         } else if (referencedSchema instanceof HollowMapSchema) {
             importClasses.add(Map.class);
-            HollowSchema keySchema = dataset.getSchema(((HollowMapSchema)referencedSchema).getKeyType());
-            HollowSchema valueSchema = dataset.getSchema(((HollowMapSchema)referencedSchema).getValueType());
+            HollowSchema keySchema = dataset.getSchema(((HollowMapSchema) referencedSchema).getKeyType());
+            HollowSchema valueSchema = dataset.getSchema(((HollowMapSchema) referencedSchema).getValueType());
             return "MapOf" + expectedCollectionClassName(keySchema) + "To" + expectedCollectionClassName(valueSchema);
         }
         throw new IllegalArgumentException("Expected HollowCollectionSchema or HollowMapSchema but got " + referencedSchema.getClass().getSimpleName());

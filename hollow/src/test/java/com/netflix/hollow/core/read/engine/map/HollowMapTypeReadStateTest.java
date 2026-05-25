@@ -6,7 +6,9 @@ import com.netflix.hollow.core.read.engine.HollowTypeReshardingStrategy;
 import com.netflix.hollow.core.write.HollowMapTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.util.Random;
+
 import org.junit.Test;
 
 public class HollowMapTypeReadStateTest extends AbstractHollowMapTypeDataElementsSplitJoinTest {
@@ -23,7 +25,7 @@ public class HollowMapTypeReadStateTest extends AbstractHollowMapTypeDataElement
         // populate TestObject with ordinal values 0 - 5
         populateWriteStateEngine(writeStateEngine, schema, 6);
         // populate TestMap with map entries, each containing ordinal value {x : x}, where x is from 0-5
-        populateWriteStateEngineWithMap(writeStateEngine, new int[][][] {{{0,0}}, {{1,1}}, {{2,2}}, {{3,3}}, {{4,4}}, {{5,5}}});
+        populateWriteStateEngineWithMap(writeStateEngine, new int[][][]{{{0, 0}}, {{1, 1}}, {{2, 2}}, {{3, 3}}, {{4, 4}}, {{5, 5}}});
         roundTripSnapshot();
 
         // Cycle 2: re-add all TestObjects
@@ -32,15 +34,15 @@ public class HollowMapTypeReadStateTest extends AbstractHollowMapTypeDataElement
         // Shard 1 (odd: 1=hole, 3=hole, 5=hole) -> 3 holes
         populateWriteStateEngine(writeStateEngine, schema, 6);
         // populate TestMap with ordinal values 2 and 4
-        populateWriteStateEngineWithMap(writeStateEngine, new int[][][] {{{2,2}}, {{4,4}}});
+        populateWriteStateEngineWithMap(writeStateEngine, new int[][][]{{{2, 2}}, {{4, 4}}});
         roundTripDelta();
 
         HollowMapTypeReadState typeState = (HollowMapTypeReadState) readStateEngine.getTypeState("TestMap");
         assertEquals(2, typeState.numShards());
         assertEquals(2, typeState.getPopulatedOrdinals().cardinality());
-        HollowMapTypeReadStateShard[] shards = (HollowMapTypeReadStateShard[])typeState.getShardsVolatile().getShards();
-        long holeCost = shards[0].dataElements.bitsPerFixedLengthMapPortion/8L +
-                shards[1].dataElements.bitsPerFixedLengthMapPortion*3L/8;
+        HollowMapTypeReadStateShard[] shards = (HollowMapTypeReadStateShard[]) typeState.getShardsVolatile().getShards();
+        long holeCost = shards[0].dataElements.bitsPerFixedLengthMapPortion / 8L +
+                shards[1].dataElements.bitsPerFixedLengthMapPortion * 3L / 8;
         assertEquals(holeCost, typeState.getApproximateHoleCostInBytes());
     }
 
@@ -48,7 +50,7 @@ public class HollowMapTypeReadStateTest extends AbstractHollowMapTypeDataElement
     public void testResharding() throws Exception {
 
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=1000;numRecords+=new Random().nextInt(100)) {
+            for (int numRecords = 1; numRecords <= 1000; numRecords += new Random().nextInt(100)) {
                 int[][][] listContents = generateMapContents(numRecords);
                 HollowMapTypeReadState mapTypeReadState = populateTypeStateWith(listContents);
                 assertDataUnchanged(mapTypeReadState, listContents);

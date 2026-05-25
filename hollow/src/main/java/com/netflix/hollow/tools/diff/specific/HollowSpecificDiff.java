@@ -21,6 +21,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.tools.diff.HollowDiffMatcher;
+
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicLong;
@@ -46,13 +47,13 @@ public class HollowSpecificDiff {
 
     /**
      * @param from the from state
-     * @param to the to state
+     * @param to   the to state
      * @param type the type to diff
      */
     public HollowSpecificDiff(HollowReadStateEngine from, HollowReadStateEngine to, String type) {
         this.from = from;
         this.to = to;
-        this.matcher = new HollowDiffMatcher((HollowObjectTypeReadState)from.getTypeState(type), (HollowObjectTypeReadState)to.getTypeState(type));
+        this.matcher = new HollowDiffMatcher((HollowObjectTypeReadState) from.getTypeState(type), (HollowObjectTypeReadState) to.getTypeState(type));
         this.type = type;
         this.totalUnmatchedFromElements = new AtomicLong();
         this.totalUnmatchedToElements = new AtomicLong();
@@ -66,7 +67,7 @@ public class HollowSpecificDiff {
      * @param paths the key paths
      */
     public void setRecordMatchPaths(String... paths) {
-        for(String path : paths)
+        for (String path : paths)
             matcher.addMatchPath(path);
     }
 
@@ -90,9 +91,9 @@ public class HollowSpecificDiff {
     public void setElementKeyPaths(String... paths) {
         resetResults();
         elementKeyPaths = new BitSet(elementPaths.length);
-        for(int i=0;i<paths.length;i++) {
+        for (int i = 0; i < paths.length; i++) {
             int elementPathIdx = getElementPathIdx(paths[i]);
-            if(elementPathIdx == -1)
+            if (elementPathIdx == -1)
                 throw new IllegalArgumentException("Key path must have been specified as an element match path.  Offending path: " + paths[i]);
             elementKeyPaths.set(elementPathIdx);
         }
@@ -103,8 +104,8 @@ public class HollowSpecificDiff {
     }
 
     public int getElementPathIdx(String path) {
-        for(int i=0;i<elementPaths.length;i++) {
-            if(elementPaths[i].equals(path))
+        for (int i = 0; i < elementPaths.length; i++) {
+            if (elementPaths[i].equals(path))
                 return i;
         }
         return -1;
@@ -125,7 +126,7 @@ public class HollowSpecificDiff {
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "calculate");
         final int numThreads = executor.getCorePoolSize();
 
-        for(int i=0;i<numThreads;i++) {
+        for (int i = 0; i < numThreads; i++) {
             final int threadNumber = i;
             executor.execute(new Runnable() {
                 public void run() {
@@ -134,15 +135,15 @@ public class HollowSpecificDiff {
 
                     int hashedResults[] = new int[16];
 
-                    for(int i=threadNumber;i<matcher.getMatchedOrdinals().size();i += numThreads) {
+                    for (int i = threadNumber; i < matcher.getMatchedOrdinals().size(); i += numThreads) {
                         long ordinalPair = matcher.getMatchedOrdinals().get(i);
-                        int fromOrdinal = (int)(ordinalPair >>> 32);
-                        int toOrdinal = (int)ordinalPair;
+                        int fromOrdinal = (int) (ordinalPair >>> 32);
+                        int toOrdinal = (int) ordinalPair;
 
                         fromTraverser.traverse(fromOrdinal);
                         toTraverser.traverse(toOrdinal);
 
-                        if(fromTraverser.getNumMatches() * 2 > hashedResults.length)
+                        if (fromTraverser.getNumMatches() * 2 > hashedResults.length)
                             hashedResults = new int[hashTableSize(fromTraverser.getNumMatches())];
 
                         populateHashTable(fromTraverser, hashedResults);
@@ -150,12 +151,12 @@ public class HollowSpecificDiff {
                         countMatches(fromTraverser, toTraverser, hashedResults);
                     }
 
-                    for(int i=threadNumber;i<matcher.getExtraInFrom().size();i+=numThreads) {
+                    for (int i = threadNumber; i < matcher.getExtraInFrom().size(); i += numThreads) {
                         fromTraverser.traverse(matcher.getExtraInFrom().get(i));
                         totalUnmatchedFromElements.addAndGet(fromTraverser.getNumMatches());
                     }
 
-                    for(int i=threadNumber;i<matcher.getExtraInTo().size();i+=numThreads) {
+                    for (int i = threadNumber; i < matcher.getExtraInTo().size(); i += numThreads) {
                         toTraverser.traverse(matcher.getExtraInTo().get(i));
                         totalUnmatchedToElements.addAndGet(toTraverser.getNumMatches());
                     }
@@ -176,19 +177,19 @@ public class HollowSpecificDiff {
 
         int hashMask = hashedResults.length - 1;
 
-        for(int j=0;j<toTraverser.getNumMatches();j++) {
+        for (int j = 0; j < toTraverser.getNumMatches(); j++) {
             int hash = elementKeyPaths == null ? toTraverser.getMatchHash(j) : toTraverser.getMatchHash(j, elementKeyPaths);
             int bucket = hash & hashMask;
 
-            while(hashedResults[bucket] != -1) {
-                if(elementKeyPaths == null) {
-                    if(fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j)) {
+            while (hashedResults[bucket] != -1) {
+                if (elementKeyPaths == null) {
+                    if (fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j)) {
                         numMatchedEqualElements++;
                         break;
                     }
                 } else {
-                    if(fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j, elementKeyPaths)) {
-                        if(fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j, elementNonKeyPaths))
+                    if (fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j, elementKeyPaths)) {
+                        if (fromTraverser.isMatchEqual(hashedResults[bucket], toTraverser, j, elementNonKeyPaths))
                             numMatchedEqualElements++;
                         else
                             numModifiedElements++;
@@ -213,11 +214,11 @@ public class HollowSpecificDiff {
         Arrays.fill(hashedResults, -1);
         int hashMask = hashedResults.length - 1;
 
-        for(int j=0;j<fromTraverser.getNumMatches();j++) {
+        for (int j = 0; j < fromTraverser.getNumMatches(); j++) {
             int hash = elementKeyPaths == null ? fromTraverser.getMatchHash(j) : fromTraverser.getMatchHash(j, elementKeyPaths);
             int bucket = hash & hashMask;
 
-            while(hashedResults[bucket] != -1) {
+            while (hashedResults[bucket] != -1) {
                 bucket++;
                 bucket &= hashMask;
             }

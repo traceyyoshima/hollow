@@ -26,6 +26,7 @@ import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -66,37 +67,37 @@ public class HollowHistoricalStateDataAccess implements HollowDataAccess {
 
         Map<String, HollowHistoricalTypeDataAccess> typeDataAccessMap = new HashMap<String, HollowHistoricalTypeDataAccess>();
 
-        for(HollowTypeReadState typeState : typeStates) {
+        for (HollowTypeReadState typeState : typeStates) {
             String typeName = typeState.getSchema().getName();
 
-            switch(typeState.getSchema().getSchemaType()) {
-            case OBJECT:
-                typeDataAccessMap.put(typeName, new HollowHistoricalObjectDataAccess(this, typeState));
-                break;
-            case LIST:
-                typeDataAccessMap.put(typeName, new HollowHistoricalListDataAccess(this, typeState));
-                break;
-            case SET:
-                typeDataAccessMap.put(typeName, new HollowHistoricalSetDataAccess(this, typeState));
-                break;
-            case MAP: 
-                typeDataAccessMap.put(typeName, new HollowHistoricalMapDataAccess(this, typeState));
-                break;
+            switch (typeState.getSchema().getSchemaType()) {
+                case OBJECT:
+                    typeDataAccessMap.put(typeName, new HollowHistoricalObjectDataAccess(this, typeState));
+                    break;
+                case LIST:
+                    typeDataAccessMap.put(typeName, new HollowHistoricalListDataAccess(this, typeState));
+                    break;
+                case SET:
+                    typeDataAccessMap.put(typeName, new HollowHistoricalSetDataAccess(this, typeState));
+                    break;
+                case MAP:
+                    typeDataAccessMap.put(typeName, new HollowHistoricalMapDataAccess(this, typeState));
+                    break;
             }
         }
 
         this.typeDataAccessMap = typeDataAccessMap;
 
-        for(Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet()) {
+        for (Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet()) {
             HollowHistoricalTypeDataAccess typeDataAccess = entry.getValue();
-            switch(typeDataAccess.getSchema().getSchemaType()) {
-            case MAP:
-                ((HollowHistoricalMapDataAccess)typeDataAccess).buildKeyMatcher();
-                break;
-            case SET:
-                ((HollowHistoricalSetDataAccess)typeDataAccess).buildKeyMatcher();
-                break;
-            default:
+            switch (typeDataAccess.getSchema().getSchemaType()) {
+                case MAP:
+                    ((HollowHistoricalMapDataAccess) typeDataAccess).buildKeyMatcher();
+                    break;
+                case SET:
+                    ((HollowHistoricalSetDataAccess) typeDataAccess).buildKeyMatcher();
+                    break;
+                default:
             }
         }
     }
@@ -134,13 +135,13 @@ public class HollowHistoricalStateDataAccess implements HollowDataAccess {
         HollowDataAccess state = this;
 
         HollowTypeDataAccess typeDataAccess = typeDataAccessMap.get(typeName);
-        if(typeDataAccess != null)
+        if (typeDataAccess != null)
             return typeDataAccess;
 
-        while(state instanceof HollowHistoricalStateDataAccess) {
-            HollowHistoricalStateDataAccess historicalState = (HollowHistoricalStateDataAccess)state;
+        while (state instanceof HollowHistoricalStateDataAccess) {
+            HollowHistoricalStateDataAccess historicalState = (HollowHistoricalStateDataAccess) state;
             typeDataAccess = historicalState.typeDataAccessMap.get(typeName);
-            if(typeDataAccess != null)
+            if (typeDataAccess != null)
                 return typeDataAccess;
             state = historicalState.getNextState();
         }
@@ -157,9 +158,9 @@ public class HollowHistoricalStateDataAccess implements HollowDataAccess {
     public HollowTypeDataAccess getTypeDataAccess(String typeName, int ordinal) {
         HollowDataAccess state = this;
 
-        while(state instanceof HollowHistoricalStateDataAccess) {
-            HollowHistoricalStateDataAccess historicalState = (HollowHistoricalStateDataAccess)state;
-            if(historicalState.getOrdinalMapping().ordinalIsMapped(typeName, ordinal))
+        while (state instanceof HollowHistoricalStateDataAccess) {
+            HollowHistoricalStateDataAccess historicalState = (HollowHistoricalStateDataAccess) state;
+            if (historicalState.getOrdinalMapping().ordinalIsMapped(typeName, ordinal))
                 return state.getTypeDataAccess(typeName);
             state = historicalState.getNextState();
         }
@@ -179,14 +180,14 @@ public class HollowHistoricalStateDataAccess implements HollowDataAccess {
 
     @Override
     public void resetSampling() {
-        for(Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
+        for (Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
             entry.getValue().getSampler().reset();
     }
 
     @Override
     public boolean hasSampleResults() {
-        for(Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
-            if(entry.getValue().getSampler().hasSampleResults())
+        for (Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
+            if (entry.getValue().getSampler().hasSampleResults())
                 return true;
         return false;
     }
@@ -201,11 +202,11 @@ public class HollowHistoricalStateDataAccess implements HollowDataAccess {
 
     public List<HollowSchema> getSchemas() {
         List<HollowSchema> schemas = new ArrayList<HollowSchema>(typeDataAccessMap.size());
-        for(Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
+        for (Map.Entry<String, HollowHistoricalTypeDataAccess> entry : typeDataAccessMap.entrySet())
             schemas.add(entry.getValue().getSchema());
         return schemas;
     }
-    
+
     @Override
     public HollowSchema getSchema(String name) {
         return getTypeDataAccess(name).getSchema();

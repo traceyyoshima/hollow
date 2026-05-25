@@ -24,14 +24,15 @@ import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.tools.diff.exact.DiffEqualOrdinalFilter;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Counting nodes are used by the HollowDiff to count and aggregate changes for specific record types in a data model.
- * 
+ * <p>
  * This type of counting node is applicable to map types.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowDiffMapCountingNode extends HollowDiffCountingNode {
@@ -85,33 +86,33 @@ public class HollowDiffMapCountingNode extends HollowDiffCountingNode {
 
         keyFilter.filter(traversalFromKeyOrdinals, traversalToKeyOrdinals);
         valueFilter.filter(traversalFromValueOrdinals, traversalToValueOrdinals);
-        
+
         int score = 0;
 
-        if(keyFilter.getUnmatchedFromOrdinals().size() != 0 || keyFilter.getUnmatchedToOrdinals().size() != 0)
+        if (keyFilter.getUnmatchedFromOrdinals().size() != 0 || keyFilter.getUnmatchedToOrdinals().size() != 0)
             score += keyNode.traverseDiffs(keyFilter.getUnmatchedFromOrdinals(), keyFilter.getUnmatchedToOrdinals());
-        if(keyRequiresTraversalForMissingFields)
-            if(keyFilter.getMatchedFromOrdinals().size() != 0 || keyFilter.getMatchedToOrdinals().size() != 0)
+        if (keyRequiresTraversalForMissingFields)
+            if (keyFilter.getMatchedFromOrdinals().size() != 0 || keyFilter.getMatchedToOrdinals().size() != 0)
                 score += keyNode.traverseMissingFields(keyFilter.getMatchedFromOrdinals(), keyFilter.getMatchedToOrdinals());
 
-        if(valueFilter.getUnmatchedFromOrdinals().size() != 0 || valueFilter.getUnmatchedToOrdinals().size() != 0)
+        if (valueFilter.getUnmatchedFromOrdinals().size() != 0 || valueFilter.getUnmatchedToOrdinals().size() != 0)
             score += valueNode.traverseDiffs(valueFilter.getUnmatchedFromOrdinals(), valueFilter.getUnmatchedToOrdinals());
-        if(valueRequiresTraversalForMissingFields)
-            if(valueFilter.getMatchedFromOrdinals().size() != 0 || valueFilter.getMatchedToOrdinals().size() != 0)
+        if (valueRequiresTraversalForMissingFields)
+            if (valueFilter.getMatchedFromOrdinals().size() != 0 || valueFilter.getMatchedToOrdinals().size() != 0)
                 score += valueNode.traverseMissingFields(valueFilter.getMatchedFromOrdinals(), valueFilter.getMatchedToOrdinals());
-        
+
         return score;
     }
 
     @Override
     public int traverseMissingFields(IntList fromOrdinals, IntList toOrdinals) {
         fillTraversalLists(fromOrdinals, toOrdinals);
-        
+
         int score = 0;
-        
+
         score += keyNode.traverseMissingFields(traversalFromKeyOrdinals, traversalToKeyOrdinals);
         score += valueNode.traverseMissingFields(traversalFromValueOrdinals, traversalToValueOrdinals);
-        
+
         return score;
     }
 
@@ -132,14 +133,14 @@ public class HollowDiffMapCountingNode extends HollowDiffCountingNode {
         traversalFromValueOrdinals.clear();
         traversalToValueOrdinals.clear();
 
-        if(fromState != null) {
-            for(int i=0;i<fromOrdinals.size();i++) {
+        if (fromState != null) {
+            for (int i = 0; i < fromOrdinals.size(); i++) {
                 fillListsWithReferencedOrdinals(fromState, fromOrdinals.get(i), traversalFromKeyOrdinals, traversalFromValueOrdinals);
             }
         }
 
-        if(toState != null) {
-            for(int i=0;i<toOrdinals.size();i++) {
+        if (toState != null) {
+            for (int i = 0; i < toOrdinals.size(); i++) {
                 fillListsWithReferencedOrdinals(toState, toOrdinals.get(i), traversalToKeyOrdinals, traversalToValueOrdinals);
             }
         }
@@ -147,7 +148,7 @@ public class HollowDiffMapCountingNode extends HollowDiffCountingNode {
 
     private void fillListsWithReferencedOrdinals(HollowMapTypeReadState typeState, int ordinal, IntList fillKeyList, IntList fillValueList) {
         HollowMapEntryOrdinalIterator iter = typeState.ordinalIterator(ordinal);
-        while(iter.next()) {
+        while (iter.next()) {
             fillKeyList.add(iter.getKey());
             fillValueList.add(iter.getValue());
         }

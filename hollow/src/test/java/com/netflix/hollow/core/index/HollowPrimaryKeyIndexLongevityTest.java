@@ -26,9 +26,11 @@ import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.test.HollowWriteStateEngineBuilder;
 import com.netflix.hollow.test.consumer.TestBlobRetriever;
 import com.netflix.hollow.test.consumer.TestHollowConsumer;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.stream.IntStream;
+
 import org.junit.Test;
 
 @SuppressWarnings("unused")
@@ -38,7 +40,7 @@ public class HollowPrimaryKeyIndexLongevityTest {
     public void testIndexSurvives3Updates() throws IOException {
         TestHollowConsumer longConsumer = createHollowConsumer(true);
         TestHollowConsumer shortConsumer = createHollowConsumer(false);
-        HollowWriteStateEngine snapshotEngine = createSnapshot(0,5, "snapshot");
+        HollowWriteStateEngine snapshotEngine = createSnapshot(0, 5, "snapshot");
         longConsumer.applySnapshot(0, snapshotEngine);
         shortConsumer.applySnapshot(0, snapshotEngine);
 
@@ -61,9 +63,8 @@ public class HollowPrimaryKeyIndexLongevityTest {
         assertThat(shortSnapshot0.getMatchingOrdinal(2)).isNotEqualTo(-1);
 
 
-
         //Now we do a delta. Both indexes should work
-        HollowWriteStateEngine delta1Engine = createSnapshot(0,5, "delta1");
+        HollowWriteStateEngine delta1Engine = createSnapshot(0, 5, "delta1");
         longConsumer.applyDelta(1, delta1Engine);
         shortConsumer.applyDelta(1, delta1Engine);
         HollowUniqueKeyIndex longDelta1 = new HollowUniqueKeyIndex(longConsumer.getAPI().getDataAccess(), "TypeA");
@@ -86,7 +87,7 @@ public class HollowPrimaryKeyIndexLongevityTest {
 
 
         //Do another delta. The long index should work. The short index should not.
-        HollowWriteStateEngine delta2Engine = createSnapshot(4,10, "delta1");
+        HollowWriteStateEngine delta2Engine = createSnapshot(4, 10, "delta1");
         longConsumer.applyDelta(2, delta2Engine);
         shortConsumer.applyDelta(2, delta2Engine);
         HollowUniqueKeyIndex longDelta2 = new HollowUniqueKeyIndex(longConsumer.getAPI().getDataAccess(), "TypeA");

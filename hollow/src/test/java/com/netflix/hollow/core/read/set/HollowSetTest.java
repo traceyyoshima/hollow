@@ -24,7 +24,9 @@ import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -43,13 +45,13 @@ public class HollowSetTest extends AbstractStateEngineTest {
         boolean foundValue = false;
 
         int ordinal = iter.next();
-        while(ordinal != NO_MORE_ORDINALS) {
-            if(ordinal == 20)
+        while (ordinal != NO_MORE_ORDINALS) {
+            if (ordinal == 20)
                 foundValue = true;
             ordinal = iter.next();
         }
 
-        if(!foundValue)
+        if (!foundValue)
             Assert.fail("Did not find value in PotentialMatchOrdinalIterator");
     }
 
@@ -93,14 +95,15 @@ public class HollowSetTest extends AbstractStateEngineTest {
         try {
             Assert.assertEquals(0, typeState.size(100));
             Assert.fail("Should have thrown Exception");
-        } catch(NullPointerException expected) { }
+        } catch (NullPointerException expected) {
+        }
     }
 
 
     private void addRecord(int... ordinals) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
 
-        for(int i=0;i<ordinals.length;i++) {
+        for (int i = 0; i < ordinals.length; i++) {
             rec.addElement(ordinals[i]);
         }
 

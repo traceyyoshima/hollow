@@ -22,11 +22,13 @@ import com.netflix.hollow.explorer.ui.HollowExplorerUI;
 import com.netflix.hollow.explorer.ui.model.QueryResult;
 import com.netflix.hollow.explorer.ui.model.QueryResult.QueryClause;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class QueryPage extends HollowExplorerPage {
@@ -37,43 +39,43 @@ public class QueryPage extends HollowExplorerPage {
 
     @Override
     protected void setUpContext(HttpServletRequest req, HollowUISession session, VelocityContext ctx) {
-        if("true".equals(req.getParameter("clear")))
+        if ("true".equals(req.getParameter("clear")))
             session.clearAttribute("query-result");
-        
+
         String type = req.getParameter("type");
         String field = req.getParameter("field");
-        
-        if("ANY TYPE".equals(type))
+
+        if ("ANY TYPE".equals(type))
             type = null;
-        
+
         String queryValue = req.getParameter("queryValue");
-        
+
         List<String> allTypes = new ArrayList<String>();
-        for(HollowSchema schema : ui.getStateEngine().getSchemas())
+        for (HollowSchema schema : ui.getStateEngine().getSchemas())
             allTypes.add(schema.getName());
         Collections.sort(allTypes);
-        
+
         QueryResult result = (QueryResult) session.getAttribute("query-result");
-        if(result != null)
+        if (result != null)
             result.recalculateIfNotCurrent(ui.getStateEngine());
-        
-        if(field != null && queryValue != null) {
+
+        if (field != null && queryValue != null) {
             HollowReadStateEngine stateEngine = ui.getStateEngine();
 
             QueryClause queryClause = new QueryClause(type, field, queryValue);
-            
-            if(result == null) {
+
+            if (result == null) {
                 result = new QueryResult(stateEngine.getCurrentRandomizedTag());
                 session.setAttribute("query-result", result);
             }
-            
+
             result.augmentQuery(queryClause, ui.getStateEngine());
-            
+
             type = null;
             field = null;
             queryValue = null;
         }
-        
+
         ctx.put("allTypes", allTypes);
         ctx.put("selectedType", type);
         ctx.put("selectedField", field);

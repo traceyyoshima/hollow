@@ -13,14 +13,14 @@ import java.nio.channels.FileChannel;
  * <p>A stitching of {@link MappedByteBuffer}s to operate on large memory mapped blobs. {@code MappedByteBuffer} is
  * limited to mapping memory of integral size. Note that that JDK 14 will introduce improved API for accessing foreign
  * memory and replace {@code MappedByteBuffer}.
- *
+ * <p>
  * This class is not thread safe, but it *is* safe to share the underlying Byte Buffers for parallel reads</p>
  *
  * <p>The largest blob size supported is ~2 exobytes. Presumably other limits in Hollow or practical limits
  * are reached before encountering this limit.</p>
  *
  * @author Sunjeet Singh
- *         Tim Taylor
+ * Tim Taylor
  */
 public final class BlobByteBuffer {
 
@@ -57,6 +57,7 @@ public final class BlobByteBuffer {
     /**
      * Returns a view on the current {@code BlobByteBuffer} as a new {@code BlobByteBuffer}.
      * The returned buffer's capacity, shift, mark, spine, and position will be identical to those of this buffer.
+     *
      * @return a new {@code BlobByteBuffer} which is view on the current {@code BlobByteBuffer}
      */
     public BlobByteBuffer duplicate() {
@@ -65,10 +66,11 @@ public final class BlobByteBuffer {
 
     /**
      * mmap the entire contents of FileChannel into an array of {@code MappedByteBuffer}s, each of size singleBufferCapacity.
-     * @param channel FileChannel for file to be mmap-ed
+     *
+     * @param channel              FileChannel for file to be mmap-ed
      * @param singleBufferCapacity Size of individual MappedByteBuffers in array of {@code MappedByteBuffer}s required
-     *                to map the entire file channel. It must be a power of 2, and due to {@code MappedByteBuffer}
-     *                constraints it is limited to the max integer that is a power of 2.
+     *                             to map the entire file channel. It must be a power of 2, and due to {@code MappedByteBuffer}
+     *                             constraints it is limited to the max integer that is a power of 2.
      * @return BlobByteBuffer containing an array of {@code MappedByteBuffer}s that mmap-ed the entire file channel
      * @throws IOException
      */
@@ -86,18 +88,18 @@ public final class BlobByteBuffer {
                 ? singleBufferCapacity
                 : Integer.highestOneBit((int) size);
         long bufferCount = size % bufferCapacity == 0
-                ? size / (long)bufferCapacity
-                : (size / (long)bufferCapacity) + 1;
+                ? size / (long) bufferCapacity
+                : (size / (long) bufferCapacity) + 1;
         if (bufferCount > Integer.MAX_VALUE)
             throw new IllegalArgumentException("file too large; size=" + size);
 
         int shift = 31 - Integer.numberOfLeadingZeros(bufferCapacity); // log2
         int mask = (1 << shift) - 1;
-        ByteBuffer[] spine = new MappedByteBuffer[(int)bufferCount];
+        ByteBuffer[] spine = new MappedByteBuffer[(int) bufferCount];
         for (int i = 0; i < bufferCount; i++) {
-            long pos = (long)i * bufferCapacity;
+            long pos = (long) i * bufferCapacity;
             int cap = i == (bufferCount - 1)
-                    ? (int)(size - pos)
+                    ? (int) (size - pos)
                     : bufferCapacity;
             ByteBuffer buffer = channel.map(READ_ONLY, pos, cap);
             /*
@@ -112,6 +114,7 @@ public final class BlobByteBuffer {
 
     /**
      * Return position in bytes.
+     *
      * @return position in bytes
      */
     public long position() {
@@ -120,6 +123,7 @@ public final class BlobByteBuffer {
 
     /**
      * Set position, in bytes.
+     *
      * @param position the byte index to set position to
      * @return new position in bytes
      */
@@ -132,18 +136,18 @@ public final class BlobByteBuffer {
 
     /**
      * Reads the byte at the given index.
+     *
      * @param index byte index (from offset 0 in the backing BlobByteBuffer) at which to read byte value
      * @return byte at the given index
      * @throws IndexOutOfBoundsException if index out of bounds of the backing buffer
      */
     public byte getByte(long index) throws BufferUnderflowException {
         if (index < capacity) {
-            int spineIndex = (int)(index >>> (shift));
-            int bufferIndex = (int)(index & mask);
+            int spineIndex = (int) (index >>> (shift));
+            int bufferIndex = (int) (index & mask);
             return spine[spineIndex].get(bufferIndex);
-        }
-        else {
-            assert(index < capacity + Long.BYTES);
+        } else {
+            assert (index < capacity + Long.BYTES);
             // this situation occurs when read for bits near the end of the buffer requires reading a long value that
             // extends past the buffer capacity by upto Long.BYTES bytes. To handle this case,
             // return 0 for (index >= capacity - Long.BYTES && index < capacity )
@@ -154,33 +158,35 @@ public final class BlobByteBuffer {
 
     /**
      * Return the long value starting from given byte index. This method is thread safe.
+     *
      * @param startByteIndex byte index (from offset 0 in the backing BlobByteBuffer) at which to start reading long value
      * @return long value
      */
     public long getLong(long startByteIndex) throws BufferUnderflowException {
 
-        int alignmentOffset = (int)((startByteIndex - this.position()) % Long.BYTES);
+        int alignmentOffset = (int) ((startByteIndex - this.position()) % Long.BYTES);
         long nextAlignedPos = startByteIndex - alignmentOffset + Long.BYTES;
 
         byte[] bytes = new byte[Long.BYTES];
-        for (int i = 0; i < Long.BYTES; i ++ ) {
+        for (int i = 0; i < Long.BYTES; i++) {
             bytes[i] = getByte(bigEndian(startByteIndex + i, nextAlignedPos));
         }
 
-        return ((((long) (bytes[7]       )) << 56) |
+        return ((((long) (bytes[7])) << 56) |
                 (((long) (bytes[6] & 0xff)) << 48) |
                 (((long) (bytes[5] & 0xff)) << 40) |
                 (((long) (bytes[4] & 0xff)) << 32) |
                 (((long) (bytes[3] & 0xff)) << 24) |
                 (((long) (bytes[2] & 0xff)) << 16) |
-                (((long) (bytes[1] & 0xff)) <<  8) |
-                (((long) (bytes[0] & 0xff))      ));
+                (((long) (bytes[1] & 0xff)) << 8) |
+                (((long) (bytes[0] & 0xff))));
     }
 
     /**
      * Given big-endian byte order, returns the position into the buffer for a given byte index. Java nio DirectByteBuffers
      * are by default big-endian. Big-endianness is validated in the constructor.
-     * @param index byte index
+     *
+     * @param index    byte index
      * @param boundary index of the next 8-byte aligned byte
      * @return position in buffer
      */

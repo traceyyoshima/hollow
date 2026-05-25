@@ -27,7 +27,7 @@ import com.netflix.hollow.core.util.RemovedOrdinalIterator;
 /**
  * This class contains the logic for extracting the removed records from a LIST type state
  * to produce a historical type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowListDeltaHistoricalStateCreator {
@@ -56,13 +56,13 @@ public class HollowListDeltaHistoricalStateCreator {
     public void populateHistory() {
         populateStats();
 
-        historicalDataElements.listPointerData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, ((long)historicalDataElements.maxOrdinal + 1) * historicalDataElements.bitsPerListPointer);
+        historicalDataElements.listPointerData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, ((long) historicalDataElements.maxOrdinal + 1) * historicalDataElements.bitsPerListPointer);
         historicalDataElements.elementData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, historicalDataElements.totalNumberOfElements * historicalDataElements.bitsPerElement);
 
         iter.reset();
 
         int ordinal = iter.next();
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             ordinalMapping.put(ordinal, nextOrdinal);
             copyRecord(ordinal);
 
@@ -90,7 +90,7 @@ public class HollowListDeltaHistoricalStateCreator {
         int removedEntryCount = 0;
         long totalElementCount = 0;
         int ordinal = iter.next();
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             removedEntryCount++;
             totalElementCount += typeState.size(ordinal);
             ordinal = iter.next();
@@ -99,7 +99,7 @@ public class HollowListDeltaHistoricalStateCreator {
         historicalDataElements.maxOrdinal = removedEntryCount - 1;
         historicalDataElements.totalNumberOfElements = totalElementCount;
         historicalDataElements.bitsPerListPointer = totalElementCount == 0 ? 1 : 64 - Long.numberOfLeadingZeros(totalElementCount);
-        for (int i=0;i<stateEngineDataElements.length;i++) {
+        for (int i = 0; i < stateEngineDataElements.length; i++) {
             if (stateEngineDataElements[i].bitsPerElement > historicalDataElements.bitsPerElement) {
                 historicalDataElements.bitsPerElement = stateEngineDataElements[i].bitsPerElement;
             }
@@ -109,15 +109,15 @@ public class HollowListDeltaHistoricalStateCreator {
 
     private void copyRecord(int ordinal) {
         int shard = ordinal & shardNumberMask;
-        int shardOrdinal = ordinal >> shardOrdinalShift; 
-        
+        int shardOrdinal = ordinal >> shardOrdinalShift;
+
         long bitsPerElement = stateEngineDataElements[shard].bitsPerElement;
         long fromStartElement = stateEngineDataElements[shard].getStartElement(shardOrdinal);
         long fromEndElement = stateEngineDataElements[shard].getEndElement(shardOrdinal);
         long size = fromEndElement - fromStartElement;
 
         historicalDataElements.elementData.copyBits(stateEngineDataElements[shard].elementData, fromStartElement * bitsPerElement, nextStartElement * bitsPerElement, size * bitsPerElement);
-        historicalDataElements.listPointerData.setElementValue((long)nextOrdinal * historicalDataElements.bitsPerListPointer, historicalDataElements.bitsPerListPointer, nextStartElement + size);
+        historicalDataElements.listPointerData.setElementValue((long) nextOrdinal * historicalDataElements.bitsPerListPointer, historicalDataElements.bitsPerListPointer, nextStartElement + size);
 
         ordinalMapping.put(ordinal, nextOrdinal);
         nextOrdinal++;

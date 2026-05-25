@@ -28,7 +28,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 /**
  * This class contains the logic for applying a delta to a current OBJECT type state
  * to produce the next OBJECT type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 class HollowObjectDeltaApplicator {
@@ -70,23 +70,23 @@ class HollowObjectDeltaApplicator {
 
         deltaFieldIndexMapping = new int[target.bitsPerField.length];
 
-        for(int i=0;i<target.bitsPerField.length;i++) {
+        for (int i = 0; i < target.bitsPerField.length; i++) {
             deltaFieldIndexMapping[i] = delta.schema.getPosition(target.schema.getFieldName(i));
         }
 
-        for(int i=0;i<target.bitsPerField.length;i++) {
+        for (int i = 0; i < target.bitsPerField.length; i++) {
             target.bitsPerField[i] = deltaFieldIndexMapping[i] == -1 ? from.bitsPerField[i] : delta.bitsPerField[deltaFieldIndexMapping[i]];
             target.nullValueForField[i] = target.bitsPerField[i] == 64 ? -1L : (1L << target.bitsPerField[i]) - 1;
             target.bitOffsetPerField[i] = target.bitsPerRecord;
             target.bitsPerRecord += target.bitsPerField[i];
-            if(target.bitsPerField[i] != 0)
-                numMergeFields = i+1;
+            if (target.bitsPerField[i] != 0)
+                numMergeFields = i + 1;
         }
 
-        target.fixedLengthData = new FixedLengthElementArray(target.memoryRecycler, (long)target.bitsPerRecord * (target.maxOrdinal + 1));
+        target.fixedLengthData = new FixedLengthElementArray(target.memoryRecycler, (long) target.bitsPerRecord * (target.maxOrdinal + 1));
 
-        for(int i=0;i<target.schema.numFields();i++) {
-            if(target.schema.getFieldType(i) == FieldType.STRING || target.schema.getFieldType(i) == FieldType.BYTES) {
+        for (int i = 0; i < target.schema.numFields(); i++) {
+            if (target.schema.getFieldType(i) == FieldType.STRING || target.schema.getFieldType(i) == FieldType.BYTES) {
                 target.varLengthData[i] = new SegmentedByteArray(target.memoryRecycler);
             }
         }
@@ -95,7 +95,7 @@ class HollowObjectDeltaApplicator {
         currentFromStateReadVarLengthDataPointers = new long[target.varLengthData.length];
         currentWriteVarLengthDataPointers = new long[target.varLengthData.length];
 
-        if(canDoFastDelta())
+        if (canDoFastDelta())
             fastDelta();
         else
             slowDelta();
@@ -105,8 +105,8 @@ class HollowObjectDeltaApplicator {
     }
 
     private boolean canDoFastDelta() {
-        for(int i=0;i<target.bitsPerField.length;i++) {
-            if(target.bitsPerField[i] != from.bitsPerField[i])
+        for (int i = 0; i < target.bitsPerField.length; i++) {
+            if (target.bitsPerField[i] != from.bitsPerField[i])
                 return false;
         }
         return true;
@@ -116,14 +116,14 @@ class HollowObjectDeltaApplicator {
         int i = 0;
         int bulkCopyEndOrdinal = Math.min(from.maxOrdinal, target.maxOrdinal);
 
-        while(i <= target.maxOrdinal) {
+        while (i <= target.maxOrdinal) {
             int nextElementDiff = Math.min(additionsReader.nextElement(), removalsReader.nextElement());
 
-            if(nextElementDiff == i || i > bulkCopyEndOrdinal) {
+            if (nextElementDiff == i || i > bulkCopyEndOrdinal) {
                 mergeOrdinal(i++);
             } else {
                 int recordsToCopy = nextElementDiff - i;
-                if(nextElementDiff > bulkCopyEndOrdinal)
+                if (nextElementDiff > bulkCopyEndOrdinal)
                     recordsToCopy = bulkCopyEndOrdinal - i + 1;
 
                 fastCopyRecords(recordsToCopy);
@@ -134,14 +134,14 @@ class HollowObjectDeltaApplicator {
     }
 
     private void fastCopyRecords(int recordsToCopy) {
-        long fixedLengthBitsToCopy = (long)from.bitsPerRecord * recordsToCopy;
+        long fixedLengthBitsToCopy = (long) from.bitsPerRecord * recordsToCopy;
 
         target.fixedLengthData.copyBits(from.fixedLengthData, currentFromStateReadFixedLengthStartBit, currentWriteFixedLengthStartBit, fixedLengthBitsToCopy);
 
         currentFromStateReadFixedLengthStartBit += fixedLengthBitsToCopy;
 
-        for(int i=0;i<from.schema.numFields();i++) {
-            if(target.varLengthData[i] != null) {
+        for (int i = 0; i < from.schema.numFields(); i++) {
+            if (target.varLengthData[i] != null) {
                 long fromEndByte = from.fixedLengthData.getElementValue(currentFromStateReadFixedLengthStartBit - from.bitsPerRecord + from.bitOffsetPerField[i], from.bitsPerField[i]);
                 fromEndByte &= (from.nullValueForField[i] >>> 1);
                 long varLengthToCopy = fromEndByte - currentFromStateReadVarLengthDataPointers[i];
@@ -159,7 +159,7 @@ class HollowObjectDeltaApplicator {
     }
 
     private void slowDelta() {
-        for(int i=0;i<=target.maxOrdinal;i++) {
+        for (int i = 0; i <= target.maxOrdinal; i++) {
             mergeOrdinal(i);
         }
     }
@@ -168,35 +168,35 @@ class HollowObjectDeltaApplicator {
         boolean addFromDelta = additionsReader.nextElement() == i;
         boolean removeData = removalsReader.nextElement() == i;
 
-        for(int fieldIndex=0;fieldIndex<numMergeFields;fieldIndex++) {
+        for (int fieldIndex = 0; fieldIndex < numMergeFields; fieldIndex++) {
             int deltaFieldIndex = deltaFieldIndexMapping[fieldIndex];
 
-            if(addFromDelta) {
+            if (addFromDelta) {
                 addFromDelta(removeData, fieldIndex, deltaFieldIndex);
 
             } else {
-                if(i <= from.maxOrdinal) {
+                if (i <= from.maxOrdinal) {
                     long readStartBit = currentFromStateReadFixedLengthStartBit + from.bitOffsetPerField[fieldIndex];
                     copyRecordField(fieldIndex, fieldIndex, from, readStartBit, currentWriteFixedLengthStartBit, currentFromStateReadVarLengthDataPointers, currentWriteVarLengthDataPointers, removeData);
-                } else if(target.varLengthData[fieldIndex] != null) {
-                	writeNullVarLengthField(target, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
+                } else if (target.varLengthData[fieldIndex] != null) {
+                    writeNullVarLengthField(target, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
                 }
             }
             currentWriteFixedLengthStartBit += target.bitsPerField[fieldIndex];
         }
 
-        if(addFromDelta) {
+        if (addFromDelta) {
             currentDeltaStateReadFixedLengthStartBit += delta.bitsPerRecord;
             additionsReader.advance();
         }
         currentFromStateReadFixedLengthStartBit += from.bitsPerRecord;
 
-        if(removeData)
+        if (removeData)
             removalsReader.advance();
     }
 
     private void addFromDelta(boolean removeData, int fieldIndex, int deltaFieldIndex) {
-        if(deltaFieldIndex == -1) {
+        if (deltaFieldIndex == -1) {
             writeNullField(target, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
         } else {
             long readStartBit = currentDeltaStateReadFixedLengthStartBit + delta.bitOffsetPerField[deltaFieldIndex];
@@ -204,9 +204,9 @@ class HollowObjectDeltaApplicator {
         }
 
         /// skip over var length data in from state, if removed.
-        if(removeData && target.varLengthData[fieldIndex] != null) {
+        if (removeData && target.varLengthData[fieldIndex] != null) {
             long readValue = from.fixedLengthData.getElementValue(currentFromStateReadFixedLengthStartBit + from.bitOffsetPerField[fieldIndex], from.bitsPerField[fieldIndex]);
-            if((readValue & (1L << (from.bitsPerField[fieldIndex] - 1))) == 0)
+            if ((readValue & (1L << (from.bitsPerField[fieldIndex] - 1))) == 0)
                 currentFromStateReadVarLengthDataPointers[fieldIndex] = readValue;
         }
     }
@@ -216,13 +216,13 @@ class HollowObjectDeltaApplicator {
                 copyFromData.fixedLengthData.getLargeElementValue(currentReadFixedLengthStartBit, copyFromData.bitsPerField[fromFieldIndex])
                 : copyFromData.fixedLengthData.getElementValue(currentReadFixedLengthStartBit, copyFromData.bitsPerField[fromFieldIndex]);
 
-        if(target.varLengthData[fieldIndex] != null) {
-            if((readValue & (1L << (copyFromData.bitsPerField[fromFieldIndex] - 1))) != 0) {
+        if (target.varLengthData[fieldIndex] != null) {
+            if ((readValue & (1L << (copyFromData.bitsPerField[fromFieldIndex] - 1))) != 0) {
                 writeNullVarLengthField(target, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
             } else {
                 long readStart = currentReadVarLengthDataPointers[fieldIndex];
                 long length = readValue - readStart;
-                if(!removeData) {
+                if (!removeData) {
                     long writeStart = currentWriteVarLengthDataPointers[fieldIndex];
                     target.varLengthData[fieldIndex].orderedCopy(copyFromData.varLengthData[fromFieldIndex], readStart, writeStart, length);
                     currentWriteVarLengthDataPointers[fieldIndex] += length;
@@ -230,8 +230,8 @@ class HollowObjectDeltaApplicator {
                 target.fixedLengthData.setElementValue(currentWriteFixedLengthStartBit, target.bitsPerField[fieldIndex], currentWriteVarLengthDataPointers[fieldIndex]);
                 currentReadVarLengthDataPointers[fieldIndex] = readValue;
             }
-        } else if(!removeData) {
-            if(readValue == copyFromData.nullValueForField[fromFieldIndex])
+        } else if (!removeData) {
+            if (readValue == copyFromData.nullValueForField[fromFieldIndex])
                 writeNullFixedLengthField(target, fieldIndex, currentWriteFixedLengthStartBit);
             else
                 target.fixedLengthData.setElementValue(currentWriteFixedLengthStartBit, target.bitsPerField[fieldIndex], readValue);

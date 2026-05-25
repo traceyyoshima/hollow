@@ -9,12 +9,12 @@ public class AwardHollowFactory<T extends Award> extends HollowFactory<T> {
 
     @Override
     public T newHollowObject(HollowTypeDataAccess dataAccess, HollowTypeAPI typeAPI, int ordinal) {
-        return (T)new Award(((AwardTypeAPI)typeAPI).getDelegateLookupImpl(), ordinal);
+        return (T) new Award(((AwardTypeAPI) typeAPI).getDelegateLookupImpl(), ordinal);
     }
 
     @Override
     public T newCachedHollowObject(HollowTypeDataAccess dataAccess, HollowTypeAPI typeAPI, int ordinal) {
-        return (T)new Award(new AwardDelegateCachedImpl((AwardTypeAPI)typeAPI, ordinal), ordinal);
+        return (T) new Award(new AwardDelegateCachedImpl((AwardTypeAPI) typeAPI, ordinal), ordinal);
     }
 
 }

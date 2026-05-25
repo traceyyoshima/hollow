@@ -21,6 +21,7 @@ import com.netflix.hollow.core.util.IntMap.IntMapEntryIterator;
 import com.netflix.hollow.history.ui.naming.HollowHistoryRecordNamer;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
+
 import java.util.Arrays;
 
 public class HistoryStateTypeChanges {
@@ -43,30 +44,30 @@ public class HistoryStateTypeChanges {
         HollowHistoricalStateTypeKeyOrdinalMapping typeKeyMapping = historicalState.getKeyOrdinalMapping().getTypeMappings().get(typeName);
         HollowObjectTypeDataAccess dataAccess = (HollowObjectTypeDataAccess) historicalState.getDataAccess().getTypeDataAccess(typeName);
         int[] groupedFieldIndexes = getGroupedFieldIndexes(groupedFieldNames, typeKeyMapping.getKeyIndex().getKeyFields());
-        
+
         IntMapEntryIterator removedIter = typeKeyMapping.removedOrdinalMappingIterator();
         IntMapEntryIterator addedIter = typeKeyMapping.addedOrdinalMappingIterator();
 
-        while(removedIter.next()) {
+        while (removedIter.next()) {
             int fromOrdinal = removedIter.getValue();
             int toOrdinal = typeKeyMapping.findAddedOrdinal(removedIter.getKey());
-            if(toOrdinal != -1) {
+            if (toOrdinal != -1) {
                 addRecordDiff(modifiedRecords, historicalState, typeKeyMapping, recordNamer, dataAccess, removedIter.getKey(), fromOrdinal, toOrdinal, groupedFieldIndexes);
             } else {
                 addRecordDiff(removedRecords, historicalState, typeKeyMapping, recordNamer, dataAccess, removedIter.getKey(), fromOrdinal, toOrdinal, groupedFieldIndexes);
             }
         }
 
-        while(addedIter.next()) {
-            if(typeKeyMapping.findRemovedOrdinal(addedIter.getKey()) == -1) {
+        while (addedIter.next()) {
+            if (typeKeyMapping.findRemovedOrdinal(addedIter.getKey()) == -1) {
                 int toOrdinal = addedIter.getValue();
                 addRecordDiff(addedRecords, historicalState, typeKeyMapping, recordNamer, dataAccess, addedIter.getKey(), -1, toOrdinal, groupedFieldIndexes);
             }
         }
     }
-    
+
     private void addRecordDiff(RecordDiffTreeNode node, HollowHistoricalState historicalState, HollowHistoricalStateTypeKeyOrdinalMapping typeKeyMapping, HollowHistoryRecordNamer recordNamer, HollowObjectTypeDataAccess dataAccess, int keyOrdinal, int fromOrdinal, int toOrdinal, int[] fieldGroupIndexes) {
-        for(int i=0;i<fieldGroupIndexes.length;i++) {
+        for (int i = 0; i < fieldGroupIndexes.length; i++) {
             node = node.getChildNode(typeKeyMapping.getKeyIndex().getKeyFieldValue(fieldGroupIndexes[i], keyOrdinal), fieldGroupIndexes[i]);
         }
         node.addRecordDiff(new RecordDiff(historicalState, recordNamer, typeKeyMapping, dataAccess, keyOrdinal, fromOrdinal, toOrdinal));
@@ -79,7 +80,7 @@ public class HistoryStateTypeChanges {
     public String getTypeName() {
         return typeName;
     }
-    
+
     public String[] getGroupedFieldNames() {
         return groupedFieldNames;
     }
@@ -99,13 +100,13 @@ public class HistoryStateTypeChanges {
     public boolean isEmpty() {
         return modifiedRecords.isEmpty() && addedRecords.isEmpty() && removedRecords.isEmpty();
     }
-    
+
     private int[] getGroupedFieldIndexes(String groupedFieldNames[], String[] keyFields) {
         int[] groupedFieldIndexes = new int[groupedFieldNames.length];
         Arrays.fill(groupedFieldIndexes, -1);
-        for(int i=0;i<groupedFieldNames.length;i++) {
-            for(int j=0;j<keyFields.length;j++) {
-                if(groupedFieldNames[i].equals(keyFields[j])) {
+        for (int i = 0; i < groupedFieldNames.length; i++) {
+            for (int j = 0; j < keyFields.length; j++) {
+                if (groupedFieldNames[i].equals(keyFields[j])) {
                     groupedFieldIndexes[i] = j;
                 }
             }
@@ -113,23 +114,23 @@ public class HistoryStateTypeChanges {
 
         return groupedFieldIndexes;
     }
-    
+
     public RecordDiffTreeNode findTreeNode(String hierarchicalFieldName) {
         RecordDiffTreeNode node = findTreeNode(modifiedRecords, hierarchicalFieldName);
-        if(node != null)
+        if (node != null)
             return node;
         node = findTreeNode(addedRecords, hierarchicalFieldName);
-        if(node != null)
+        if (node != null)
             return node;
         return findTreeNode(removedRecords, hierarchicalFieldName);
     }
 
     private RecordDiffTreeNode findTreeNode(RecordDiffTreeNode treeNode, String hierarchicalFieldName) {
-        if(treeNode.getHierarchicalFieldName().equals(hierarchicalFieldName))
+        if (treeNode.getHierarchicalFieldName().equals(hierarchicalFieldName))
             return treeNode;
-        for(RecordDiffTreeNode child : treeNode.getSubGroups()) {
+        for (RecordDiffTreeNode child : treeNode.getSubGroups()) {
             RecordDiffTreeNode matchedDescendent = findTreeNode(child, hierarchicalFieldName);
-            if(matchedDescendent != null)
+            if (matchedDescendent != null)
                 return matchedDescendent;
         }
         return null;

@@ -25,8 +25,10 @@ import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.io.IOException;
 import java.util.Iterator;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -60,9 +62,9 @@ public class MissingSetTest extends AbstractStateEngineTest {
     private class FakeMissingDataHandler extends DefaultMissingDataHandler {
         @Override
         public HollowSchema handleSchema(String type) {
-            if("MissingSet".equals(type))
+            if ("MissingSet".equals(type))
                 return new HollowSetSchema("MissingSet", "MissingObject");
-            if("MissingObject".equals(type))
+            if ("MissingObject".equals(type))
                 return new HollowObjectSchema("MissingObject", 0);
             return null;
         }
@@ -90,7 +92,7 @@ public class MissingSetTest extends AbstractStateEngineTest {
 
                 @Override
                 public int next() {
-                    if(currentOrdinal >= ordinals.length)
+                    if (currentOrdinal >= ordinals.length)
                         return NO_MORE_ORDINALS;
                     return ordinals[currentOrdinal++];
                 }
@@ -101,6 +103,7 @@ public class MissingSetTest extends AbstractStateEngineTest {
 
 
     @Override
-    protected void initializeTypeStates() { }
+    protected void initializeTypeStates() {
+    }
 
 }

@@ -5,6 +5,7 @@ import com.netflix.hollow.api.objects.generic.GenericHollowObject;
 import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
 import com.netflix.hollow.core.index.HollowPrimaryKeyIndex;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -56,13 +57,13 @@ public class HollowIncrementalProducerMultithreadingTest {
             HollowPrimaryKeyIndex idx = createPrimaryKeyIndex(versionAfterUpdate);
             Assert.assertFalse(idx.containsDuplicates());
             Assert.assertTrue(Arrays.stream(notModifiedElementIds)
-                                      .boxed()
-                                      .map(elementId -> getHollowObject(idx, elementId))
-                                      .allMatch(obj -> obj.getInt("value") == obj.getInt("id")));
+                    .boxed()
+                    .map(elementId -> getHollowObject(idx, elementId))
+                    .allMatch(obj -> obj.getInt("value") == obj.getInt("id")));
             Assert.assertTrue(Arrays.stream(modifiedElementIds)
-                                      .boxed()
-                                      .map(elementId -> getHollowObject(idx, elementId))
-                                      .allMatch(obj -> obj.getInt("value") != obj.getInt("id")));
+                    .boxed()
+                    .map(elementId -> getHollowObject(idx, elementId))
+                    .allMatch(obj -> obj.getInt("value") != obj.getInt("id")));
         }
     }
 
@@ -89,13 +90,13 @@ public class HollowIncrementalProducerMultithreadingTest {
             /// now we read the changes and assert
             HollowPrimaryKeyIndex idx = createPrimaryKeyIndex(versionAfterDelete);
             Assert.assertTrue(Arrays.stream(notModifiedElementIds)
-                                      .boxed()
-                                      .map(elementId -> getHollowObject(idx, elementId))
-                                      .allMatch(obj -> obj.getInt("value") == obj.getInt("id")));
+                    .boxed()
+                    .map(elementId -> getHollowObject(idx, elementId))
+                    .allMatch(obj -> obj.getInt("value") == obj.getInt("id")));
             Assert.assertTrue(Arrays.stream(deletedElementIds)
-                                      .boxed()
-                                      .map(elementId -> getOrdinal(idx, elementId))
-                                      .allMatch(ordinal -> ordinal == -1));
+                    .boxed()
+                    .map(elementId -> getOrdinal(idx, elementId))
+                    .allMatch(ordinal -> ordinal == -1));
         }
     }
 

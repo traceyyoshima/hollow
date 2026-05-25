@@ -22,7 +22,7 @@ public abstract class HollowTypeDataElementsSplitter<T extends HollowTypeDataEle
         this.toMask = numSplits - 1;
         this.toOrdinalShift = 31 - Integer.numberOfLeadingZeros(numSplits);
 
-        if (numSplits<=0 || !((numSplits&(numSplits-1))==0)) {
+        if (numSplits <= 0 || !((numSplits & (numSplits - 1)) == 0)) {
             throw new IllegalStateException("Must split by power of 2");
         }
 
@@ -36,7 +36,7 @@ public abstract class HollowTypeDataElementsSplitter<T extends HollowTypeDataEle
     public T[] split() {
 
         initToElements();
-        for(int i=0;i<to.length;i++) {
+        for (int i = 0; i < to.length; i++) {
             to[i].maxOrdinal = -1;
         }
 
@@ -46,7 +46,7 @@ public abstract class HollowTypeDataElementsSplitter<T extends HollowTypeDataEle
 
         if (from.encodedRemovals != null) {
             GapEncodedVariableLengthIntegerReader[] splitRemovals = from.encodedRemovals.split(numSplits);
-            for(int i=0;i<to.length;i++) {
+            for (int i = 0; i < to.length; i++) {
                 to[i].encodedRemovals = splitRemovals[i];
             }
         }

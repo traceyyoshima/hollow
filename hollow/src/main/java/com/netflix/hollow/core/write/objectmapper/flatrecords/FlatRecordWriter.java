@@ -29,6 +29,7 @@ import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.core.write.HollowHashableWriteRecord;
 import com.netflix.hollow.core.write.HollowHashableWriteRecord.HashBehavior;
 import com.netflix.hollow.core.write.HollowWriteRecord;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -185,26 +186,26 @@ public class FlatRecordWriter {
     private int navigateToField(HollowObjectSchema schema, int fieldIdx, int offset) {
         for (int i = 0; i < fieldIdx; i++) {
             switch (schema.getFieldType(i)) {
-            case INT:
-            case LONG:
-            case REFERENCE:
-                offset += VarInt.nextVLongSize(buf.getUnderlyingArray(), offset);
-                break;
-            case BYTES:
-            case STRING:
-                int fieldLength = VarInt.readVInt(buf.getUnderlyingArray(), offset);
-                offset += VarInt.sizeOfVInt(fieldLength);
-                offset += fieldLength;
-                break;
-            case BOOLEAN:
-                offset++;
-                break;
-            case DOUBLE:
-                offset += 8;
-                break;
-            case FLOAT:
-                offset += 4;
-                break;
+                case INT:
+                case LONG:
+                case REFERENCE:
+                    offset += VarInt.nextVLongSize(buf.getUnderlyingArray(), offset);
+                    break;
+                case BYTES:
+                case STRING:
+                    int fieldLength = VarInt.readVInt(buf.getUnderlyingArray(), offset);
+                    offset += VarInt.sizeOfVInt(fieldLength);
+                    offset += fieldLength;
+                    break;
+                case BOOLEAN:
+                    offset++;
+                    break;
+                case DOUBLE:
+                    offset += 8;
+                    break;
+                case FLOAT:
+                    offset += 4;
+                    break;
             }
         }
 

@@ -45,13 +45,14 @@ import com.netflix.hollow.core.type.LongTypeAPI;
 import com.netflix.hollow.core.type.StringHollowFactory;
 import com.netflix.hollow.core.type.StringTypeAPI;
 import com.netflix.hollow.core.util.AllHollowRecordCollection;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
 @SuppressWarnings("all")
-public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAPI.FloatRetriever, HollowConsumerAPI.DoubleRetriever, HollowConsumerAPI.LongRetriever, HollowConsumerAPI.StringRetriever, HollowConsumerAPI.IntegerRetriever, HollowConsumerAPI.BooleanRetriever {
+public class PrimitiveTypeTestAPI extends HollowAPI implements HollowConsumerAPI.FloatRetriever, HollowConsumerAPI.DoubleRetriever, HollowConsumerAPI.LongRetriever, HollowConsumerAPI.StringRetriever, HollowConsumerAPI.IntegerRetriever, HollowConsumerAPI.BooleanRetriever {
 
     private final BooleanTypeAPI booleanTypeAPI;
     private final DoubleTypeAPI doubleTypeAPI;
@@ -85,18 +86,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         HollowFactory factory;
 
         typeDataAccess = dataAccess.getTypeDataAccess("Boolean");
-        if(typeDataAccess != null) {
-            booleanTypeAPI = new BooleanTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            booleanTypeAPI = new BooleanTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             booleanTypeAPI = new BooleanTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "Boolean"));
         }
         addTypeAPI(booleanTypeAPI);
         factory = factoryOverrides.get("Boolean");
-        if(factory == null)
+        if (factory == null)
             factory = new BooleanHollowFactory();
-        if(cachedTypes.contains("Boolean")) {
+        if (cachedTypes.contains("Boolean")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.booleanProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.booleanProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.booleanProvider;
             booleanProvider = new HollowObjectCacheProvider(typeDataAccess, booleanTypeAPI, factory, previousCacheProvider);
         } else {
@@ -104,18 +105,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         }
 
         typeDataAccess = dataAccess.getTypeDataAccess("Double");
-        if(typeDataAccess != null) {
-            doubleTypeAPI = new DoubleTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            doubleTypeAPI = new DoubleTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             doubleTypeAPI = new DoubleTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "Double"));
         }
         addTypeAPI(doubleTypeAPI);
         factory = factoryOverrides.get("Double");
-        if(factory == null)
+        if (factory == null)
             factory = new DoubleHollowFactory();
-        if(cachedTypes.contains("Double")) {
+        if (cachedTypes.contains("Double")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.doubleProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.doubleProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.doubleProvider;
             doubleProvider = new HollowObjectCacheProvider(typeDataAccess, doubleTypeAPI, factory, previousCacheProvider);
         } else {
@@ -123,18 +124,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         }
 
         typeDataAccess = dataAccess.getTypeDataAccess("Float");
-        if(typeDataAccess != null) {
-            floatTypeAPI = new FloatTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            floatTypeAPI = new FloatTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             floatTypeAPI = new FloatTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "Float"));
         }
         addTypeAPI(floatTypeAPI);
         factory = factoryOverrides.get("Float");
-        if(factory == null)
+        if (factory == null)
             factory = new FloatHollowFactory();
-        if(cachedTypes.contains("Float")) {
+        if (cachedTypes.contains("Float")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.floatProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.floatProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.floatProvider;
             floatProvider = new HollowObjectCacheProvider(typeDataAccess, floatTypeAPI, factory, previousCacheProvider);
         } else {
@@ -142,18 +143,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         }
 
         typeDataAccess = dataAccess.getTypeDataAccess("Integer");
-        if(typeDataAccess != null) {
-            integerTypeAPI = new IntegerTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            integerTypeAPI = new IntegerTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             integerTypeAPI = new IntegerTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "Integer"));
         }
         addTypeAPI(integerTypeAPI);
         factory = factoryOverrides.get("Integer");
-        if(factory == null)
+        if (factory == null)
             factory = new IntegerHollowFactory();
-        if(cachedTypes.contains("Integer")) {
+        if (cachedTypes.contains("Integer")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.integerProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.integerProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.integerProvider;
             integerProvider = new HollowObjectCacheProvider(typeDataAccess, integerTypeAPI, factory, previousCacheProvider);
         } else {
@@ -161,18 +162,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         }
 
         typeDataAccess = dataAccess.getTypeDataAccess("Long");
-        if(typeDataAccess != null) {
-            longTypeAPI = new LongTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            longTypeAPI = new LongTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             longTypeAPI = new LongTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "Long"));
         }
         addTypeAPI(longTypeAPI);
         factory = factoryOverrides.get("Long");
-        if(factory == null)
+        if (factory == null)
             factory = new LongHollowFactory();
-        if(cachedTypes.contains("Long")) {
+        if (cachedTypes.contains("Long")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.longProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.longProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.longProvider;
             longProvider = new HollowObjectCacheProvider(typeDataAccess, longTypeAPI, factory, previousCacheProvider);
         } else {
@@ -180,18 +181,18 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
         }
 
         typeDataAccess = dataAccess.getTypeDataAccess("String");
-        if(typeDataAccess != null) {
-            stringTypeAPI = new StringTypeAPI(this, (HollowObjectTypeDataAccess)typeDataAccess);
+        if (typeDataAccess != null) {
+            stringTypeAPI = new StringTypeAPI(this, (HollowObjectTypeDataAccess) typeDataAccess);
         } else {
             stringTypeAPI = new StringTypeAPI(this, new HollowObjectMissingDataAccess(dataAccess, "String"));
         }
         addTypeAPI(stringTypeAPI);
         factory = factoryOverrides.get("String");
-        if(factory == null)
+        if (factory == null)
             factory = new StringHollowFactory();
-        if(cachedTypes.contains("String")) {
+        if (cachedTypes.contains("String")) {
             HollowObjectCacheProvider previousCacheProvider = null;
-            if(previousCycleAPI != null && (previousCycleAPI.stringProvider instanceof HollowObjectCacheProvider))
+            if (previousCycleAPI != null && (previousCycleAPI.stringProvider instanceof HollowObjectCacheProvider))
                 previousCacheProvider = (HollowObjectCacheProvider) previousCycleAPI.stringProvider;
             stringProvider = new HollowObjectCacheProvider(typeDataAccess, stringTypeAPI, factory, previousCacheProvider);
         } else {
@@ -201,38 +202,44 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
 
     @Override
     public void detachCaches() {
-        if(booleanProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)booleanProvider).detach();
-        if(doubleProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)doubleProvider).detach();
-        if(floatProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)floatProvider).detach();
-        if(integerProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)integerProvider).detach();
-        if(longProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)longProvider).detach();
-        if(stringProvider instanceof HollowObjectCacheProvider)
-            ((HollowObjectCacheProvider)stringProvider).detach();
+        if (booleanProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) booleanProvider).detach();
+        if (doubleProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) doubleProvider).detach();
+        if (floatProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) floatProvider).detach();
+        if (integerProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) integerProvider).detach();
+        if (longProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) longProvider).detach();
+        if (stringProvider instanceof HollowObjectCacheProvider)
+            ((HollowObjectCacheProvider) stringProvider).detach();
     }
 
     public BooleanTypeAPI getBooleanTypeAPI() {
         return booleanTypeAPI;
     }
+
     public DoubleTypeAPI getDoubleTypeAPI() {
         return doubleTypeAPI;
     }
+
     public FloatTypeAPI getFloatTypeAPI() {
         return floatTypeAPI;
     }
+
     public IntegerTypeAPI getIntegerTypeAPI() {
         return integerTypeAPI;
     }
+
     public LongTypeAPI getLongTypeAPI() {
         return longTypeAPI;
     }
+
     public StringTypeAPI getStringTypeAPI() {
         return stringTypeAPI;
     }
+
     @Override
     public Collection<HBoolean> getAllHBoolean() {
         return new AllHollowRecordCollection<HBoolean>(getDataAccess().getTypeDataAccess("Boolean").getTypeState()) {
@@ -242,10 +249,12 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HBoolean getHBoolean(int ordinal) {
-        return (HBoolean)booleanProvider.getHollowObject(ordinal);
+        return (HBoolean) booleanProvider.getHollowObject(ordinal);
     }
+
     @Override
     public Collection<HDouble> getAllHDouble() {
         return new AllHollowRecordCollection<HDouble>(getDataAccess().getTypeDataAccess("Double").getTypeState()) {
@@ -255,10 +264,12 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HDouble getHDouble(int ordinal) {
-        return (HDouble)doubleProvider.getHollowObject(ordinal);
+        return (HDouble) doubleProvider.getHollowObject(ordinal);
     }
+
     @Override
     public Collection<HFloat> getAllHFloat() {
         return new AllHollowRecordCollection<HFloat>(getDataAccess().getTypeDataAccess("Float").getTypeState()) {
@@ -268,10 +279,12 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HFloat getHFloat(int ordinal) {
-        return (HFloat)floatProvider.getHollowObject(ordinal);
+        return (HFloat) floatProvider.getHollowObject(ordinal);
     }
+
     @Override
     public Collection<HInteger> getAllHInteger() {
         return new AllHollowRecordCollection<HInteger>(getDataAccess().getTypeDataAccess("Integer").getTypeState()) {
@@ -281,10 +294,12 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HInteger getHInteger(int ordinal) {
-        return (HInteger)integerProvider.getHollowObject(ordinal);
+        return (HInteger) integerProvider.getHollowObject(ordinal);
     }
+
     @Override
     public Collection<HLong> getAllHLong() {
         return new AllHollowRecordCollection<HLong>(getDataAccess().getTypeDataAccess("Long").getTypeState()) {
@@ -294,9 +309,10 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HLong getHLong(int ordinal) {
-        return (HLong)longProvider.getHollowObject(ordinal);
+        return (HLong) longProvider.getHollowObject(ordinal);
     }
 
     @Override
@@ -308,8 +324,9 @@ public class PrimitiveTypeTestAPI extends HollowAPI implements  HollowConsumerAP
             }
         };
     }
+
     @Override
     public HString getHString(int ordinal) {
-        return (HString)stringProvider.getHollowObject(ordinal);
+        return (HString) stringProvider.getHollowObject(ordinal);
     }
 }

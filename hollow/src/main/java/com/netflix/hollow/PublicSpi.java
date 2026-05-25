@@ -28,13 +28,14 @@ import java.lang.annotation.Target;
 /**
  * This represents code that the hollow project considers public SPI and has an imperative to be stable within
  * major releases.
- *
+ * <p>
  * The guarantee  is for callers of code with this annotation as well as derivations that inherit / implement this code.
- *
+ * <p>
  * New methods will not be added (without using default methods say) that would nominally breaks SPI implementations
  * within a major release.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(value = {CONSTRUCTOR, METHOD, TYPE})
 @Documented
-public @interface PublicSpi {}
+public @interface PublicSpi {
+}

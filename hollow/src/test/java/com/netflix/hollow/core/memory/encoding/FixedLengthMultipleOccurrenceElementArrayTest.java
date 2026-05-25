@@ -19,9 +19,11 @@ package com.netflix.hollow.core.memory.encoding;
 import static org.junit.Assert.assertEquals;
 
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
+
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
+
 import org.junit.Before;
 import org.junit.Test;
 

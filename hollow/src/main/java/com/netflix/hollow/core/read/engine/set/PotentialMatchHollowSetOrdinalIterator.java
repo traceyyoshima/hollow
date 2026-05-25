@@ -24,7 +24,7 @@ import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 
 /**
  * This is a {@link HollowOrdinalIterator} which only will iterate over the potential matches for a specific hash code.
- * 
+ * <p>
  * Once this iterator encounters an empty bucket, the iteration ends.
  */
 public class PotentialMatchHollowSetOrdinalIterator implements HollowOrdinalIterator {
@@ -46,7 +46,7 @@ public class PotentialMatchHollowSetOrdinalIterator implements HollowOrdinalIter
         int currentBucketValue;
 
         currentBucketValue = dataAccess.relativeBucketValue(setOrdinal, currentBucket);
-        if(currentBucketValue == ORDINAL_NONE) {
+        if (currentBucketValue == ORDINAL_NONE) {
             return NO_MORE_ORDINALS;
         }
 

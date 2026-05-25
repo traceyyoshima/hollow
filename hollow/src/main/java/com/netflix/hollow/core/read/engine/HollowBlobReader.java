@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -100,10 +101,9 @@ public class HollowBlobReader {
      * <p>
      * Apply the provided {@link HollowFilterConfig} to the state.
      *
-     * @param is the input stream to read the snapshot from
+     * @param is     the input stream to read the snapshot from
      * @param filter the filtering configuration to filter the snapshot
      * @throws IOException if the snapshot could not be read
-     *
      * @deprecated use {@link #readSnapshot(InputStream, TypeFilter)}
      */
     @Deprecated
@@ -117,7 +117,7 @@ public class HollowBlobReader {
      * <p>
      * Apply the provided {@link TypeFilter} to the state.
      *
-     * @param is the input stream to read the snapshot from
+     * @param is     the input stream to read the snapshot from
      * @param filter the filtering configuration to filter the snapshot
      * @throws IOException if the snapshot could not be read
      */
@@ -131,7 +131,7 @@ public class HollowBlobReader {
      * <p>
      * Apply the provided {@link TypeFilter} to the state.
      *
-     * @param in the Hollow blob input to read the snapshot from
+     * @param in     the Hollow blob input to read the snapshot from
      * @param filter the filtering configuration to filter the snapshot
      * @throws IOException if the snapshot could not be read
      */
@@ -146,7 +146,7 @@ public class HollowBlobReader {
     public void readSnapshot(HollowBlobInput in, OptionalBlobPartInput optionalParts, TypeFilter filter) throws IOException {
         validateMemoryMode(in.getMemoryMode());
         Map<String, HollowBlobInput> optionalPartInputs = null;
-        if(optionalParts != null)
+        if (optionalParts != null)
             optionalPartInputs = optionalParts.getInputsByPartName(in.getMemoryMode());
 
         HollowBlobHeader header = readHeader(in, false);
@@ -162,16 +162,16 @@ public class HollowBlobReader {
         int numStates = VarInt.readVInt(in);
 
         Collection<String> typeNames = new TreeSet<>();
-        for(int i=0;i<numStates;i++) {
+        for (int i = 0; i < numStates; i++) {
             String typeName = readTypeStateSnapshot(in, filter);
             typeNames.add(typeName);
         }
 
-        if(optionalPartInputs != null) {
-            for(Map.Entry<String, HollowBlobInput> optionalPartEntry : optionalPartInputs.entrySet()) {
+        if (optionalPartInputs != null) {
+            for (Map.Entry<String, HollowBlobInput> optionalPartEntry : optionalPartInputs.entrySet()) {
                 numStates = VarInt.readVInt(optionalPartEntry.getValue());
 
-                for(int i=0;i<numStates;i++) {
+                for (int i = 0; i < numStates; i++) {
                     String typeName = readTypeStateSnapshot(optionalPartEntry.getValue(), filter);
                     typeNames.add(typeName);
                 }
@@ -220,7 +220,7 @@ public class HollowBlobReader {
     public void applyDelta(HollowBlobInput in, OptionalBlobPartInput optionalParts) throws IOException {
         validateMemoryMode(in.getMemoryMode());
         Map<String, HollowBlobInput> optionalPartInputs = null;
-        if(optionalParts != null)
+        if (optionalParts != null)
             optionalPartInputs = optionalParts.getInputsByPartName(in.getMemoryMode());
 
         HollowBlobHeader header = readHeader(in, true);
@@ -232,17 +232,17 @@ public class HollowBlobReader {
         int numStates = VarInt.readVInt(in);
 
         Collection<String> typeNames = new TreeSet<String>();
-        for(int i=0;i<numStates;i++) {
+        for (int i = 0; i < numStates; i++) {
             String typeName = readTypeStateDelta(in);
             typeNames.add(typeName);
             stateEngine.getMemoryRecycler().swap();
         }
 
-        if(optionalPartInputs != null) {
-            for(Map.Entry<String, HollowBlobInput> optionalPartEntry : optionalPartInputs.entrySet()) {
+        if (optionalPartInputs != null) {
+            for (Map.Entry<String, HollowBlobInput> optionalPartEntry : optionalPartInputs.entrySet()) {
                 numStates = VarInt.readVInt(optionalPartEntry.getValue());
 
-                for(int i=0;i<numStates;i++) {
+                for (int i = 0; i < numStates; i++) {
                     String typeName = readTypeStateDelta(optionalPartEntry.getValue());
                     typeNames.add(typeName);
                     stateEngine.getMemoryRecycler().swap();
@@ -261,7 +261,7 @@ public class HollowBlobReader {
     private HollowBlobHeader readHeader(HollowBlobInput in, boolean isDelta) throws IOException {
         HollowBlobHeader header = headerReader.readHeader(in);
 
-        if(isDelta && header.getOriginRandomizedTag() != stateEngine.getCurrentRandomizedTag())
+        if (isDelta && header.getOriginRandomizedTag() != stateEngine.getCurrentRandomizedTag())
             throw new IOException("Attempting to apply a delta to a state from which it was not originated!");
 
         stateEngine.setCurrentRandomizedTag(header.getDestinationRandomizedTag());
@@ -271,15 +271,15 @@ public class HollowBlobReader {
     }
 
     private List<HollowBlobOptionalPartHeader> readPartHeaders(HollowBlobHeader header, Map<String, HollowBlobInput> inputsByPartName, MemoryMode mode) throws IOException {
-        if(inputsByPartName == null)
+        if (inputsByPartName == null)
             return Collections.emptyList();
 
         List<HollowBlobOptionalPartHeader> list = new ArrayList<>(inputsByPartName.size());
-        for(Map.Entry<String, HollowBlobInput> entry : inputsByPartName.entrySet()) {
+        for (Map.Entry<String, HollowBlobInput> entry : inputsByPartName.entrySet()) {
             HollowBlobOptionalPartHeader partHeader = headerReader.readPartHeader(entry.getValue());
-            if(!partHeader.getPartName().equals(entry.getKey()))
+            if (!partHeader.getPartName().equals(entry.getKey()))
                 throw new IllegalArgumentException("Optional blob part expected name " + entry.getKey() + " but was " + partHeader.getPartName());
-            if(partHeader.getOriginRandomizedTag() != header.getOriginRandomizedTag()
+            if (partHeader.getOriginRandomizedTag() != header.getOriginRandomizedTag()
                     || partHeader.getDestinationRandomizedTag() != header.getDestinationRandomizedTag())
                 throw new IllegalArgumentException("Optional blob part " + entry.getKey() + " does not appear to be matched with the main input");
 
@@ -290,12 +290,12 @@ public class HollowBlobReader {
     }
 
     private List<HollowSchema> combineSchemas(HollowBlobHeader header, List<HollowBlobOptionalPartHeader> partHeaders) throws IOException {
-        if(partHeaders.isEmpty())
+        if (partHeaders.isEmpty())
             return header.getSchemas();
 
         List<HollowSchema> schemas = new ArrayList<>(header.getSchemas());
 
-        for(HollowBlobOptionalPartHeader partHeader : partHeaders) {
+        for (HollowBlobOptionalPartHeader partHeader : partHeaders) {
             schemas.addAll(partHeader.getSchemas());
         }
 
@@ -303,16 +303,16 @@ public class HollowBlobReader {
     }
 
     private void notifyBeginUpdate() {
-        for(HollowTypeReadState typeFile: stateEngine.getTypeStates()) {
-            for(HollowTypeStateListener listener : typeFile.getListeners()) {
+        for (HollowTypeReadState typeFile : stateEngine.getTypeStates()) {
+            for (HollowTypeStateListener listener : typeFile.getListeners()) {
                 listener.beginUpdate();
             }
         }
     }
 
     private void notifyEndUpdate() {
-        for(HollowTypeReadState typeFile : stateEngine.getTypeStates()) {
-            for(HollowTypeStateListener listener : typeFile.getListeners()) {
+        for (HollowTypeReadState typeFile : stateEngine.getTypeStates()) {
+            for (HollowTypeStateListener listener : typeFile.getListeners()) {
                 listener.endUpdate();
             }
         }
@@ -324,32 +324,32 @@ public class HollowBlobReader {
         String typeName = schema.getName();
 
 
-        if(schema instanceof HollowObjectSchema) {
-            if(!filter.includes(typeName)) {
-                HollowObjectTypeReadState.discardSnapshot(in, (HollowObjectSchema)schema, numShards);
+        if (schema instanceof HollowObjectSchema) {
+            if (!filter.includes(typeName)) {
+                HollowObjectTypeReadState.discardSnapshot(in, (HollowObjectSchema) schema, numShards);
 
             } else {
-                HollowObjectSchema unfilteredSchema = (HollowObjectSchema)schema;
+                HollowObjectSchema unfilteredSchema = (HollowObjectSchema) schema;
                 HollowObjectSchema filteredSchema = unfilteredSchema.filterSchema(filter);
                 populateTypeStateSnapshotWithNumShards(in, new HollowObjectTypeReadState(stateEngine, memoryMode, filteredSchema, unfilteredSchema), numShards);
             }
         } else if (schema instanceof HollowListSchema) {
-            if(!filter.includes(typeName)) {
+            if (!filter.includes(typeName)) {
                 HollowListTypeReadState.discardSnapshot(in, numShards);
             } else {
-                populateTypeStateSnapshotWithNumShards(in, new HollowListTypeReadState(stateEngine, memoryMode, (HollowListSchema)schema), numShards);
+                populateTypeStateSnapshotWithNumShards(in, new HollowListTypeReadState(stateEngine, memoryMode, (HollowListSchema) schema), numShards);
             }
-        } else if(schema instanceof HollowSetSchema) {
-            if(!filter.includes(typeName)) {
+        } else if (schema instanceof HollowSetSchema) {
+            if (!filter.includes(typeName)) {
                 HollowSetTypeReadState.discardSnapshot(in, numShards);
             } else {
-                populateTypeStateSnapshotWithNumShards(in, new HollowSetTypeReadState(stateEngine, memoryMode, (HollowSetSchema)schema), numShards);
+                populateTypeStateSnapshotWithNumShards(in, new HollowSetTypeReadState(stateEngine, memoryMode, (HollowSetSchema) schema), numShards);
             }
-        } else if(schema instanceof HollowMapSchema) {
-            if(!filter.includes(typeName)) {
+        } else if (schema instanceof HollowMapSchema) {
+            if (!filter.includes(typeName)) {
                 HollowMapTypeReadState.discardSnapshot(in, numShards);
             } else {
-                populateTypeStateSnapshotWithNumShards(in, new HollowMapTypeReadState(stateEngine, memoryMode, (HollowMapSchema)schema), numShards);
+                populateTypeStateSnapshotWithNumShards(in, new HollowMapTypeReadState(stateEngine, memoryMode, (HollowMapSchema) schema), numShards);
             }
         }
 
@@ -357,7 +357,7 @@ public class HollowBlobReader {
     }
 
     private void populateTypeStateSnapshotWithNumShards(HollowBlobInput in, HollowTypeReadState typeState, int numShards) throws IOException {
-        if (numShards<=0 || ((numShards&(numShards-1))!=0)) {
+        if (numShards <= 0 || ((numShards & (numShards - 1)) != 0)) {
             throw new IllegalArgumentException("Number of shards must be a power of 2!");
         }
 
@@ -370,7 +370,7 @@ public class HollowBlobReader {
 
         int numShards = readNumShards(in);
         HollowTypeReadState typeState = stateEngine.getTypeState(schema.getName());
-        if(typeState != null) {
+        if (typeState != null) {
             if (shouldReshard(typeState.numShards(), numShards)) {
                 HollowTypeReshardingStrategy reshardingStrategy = HollowTypeReshardingStrategy.getInstance(typeState);
                 reshardingStrategy.reshard(typeState, typeState.numShards(), numShards);
@@ -390,19 +390,19 @@ public class HollowBlobReader {
     private int readNumShards(HollowBlobInput in) throws IOException {
         int backwardsCompatibilityBytes = VarInt.readVInt(in);
 
-        if(backwardsCompatibilityBytes == 0)
+        if (backwardsCompatibilityBytes == 0)
             return 1;  /// produced by a version of hollow prior to 2.1.0, always only 1 shard.
 
         skipForwardsCompatibilityBytes(in);
 
         return VarInt.readVInt(in);
     }
-        
+
     private void skipForwardsCompatibilityBytes(HollowBlobInput in) throws IOException {
         int bytesToSkip = VarInt.readVInt(in);
-        while(bytesToSkip > 0) {
+        while (bytesToSkip > 0) {
             int skippedBytes = (int) in.skipBytes(bytesToSkip);
-            if(skippedBytes < 0)
+            if (skippedBytes < 0)
                 throw new EOFException();
             bytesToSkip -= skippedBytes;
         }
@@ -410,13 +410,13 @@ public class HollowBlobReader {
 
 
     private void discardDelta(HollowBlobInput in, HollowSchema schema, int numShards) throws IOException {
-        if(schema instanceof HollowObjectSchema)
-            HollowObjectTypeReadState.discardDelta(in, (HollowObjectSchema)schema, numShards);
-        else if(schema instanceof HollowListSchema)
+        if (schema instanceof HollowObjectSchema)
+            HollowObjectTypeReadState.discardDelta(in, (HollowObjectSchema) schema, numShards);
+        else if (schema instanceof HollowListSchema)
             HollowListTypeReadState.discardDelta(in, numShards);
-        else if(schema instanceof HollowSetSchema)
+        else if (schema instanceof HollowSetSchema)
             HollowSetTypeReadState.discardDelta(in, numShards);
-        else if(schema instanceof HollowMapSchema)
+        else if (schema instanceof HollowMapSchema)
             HollowMapTypeReadState.discardDelta(in, numShards);
     }
 

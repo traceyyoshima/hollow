@@ -5,7 +5,9 @@ import static junit.framework.TestCase.assertEquals;
 import com.netflix.hollow.core.read.engine.HollowTypeReshardingStrategy;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.util.Random;
+
 import org.junit.Test;
 
 public class HollowObjectTypeReadStateTest extends AbstractHollowObjectTypeDataElementsSplitJoinTest {
@@ -13,8 +15,7 @@ public class HollowObjectTypeReadStateTest extends AbstractHollowObjectTypeDataE
     public void testResharding() throws Exception {
 
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=10000;numRecords+=new Random().nextInt(1000))
-            {
+            for (int numRecords = 1; numRecords <= 10000; numRecords += new Random().nextInt(1000)) {
                 HollowObjectTypeReadState objectTypeReadState = populateTypeStateWith(numRecords);
                 assertDataUnchanged(objectTypeReadState, numRecords);
                 HollowTypeReshardingStrategy reshardingStrategy = HollowTypeReshardingStrategy.getInstance(objectTypeReadState);
@@ -64,15 +65,15 @@ public class HollowObjectTypeReadStateTest extends AbstractHollowObjectTypeDataE
 
         // Shard 0 (even: 0=hole, 2=pop, 4=pop) -> 1 hole
         // Shard 1 (odd: 1=hole, 3=hole, 5=hole) -> 3 holes
-        HollowObjectTypeReadStateShard[] shards = (HollowObjectTypeReadStateShard[])typeState.getShardsVolatile().getShards();
-        long holeCost = shards[0].dataElements.bitsPerRecord/8L + shards[1].dataElements.bitsPerRecord*3L/8;
+        HollowObjectTypeReadStateShard[] shards = (HollowObjectTypeReadStateShard[]) typeState.getShardsVolatile().getShards();
+        long holeCost = shards[0].dataElements.bitsPerRecord / 8L + shards[1].dataElements.bitsPerRecord * 3L / 8;
         assertEquals(holeCost, typeState.getApproximateHoleCostInBytes());
     }
 
     @Test
     public void testReshardingWithFilter() throws Exception {
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=100000;numRecords+=new Random().nextInt(10000)) {
+            for (int numRecords = 1; numRecords <= 100000; numRecords += new Random().nextInt(10000)) {
                 HollowObjectTypeReadState objectTypeReadState = populateTypeStateWithFilter(numRecords);
                 assertDataUnchanged(objectTypeReadState, numRecords);
                 HollowTypeReshardingStrategy reshardingStrategy = HollowTypeReshardingStrategy.getInstance(objectTypeReadState);

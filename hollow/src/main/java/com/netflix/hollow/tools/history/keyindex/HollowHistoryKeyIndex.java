@@ -22,6 +22,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.tools.history.HollowHistory;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -90,7 +91,7 @@ public class HollowHistoryKeyIndex {
     public void indexTypeField(PrimaryKey primaryKey, HollowDataset dataModel) {
         String type = primaryKey.getType();
         HollowHistoryTypeKeyIndex typeIndex = typeKeyIndexes.get(type);
-        if (typeIndex==null) {
+        if (typeIndex == null) {
             typeIndex = addTypeIndex(primaryKey, dataModel);
         }
 
@@ -122,7 +123,7 @@ public class HollowHistoryKeyIndex {
     }
 
     private void initializeTypeIndexes(HollowReadStateEngine latestStateEngine) {
-        for(Map.Entry<String, HollowHistoryTypeKeyIndex> entry : typeKeyIndexes.entrySet()) {
+        for (Map.Entry<String, HollowHistoryTypeKeyIndex> entry : typeKeyIndexes.entrySet()) {
             String type = entry.getKey();
             HollowHistoryTypeKeyIndex index = entry.getValue();
             if (index.isInitialized()) continue;
@@ -137,7 +138,7 @@ public class HollowHistoryKeyIndex {
     private void updateTypeIndexes(final HollowReadStateEngine latestStateEngine, final boolean isDelta) {
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "update-type-indexes");
 
-        for(final Map.Entry<String, HollowHistoryTypeKeyIndex> entry : typeKeyIndexes.entrySet()) {
+        for (final Map.Entry<String, HollowHistoryTypeKeyIndex> entry : typeKeyIndexes.entrySet()) {
             executor.execute(() -> {
                 HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) latestStateEngine.getTypeState(entry.getKey());
                 entry.getValue().update(typeState, isDelta);

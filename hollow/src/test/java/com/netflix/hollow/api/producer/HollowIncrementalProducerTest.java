@@ -39,6 +39,7 @@ import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FakeHollowSchemaIdentifierMapper;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -48,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
@@ -189,7 +191,7 @@ public class HollowIncrementalProducerTest {
 
         long version = incrementalProducer.runCycle();
 
-        incrementalProducer.delete(new RecordPrimaryKey("TypeWithChildCollections", new Object[] {100}));
+        incrementalProducer.delete(new RecordPrimaryKey("TypeWithChildCollections", new Object[]{100}));
         writer.reset();
         mapper.writeFlat(new TypeWithChildCollections(101, null), writer);
         incrementalProducer.addOrModify(writer.generateFlatRecord());
@@ -198,7 +200,7 @@ public class HollowIncrementalProducerTest {
         Assert.assertTrue(nextVersion > 0);
     }
 
-    @HollowPrimaryKey(fields="id")
+    @HollowPrimaryKey(fields = "id")
     public static class TypeWithChildCollections {
         int id;
         Set<ElementType> set;
@@ -306,7 +308,7 @@ public class HollowIncrementalProducerTest {
         incrementalProducer.addOrModify(new TypeB(4, "four"));
         incrementalProducer.addOrModify(new TypeB(5, "6"));
         incrementalProducer.addOrModify(new TypeB(5, "5"));
-        incrementalProducer.delete(new RecordPrimaryKey("TypeB", new Object[] { 4 }));
+        incrementalProducer.delete(new RecordPrimaryKey("TypeB", new Object[]{4}));
         incrementalProducer.addOrModify(new TypeB(6, "6"));
 
         /// .runCycle() flushes the changes to a new data state.
@@ -519,8 +521,8 @@ public class HollowIncrementalProducerTest {
         incrementalProducer.addOrModify(new TypeE(5, "five"));
 
         incrementalProducer.runCycle();
-        
-        incrementalProducer.delete(new RecordPrimaryKey("TypeE", new Object[] { 4 }));
+
+        incrementalProducer.delete(new RecordPrimaryKey("TypeE", new Object[]{4}));
         incrementalProducer.addOrModify(new TypeE(5, "five!"));
 
         long version2 = incrementalProducer.runCycle();
@@ -1067,7 +1069,7 @@ public class HollowIncrementalProducerTest {
         incrementalProducer.delete(new TypeB(2, "3"));
         incrementalProducer.addOrModify(new TypeB(5, "5"));
         incrementalProducer.addOrModify(new TypeB(5, "6"));
-        incrementalProducer.delete(new RecordPrimaryKey("TypeB", new Object[] { 3 }));
+        incrementalProducer.delete(new RecordPrimaryKey("TypeB", new Object[]{3}));
 
         Assert.assertTrue(incrementalProducer.hasChanges());
 
@@ -1089,11 +1091,12 @@ public class HollowIncrementalProducerTest {
     public void resumeWorkAfterAnnouncementFail() {
         FakeAnnouncer fakeAnnouncer = new FakeAnnouncer();
         FakeAnnouncer fakeAnnouncerSpy = Mockito.spy(fakeAnnouncer);
-        HollowProducer producer =  HollowProducer.withPublisher(blobStore)
+        HollowProducer producer = HollowProducer.withPublisher(blobStore)
                 .withBlobStager(new HollowInMemoryBlobStager())
                 .withAnnouncer(fakeAnnouncerSpy)
                 .withVersionMinter(new HollowProducer.VersionMinter() {
                     long counter = 0;
+
                     public long mint() {
                         return ++counter;
                     }
@@ -1441,7 +1444,7 @@ public class HollowIncrementalProducerTest {
             this.recordsRemoved = status.getRecordsRemoved();
             this.version = status.getVersion();
             this.cause = status.getCause();
-            this.cycleMetadata =  status.getCycleMetadata();
+            this.cycleMetadata = status.getCycleMetadata();
         }
 
         public long getRecordsRemoved() {
@@ -1493,6 +1496,7 @@ public class HollowIncrementalProducerTest {
             });
         }
     }
+
     private static class FakeAnnouncer implements HollowProducer.Announcer {
         @Override
         public void announce(long stateVersion) {
@@ -1658,6 +1662,7 @@ public class HollowIncrementalProducerTest {
 
     private static class FakeSingleProducerEnforcer implements SingleProducerEnforcer {
         private boolean primary = false;
+
         @Override
         public void enable() {
             primary = true;

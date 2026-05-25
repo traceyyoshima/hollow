@@ -26,9 +26,11 @@ import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.test.model.TestTypeA;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.Arrays;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -42,8 +44,8 @@ public class HollowRecordStringifierTest extends AbstractHollowRecordStringifier
         Assert.assertEquals(msg, "foo",
                 stringifyType(TypeWithString.class, false, new TypeWithString("foo")));
         Assert.assertEquals(msg, "(TypeWithString) (ordinal 0)" + NEWLINE
-                + INDENT + "value: (String) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + "value: foo",
+                        + INDENT + "value: (String) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + "value: foo",
                 stringifyType(TypeWithString.class, true, new TypeWithString("foo")));
     }
 
@@ -63,8 +65,8 @@ public class HollowRecordStringifierTest extends AbstractHollowRecordStringifier
         Assert.assertEquals(msg, "31337",
                 stringifyType(TypeWithNonPrimitive.class, false, new TypeWithNonPrimitive(31337)));
         Assert.assertEquals(msg, "(TypeWithNonPrimitive) (ordinal 0)" + NEWLINE
-                + INDENT + "value: (Integer) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + "value: 31337",
+                        + INDENT + "value: (Integer) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + "value: 31337",
                 stringifyType(TypeWithNonPrimitive.class, true, new TypeWithNonPrimitive(31337)));
     }
 
@@ -72,34 +74,34 @@ public class HollowRecordStringifierTest extends AbstractHollowRecordStringifier
     public void testStringifyTypeWithNestedPrimitiveType() throws IOException {
         String msg = "Types with nested primitives should be printed correctly";
         Assert.assertEquals(msg, NEWLINE + INDENT + "value: 42.0" + NEWLINE
-                + INDENT + "nestedType: 42",
+                        + INDENT + "nestedType: 42",
                 stringifyType(TypeWithNestedPrimitive.class, false,
-                    new TypeWithNestedPrimitive(42.0, new TypeWithPrimitive(42))));
+                        new TypeWithNestedPrimitive(42.0, new TypeWithPrimitive(42))));
         Assert.assertEquals(msg, "(TypeWithNestedPrimitive) (ordinal 0)" + NEWLINE
-                + INDENT + "value: (Double) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + "value: 42.0" + NEWLINE
-                + INDENT + "nestedType: (TypeWithPrimitive) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + "value: 42",
+                        + INDENT + "value: (Double) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + "value: 42.0" + NEWLINE
+                        + INDENT + "nestedType: (TypeWithPrimitive) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + "value: 42",
                 stringifyType(TypeWithNestedPrimitive.class, true,
-                    new TypeWithNestedPrimitive(42.0, new TypeWithPrimitive(42))));
+                        new TypeWithNestedPrimitive(42.0, new TypeWithPrimitive(42))));
     }
 
     @Test
     public void testStringifyTypeWithNestedNonPrimitiveType() throws IOException {
         String msg = "Types with nested non-primitives should be printed correctly";
         Assert.assertEquals(msg, NEWLINE + INDENT + "value: 42.0" + NEWLINE
-                + INDENT + "nestedType: 42",
+                        + INDENT + "nestedType: 42",
                 stringifyType(TypeWithNestedNonPrimitive.class, false,
-                    new TypeWithNestedNonPrimitive(42.0, new TypeWithNonPrimitive(42))));
+                        new TypeWithNestedNonPrimitive(42.0, new TypeWithNonPrimitive(42))));
         Assert.assertEquals(msg, "(TypeWithNestedNonPrimitive) (ordinal 0)" + NEWLINE
-                + INDENT + "value: (Double) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT
-                + "value: 42.0"
-                + NEWLINE + INDENT + "nestedType: (TypeWithNonPrimitive) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + "value: (Integer) (ordinal 0)" + NEWLINE
-                + INDENT + INDENT + INDENT + "value: 42",
+                        + INDENT + "value: (Double) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT
+                        + "value: 42.0"
+                        + NEWLINE + INDENT + "nestedType: (TypeWithNonPrimitive) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + "value: (Integer) (ordinal 0)" + NEWLINE
+                        + INDENT + INDENT + INDENT + "value: 42",
                 stringifyType(TypeWithNestedNonPrimitive.class, true,
-                    new TypeWithNestedNonPrimitive(42.0, new TypeWithNonPrimitive(42))));
+                        new TypeWithNestedNonPrimitive(42.0, new TypeWithNonPrimitive(42))));
     }
 
     @Test
@@ -107,7 +109,7 @@ public class HollowRecordStringifierTest extends AbstractHollowRecordStringifier
         Assert.assertEquals("Multiple records should be printed correctly",
                 "foo" + NEWLINE + "bar",
                 stringifyType(TypeWithString.class, false,
-                    new TypeWithString("foo"), new TypeWithString("bar")));
+                        new TypeWithString("foo"), new TypeWithString("bar")));
     }
 
     @Test
@@ -169,7 +171,7 @@ public class HollowRecordStringifierTest extends AbstractHollowRecordStringifier
 
     private static <T> String stringifyType(Class<T> clazz, boolean expanded, T... instances) throws IOException {
         HollowRecordStringifier stringifier = expanded
-            ? new HollowRecordStringifier(true, true, false) : new HollowRecordStringifier();
+                ? new HollowRecordStringifier(true, true, false) : new HollowRecordStringifier();
         return stringifyType(clazz, stringifier, instances);
     }
 }

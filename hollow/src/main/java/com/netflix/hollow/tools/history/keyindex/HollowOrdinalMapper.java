@@ -26,6 +26,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.tools.util.ObjectInternPool;
+
 import java.util.Arrays;
 
 public class HollowOrdinalMapper {
@@ -34,14 +35,14 @@ public class HollowOrdinalMapper {
     private static final int STARTING_SIZE = 2069;
 
     /*
-    * hashToAssignedOrdinal: OA/LP record hash -> assigned ordinal
-    * fieldHashToObjectOrdinal: field index -> OA/LP record hash -> object ordinal
-    * fieldHashToAssignedOrdinal: field index -> OA/LP record hash -> assigned ordinal
-    * assignedOrdinalToIndex: assigned ordinal -> index
-    *
-    * NOTE: hashToAssignedOrdinal and fieldHashToObjectOrdinal are parallel arrays.
-    * This is why fieldHashToObjectOrdinal is always used in conjunction with fieldHashToAssignedOrdinal.
-    * */
+     * hashToAssignedOrdinal: OA/LP record hash -> assigned ordinal
+     * fieldHashToObjectOrdinal: field index -> OA/LP record hash -> object ordinal
+     * fieldHashToAssignedOrdinal: field index -> OA/LP record hash -> assigned ordinal
+     * assignedOrdinalToIndex: assigned ordinal -> index
+     *
+     * NOTE: hashToAssignedOrdinal and fieldHashToObjectOrdinal are parallel arrays.
+     * This is why fieldHashToObjectOrdinal is always used in conjunction with fieldHashToAssignedOrdinal.
+     * */
     private int[] hashToAssignedOrdinal;
     private int[][] fieldHashToObjectOrdinal;
     private IntList[][] fieldHashToAssignedOrdinal;
@@ -61,7 +62,7 @@ public class HollowOrdinalMapper {
         this.assignedOrdinalToIndex = new int[STARTING_SIZE];
 
         Arrays.fill(this.hashToAssignedOrdinal, ORDINAL_NONE);
-        for(int field=0;field<primaryKey.numFields();field++) {
+        for (int field = 0; field < primaryKey.numFields(); field++) {
             Arrays.fill(this.fieldHashToObjectOrdinal[field], ORDINAL_NONE);
         }
         Arrays.fill(this.assignedOrdinalToIndex, ORDINAL_NONE);
@@ -79,10 +80,10 @@ public class HollowOrdinalMapper {
         int scanIndex = indexFromHash(hashCode, fieldHashes.length);
         if (fieldHashes[scanIndex] == null)
             return;
-        for(int i=0;i<fieldHashes[scanIndex].size();i++) {
+        for (int i = 0; i < fieldHashes[scanIndex].size(); i++) {
             int assignedOrdinal = fieldHashes[scanIndex].get(i);
             Object object = getFieldObject(assignedOrdinal, field, type);
-            if(object.equals(objectToMatch))
+            if (object.equals(objectToMatch))
                 results.add(assignedOrdinal);
         }
     }
@@ -96,7 +97,7 @@ public class HollowOrdinalMapper {
         int fieldHash = hashObject(fieldObject);
         int newIndex = indexFromHash(fieldHash, fieldHashes.length);
 
-        if(fieldHashes[newIndex]==null) {
+        if (fieldHashes[newIndex] == null) {
             fieldHashes[newIndex] = new IntList();
         }
 
@@ -111,8 +112,8 @@ public class HollowOrdinalMapper {
         int hashedRecord = hashKeyRecord(typeState, keyOrdinal);
         int scanIndex = indexFromHash(hashedRecord, hashToAssignedOrdinal.length);
 
-        while (hashToAssignedOrdinal[scanIndex]!=ORDINAL_NONE) {
-            if(recordsAreEqual(typeState, keyOrdinal, scanIndex))
+        while (hashToAssignedOrdinal[scanIndex] != ORDINAL_NONE) {
+            if (recordsAreEqual(typeState, keyOrdinal, scanIndex))
                 return hashToAssignedOrdinal[scanIndex];
 
             scanIndex = (scanIndex + 1) % hashToAssignedOrdinal.length;
@@ -122,15 +123,15 @@ public class HollowOrdinalMapper {
     }
 
     private boolean recordsAreEqual(HollowObjectTypeReadState typeState, int keyOrdinal, int index) {
-        for(int fieldIdx=0;fieldIdx<primaryKey.numFields();fieldIdx++) {
-            if(!keyFieldIsIndexed[fieldIdx])
+        for (int fieldIdx = 0; fieldIdx < primaryKey.numFields(); fieldIdx++) {
+            if (!keyFieldIsIndexed[fieldIdx])
                 continue;
 
             Object newFieldValue = readValueInState(typeState, keyOrdinal, fieldIdx);
             int existingFieldOrdinalValue = fieldHashToObjectOrdinal[fieldIdx][index];
 
             //Assuming two records in the same cycle cannot be equal
-            if(memoizedPool.ordinalInCurrentCycle(existingFieldOrdinalValue)) {
+            if (memoizedPool.ordinalInCurrentCycle(existingFieldOrdinalValue)) {
                 return false;
             }
             Object existingFieldObjectValue = memoizedPool.getObject(existingFieldOrdinalValue, keyFieldTypes[fieldIdx]);
@@ -152,8 +153,8 @@ public class HollowOrdinalMapper {
 
         // Linear probing
         while (hashToAssignedOrdinal[newIndex] != ORDINAL_NONE) {
-            if(recordsAreEqual(typeState, ordinal, newIndex)) {
-                assignedOrdinalToIndex[assignedOrdinal]=newIndex;
+            if (recordsAreEqual(typeState, ordinal, newIndex)) {
+                assignedOrdinalToIndex[assignedOrdinal] = newIndex;
                 return false;
             }
             newIndex = (newIndex + 1) % hashToAssignedOrdinal.length;
@@ -167,14 +168,14 @@ public class HollowOrdinalMapper {
         storeFieldObjects(typeState, ordinal, newIndex);
 
         hashToAssignedOrdinal[newIndex] = assignedOrdinal;
-        assignedOrdinalToIndex[assignedOrdinal]=newIndex;
+        assignedOrdinalToIndex[assignedOrdinal] = newIndex;
         size++;
         return true;
     }
 
     private void storeFieldObjects(HollowObjectTypeReadState typeState, int ordinal, int index) {
-        for(int i=0;i<primaryKey.numFields();i++) {
-            if(!keyFieldIsIndexed[i])
+        for (int i = 0; i < primaryKey.numFields(); i++) {
+            if (!keyFieldIsIndexed[i])
                 continue;
 
             Object objectToStore = readValueInState(typeState, ordinal, i);
@@ -185,7 +186,7 @@ public class HollowOrdinalMapper {
 
     private int[] getFieldOrdinals(int index) {
         int[] fieldObjects = new int[primaryKey.numFields()];
-        for(int fieldIdx=0;fieldIdx< primaryKey.numFields();fieldIdx++) {
+        for (int fieldIdx = 0; fieldIdx < primaryKey.numFields(); fieldIdx++) {
             fieldObjects[fieldIdx] = fieldHashToObjectOrdinal[fieldIdx][index];
         }
         return fieldObjects;
@@ -194,7 +195,7 @@ public class HollowOrdinalMapper {
     private int hashFromIndex(int index) {
         int[] fieldOrdinals = getFieldOrdinals(index);
         Object[] fieldObjects = new Object[primaryKey.numFields()];
-        for(int fieldIdx=0;fieldIdx< primaryKey.numFields();fieldIdx++) {
+        for (int fieldIdx = 0; fieldIdx < primaryKey.numFields(); fieldIdx++) {
             fieldObjects[fieldIdx] = memoizedPool.getObject(fieldOrdinals[fieldIdx], keyFieldTypes[fieldIdx]);
         }
         return hashKeyRecord(fieldObjects);
@@ -203,22 +204,22 @@ public class HollowOrdinalMapper {
     private void expandAndRehashTable() {
         prepareForRead();
 
-        int[] newTable = new int[hashToAssignedOrdinal.length*2];
+        int[] newTable = new int[hashToAssignedOrdinal.length * 2];
         Arrays.fill(newTable, ORDINAL_NONE);
 
-        int[][] newFieldMappings = new int[primaryKey.numFields()][hashToAssignedOrdinal.length*2];
-        IntList[][] newFieldHashToOrdinal = new IntList[primaryKey.numFields()][hashToAssignedOrdinal.length*2];
-        assignedOrdinalToIndex = Arrays.copyOf(assignedOrdinalToIndex, hashToAssignedOrdinal.length*2);
+        int[][] newFieldMappings = new int[primaryKey.numFields()][hashToAssignedOrdinal.length * 2];
+        IntList[][] newFieldHashToOrdinal = new IntList[primaryKey.numFields()][hashToAssignedOrdinal.length * 2];
+        assignedOrdinalToIndex = Arrays.copyOf(assignedOrdinalToIndex, hashToAssignedOrdinal.length * 2);
 
-        for(int fieldIdx=0;fieldIdx<primaryKey.numFields();fieldIdx++) {
+        for (int fieldIdx = 0; fieldIdx < primaryKey.numFields(); fieldIdx++) {
             IntList[] hashToOrdinal = fieldHashToAssignedOrdinal[fieldIdx];
 
             for (IntList ordinalList : hashToOrdinal) {
-                if(ordinalList==null || ordinalList.size()==0)
+                if (ordinalList == null || ordinalList.size() == 0)
                     continue;
 
                 // Recompute original hash, objects in the IntList don't necessarily share the same hash (see indexFromHash)
-                for (int i=0;i<ordinalList.size();i++) {
+                for (int i = 0; i < ordinalList.size(); i++) {
                     int ordinal = ordinalList.get(i);
                     Object originalFieldObject = getFieldObject(ordinal, fieldIdx, keyFieldTypes[fieldIdx]);
                     int originalHash = hashObject(originalFieldObject);
@@ -231,29 +232,29 @@ public class HollowOrdinalMapper {
             }
         }
 
-        for(int i=0;i<hashToAssignedOrdinal.length;i++) {
-            if(hashToAssignedOrdinal[i]==ORDINAL_NONE)
+        for (int i = 0; i < hashToAssignedOrdinal.length; i++) {
+            if (hashToAssignedOrdinal[i] == ORDINAL_NONE)
                 continue;
             // Recompute original hash
             int firstHash = hashFromIndex(i);
             int newIndex = rehashExistingRecord(newTable, firstHash, hashToAssignedOrdinal[i]);
 
-            for(int fieldIdx=0;fieldIdx<primaryKey.numFields();fieldIdx++) {
+            for (int fieldIdx = 0; fieldIdx < primaryKey.numFields(); fieldIdx++) {
                 newFieldMappings[fieldIdx][newIndex] = fieldHashToObjectOrdinal[fieldIdx][i];
             }
 
             // Store new index in old table, so we can remap assignedOrdinalToIndex
-            hashToAssignedOrdinal[i]=newIndex;
+            hashToAssignedOrdinal[i] = newIndex;
         }
 
-        for (int assignedOrdinal=0;assignedOrdinal<assignedOrdinalToIndex.length;assignedOrdinal++) {
+        for (int assignedOrdinal = 0; assignedOrdinal < assignedOrdinalToIndex.length; assignedOrdinal++) {
             int previousIndex = assignedOrdinalToIndex[assignedOrdinal];
-            if (previousIndex==ORDINAL_NONE)
+            if (previousIndex == ORDINAL_NONE)
                 //linear, so we can break
                 break;
             int newIndex = hashToAssignedOrdinal[previousIndex];
 
-            assignedOrdinalToIndex[assignedOrdinal]=newIndex;
+            assignedOrdinalToIndex[assignedOrdinal] = newIndex;
         }
 
         this.hashToAssignedOrdinal = newTable;
@@ -263,7 +264,7 @@ public class HollowOrdinalMapper {
 
     private int rehashExistingRecord(int[] newTable, int originalHash, int assignedOrdinal) {
         int newIndex = indexFromHash(originalHash, newTable.length);
-        while (newTable[newIndex]!=ORDINAL_NONE)
+        while (newTable[newIndex] != ORDINAL_NONE)
             newIndex = (newIndex + 1) % newTable.length;
 
         newTable[newIndex] = assignedOrdinal;

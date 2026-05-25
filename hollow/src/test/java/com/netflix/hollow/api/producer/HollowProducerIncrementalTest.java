@@ -35,11 +35,13 @@ import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
@@ -76,7 +78,7 @@ public class HollowProducerIncrementalTest {
             iws.delete(new TypeB(2, "3"));
             iws.addOrModify(new TypeB(5, "5"));
             iws.addOrModify(new TypeB(5, "6"));
-            iws.delete(new RecordPrimaryKey("TypeB", new Object[] {3}));
+            iws.delete(new RecordPrimaryKey("TypeB", new Object[]{3}));
         });
 
         long finalVersion = producer.runIncrementalCycle(iws -> {
@@ -167,7 +169,7 @@ public class HollowProducerIncrementalTest {
             iws.addOrModify(new TypeB(4, "four"));
             iws.addOrModify(new TypeB(5, "6"));
             iws.addOrModify(new TypeB(5, "5"));
-            iws.delete(new RecordPrimaryKey("TypeB", new Object[] {4}));
+            iws.delete(new RecordPrimaryKey("TypeB", new Object[]{4}));
             iws.addOrModify(new TypeB(6, "6"));
         });
 
@@ -318,7 +320,7 @@ public class HollowProducerIncrementalTest {
             throw new RuntimeException("This listener fails validation");
         }
     }
-    
+
     @Test
     public void canRemoveAndModifyNewTypesFromRestoredState() {
         HollowProducer genesisProducer = createInMemoryProducer();
@@ -347,7 +349,7 @@ public class HollowProducerIncrementalTest {
         });
 
         long version2 = restoringProducer.runIncrementalCycle(iws -> {
-            iws.delete(new RecordPrimaryKey("TypeB", new Object[] { 3 }));
+            iws.delete(new RecordPrimaryKey("TypeB", new Object[]{3}));
             iws.addOrModify(new TypeB(4, "four!"));
         });
 
@@ -367,7 +369,7 @@ public class HollowProducerIncrementalTest {
 
         idx = new HollowPrimaryKeyIndex(consumer.getStateEngine(), "TypeB", "id");
         Assert.assertFalse(idx.containsDuplicates());
-        
+
         assertEquals(-1, idx.getMatchingOrdinal(3));
         assertTypeB(idx, 4, "four!");
     }

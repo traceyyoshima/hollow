@@ -30,6 +30,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Arrays;
 import java.util.Set;
 
@@ -47,8 +48,8 @@ public class HollowMapJavaGenerator extends HollowCollectionsGenerator {
     private final boolean parameterizeValue;
 
     public HollowMapJavaGenerator(String packageName, String apiClassname, HollowMapSchema schema,
-            HollowDataset dataset, Set<String> parameterizedTypes, boolean parameterizeClassNames,
-            CodeGeneratorConfig config) {
+                                  HollowDataset dataset, Set<String> parameterizedTypes, boolean parameterizeClassNames,
+                                  CodeGeneratorConfig config) {
         super(packageName, apiClassname, schema, dataset, config);
         this.schema = schema;
         this.keyClassName = hollowImplClassname(schema.getKeyType());
@@ -75,11 +76,11 @@ public class HollowMapJavaGenerator extends HollowCollectionsGenerator {
         String valueGeneric = parameterizeValue ? "V" : valueClassName;
 
         String classGeneric = "";
-        if(parameterizeKey && parameterizeValue)
+        if (parameterizeKey && parameterizeValue)
             classGeneric = "<K, V>";
-        else if(parameterizeKey)
+        else if (parameterizeKey)
             classGeneric = "<K>";
-        else if(parameterizeValue)
+        else if (parameterizeValue)
             classGeneric = "<V>";
 
         builder.append("public class " + className + classGeneric + " extends HollowMap<" + keyGeneric + ", " + valueGeneric + "> {\n\n");
@@ -119,16 +120,16 @@ public class HollowMapJavaGenerator extends HollowCollectionsGenerator {
     }
 
     private void appendGetByHashKeyMethod(StringBuilder classBuilder) {
-        if(schema.getHashKey() != null) {
+        if (schema.getHashKey() != null) {
             String valueReturnType = parameterizeValue ? "V" : valueClassName;
 
             classBuilder.append("    public " + valueReturnType + " get(");
             classBuilder.append(getKeyFieldType(schema.getHashKey().getFieldPath(0))).append(" k0");
-            for(int i=1;i<schema.getHashKey().numFields();i++)
+            for (int i = 1; i < schema.getHashKey().numFields(); i++)
                 classBuilder.append(", ").append(getKeyFieldType(schema.getHashKey().getFieldPath(i))).append(" k").append(i);
             classBuilder.append(") {\n");
             classBuilder.append("        return findValue(k0");
-            for(int i=1;i<schema.getHashKey().numFields();i++)
+            for (int i = 1; i < schema.getHashKey().numFields(); i++)
                 classBuilder.append(", k").append(i);
             classBuilder.append(");\n");
             classBuilder.append("    }\n\n");
@@ -162,20 +163,21 @@ public class HollowMapJavaGenerator extends HollowCollectionsGenerator {
 
     private String getKeyFieldType(String fieldPath) {
         try {
-            HollowObjectSchema keySchema = (HollowObjectSchema)dataset.getSchema(schema.getKeyType());
+            HollowObjectSchema keySchema = (HollowObjectSchema) dataset.getSchema(schema.getKeyType());
 
             String fieldPathElements[] = fieldPath.split("\\.");
             int idx = 0;
 
-            while(idx < fieldPathElements.length-1) {
-                keySchema = (HollowObjectSchema)dataset.getSchema(keySchema.getReferencedType(fieldPathElements[idx]));
+            while (idx < fieldPathElements.length - 1) {
+                keySchema = (HollowObjectSchema) dataset.getSchema(keySchema.getReferencedType(fieldPathElements[idx]));
                 idx++;
             }
 
             FieldType fieldType = keySchema.getFieldType(keySchema.getPosition(fieldPathElements[idx]));
 
             return HollowCodeGenerationUtils.getJavaBoxedType(fieldType);
-        } catch(Throwable th) { }
+        } catch (Throwable th) {
+        }
         throw new IllegalArgumentException("Field path '" + fieldPath + "' specified incorrectly for type: " + schema.getName());
     }
 

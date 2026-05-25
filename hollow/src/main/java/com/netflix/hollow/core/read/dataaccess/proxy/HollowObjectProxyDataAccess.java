@@ -22,7 +22,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 
 /**
  * A {@link HollowTypeProxyDataAccess} for an OBJECT type.
- * 
+ *
  * @see HollowProxyDataAccess
  */
 public class HollowObjectProxyDataAccess extends HollowTypeProxyDataAccess implements HollowObjectTypeDataAccess {

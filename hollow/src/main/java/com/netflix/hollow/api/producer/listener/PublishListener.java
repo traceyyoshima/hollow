@@ -56,8 +56,8 @@ public interface PublishListener extends HollowProducerEventListener {
      * This method is called for every {@link HollowProducer.Blob.Type} that
      * was staged.
      *
-     * @param status status of staging. {@link Status#getType()} returns {@code SUCCESS} or {@code FAIL}.
-     * @param blob the blob
+     * @param status  status of staging. {@link Status#getType()} returns {@code SUCCESS} or {@code FAIL}.
+     * @param blob    the blob
      * @param elapsed time taken to stage the blob
      */
     default void onBlobStage(Status status, HollowProducer.Blob blob, Duration elapsed) {
@@ -68,11 +68,12 @@ public interface PublishListener extends HollowProducerEventListener {
      * This method is called for every {@link HollowProducer.Blob.Type} that
      * was published.
      *
-     * @param status status of publishing. {@link Status#getType()} returns {@code SUCCESS} or {@code FAIL}.
-     * @param blob the blob
+     * @param status  status of publishing. {@link Status#getType()} returns {@code SUCCESS} or {@code FAIL}.
+     * @param blob    the blob
      * @param elapsed time taken to publish the blob
      */
     void onBlobPublish(Status status, HollowProducer.Blob blob, Duration elapsed);
+
     /**
      * Called if a blob is to be published asynchronously.
      * This method is called for a {@link HollowProducer.Blob.Type#SNAPSHOT snapshot} blob when the
@@ -80,10 +81,10 @@ public interface PublishListener extends HollowProducerEventListener {
      * publish executor (that enables asynchronous publication).
      *
      * @param blob the future holding the blob that will be completed successfully when the blob has been published
-     * or with error if publishing failed.  When the blob future completes the contents of the blob are only
-     * guaranteed to be available if further stages are executed using the default execution mode of this future
-     * (i.e. use of asynchronous execution could result in a subsequent stage completing after the blob contents have
-     * been cleaned up).
+     *             or with error if publishing failed.  When the blob future completes the contents of the blob are only
+     *             guaranteed to be available if further stages are executed using the default execution mode of this future
+     *             (i.e. use of asynchronous execution could result in a subsequent stage completing after the blob contents have
+     *             been cleaned up).
      */
     default void onBlobPublishAsync(CompletableFuture<HollowProducer.Blob> blob) {
     }
@@ -92,8 +93,8 @@ public interface PublishListener extends HollowProducerEventListener {
      * Deprecated in favor of
      * {@code onPublishComplete(Status status, long version, Duration elapsed, PublishStageStats stats)}.
      *
-     * @param status CycleStatus of the publish stage. {@link Status#getType()} will return {@code SUCCESS}
-     * when the publish was successful; @{code FAIL} otherwise.
+     * @param status  CycleStatus of the publish stage. {@link Status#getType()} will return {@code SUCCESS}
+     *                when the publish was successful; @{code FAIL} otherwise.
      * @param version version that was published.
      * @param elapsed duration of the publish stage in {@code unit} units
      */
@@ -108,13 +109,13 @@ public interface PublishListener extends HollowProducerEventListener {
      * The stats parameter will be {@code null} if the publish stage encountered errors before statistics
      * could be collected (e.g., during blob staging or publishing failures).
      *
-     * @param status CycleStatus of the publish stage. {@link Status#getType()} will return {@code SUCCESS}
-     * when the publish was successful; {@code FAIL} otherwise.
+     * @param status  CycleStatus of the publish stage. {@link Status#getType()} will return {@code SUCCESS}
+     *                when the publish was successful; {@code FAIL} otherwise.
      * @param version version that was published.
      * @param elapsed duration of the publish stage
-     * @param stats stats collected upon publish stage completion, including
-     * {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMapStats} for each type.
-     * Will be {@code null} if the stage encountered errors before stats could be collected.
+     * @param stats   stats collected upon publish stage completion, including
+     *                {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMapStats} for each type.
+     *                Will be {@code null} if the stage encountered errors before stats could be collected.
      */
     default void onPublishComplete(Status status, long version, Duration elapsed, PublishStageStats stats) {
         onPublishComplete(status, version, elapsed);

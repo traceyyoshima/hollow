@@ -162,19 +162,19 @@ public class FlatRecordReaderTests {
     public void skipSchemaSkipsNestedStructure() {
         // Create object with all field types to exercise all sizing code paths
         AllFieldTypes child = new AllFieldTypes(
-            42,                          // int
-            123456789L,                  // long
-            3.14f,                       // float
-            2.71828,                     // double
-            true,                        // boolean
-            "test string",               // string
-            new byte[]{1, 2, 3, 4, 5}    // bytes
+                42,                          // int
+                123456789L,                  // long
+                3.14f,                       // float
+                2.71828,                     // double
+                true,                        // boolean
+                "test string",               // string
+                new byte[]{1, 2, 3, 4, 5}    // bytes
         );
         ComplexObject obj = new ComplexObject(
-            child,
-            Arrays.asList("a", "b"),
-            new HashSet<>(Arrays.asList("x", "y")),
-            createMap("k1", "v1", "k2", "v2")
+                child,
+                Arrays.asList("a", "b"),
+                new HashSet<>(Arrays.asList("x", "y")),
+                createMap("k1", "v1", "k2", "v2")
         );
         FlatRecord record = flatten(obj);
         FlatRecordReader reader = new FlatRecordReader(record);

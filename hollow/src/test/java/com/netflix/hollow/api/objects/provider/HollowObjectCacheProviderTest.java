@@ -25,7 +25,9 @@ import static org.mockito.Mockito.when;
 import com.netflix.hollow.api.custom.HollowTypeAPI;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
+
 import java.util.function.Supplier;
+
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -117,15 +119,16 @@ public class HollowObjectCacheProviderTest {
             // filled with null
             subject.get().getHollowObject(0);
             fail("expected exception to be thrown");
-        } catch (IllegalStateException expected) {}
+        } catch (IllegalStateException expected) {
+        }
     }
 
-    private void prepopulate(TypeA...population) {
+    private void prepopulate(TypeA... population) {
         for (TypeA a : population)
             populatedOrdinalListener.addedOrdinal(a.ordinal);
     }
 
-    private void notifyAdded(TypeA...added) {
+    private void notifyAdded(TypeA... added) {
         subject.get().beginUpdate();
         for (TypeA a : added)
             subject.get().addedOrdinal(a.ordinal);

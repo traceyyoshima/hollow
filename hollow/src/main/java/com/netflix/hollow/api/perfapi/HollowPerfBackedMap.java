@@ -18,6 +18,7 @@ package com.netflix.hollow.api.perfapi;
 
 import com.netflix.hollow.core.read.dataaccess.HollowMapTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowMapEntryOrdinalIterator;
+
 import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.Iterator;
@@ -53,16 +54,16 @@ public class HollowPerfBackedMap<K, V> extends AbstractMap<K, V> {
     @Override
     public boolean containsKey(Object o) {
         Object[] hashKey = hashKeyExtractor.extractArray(o);
-        
+
         return dataAccess.findValue(ordinal, hashKey) != -1;
     }
 
     @Override
     public V get(Object o) {
         Object[] hashKey = hashKeyExtractor.extractArray(o);
-        
+
         int valueOrdinal = dataAccess.findValue(ordinal, hashKey);
-        
+
         return valueOrdinal == -1 ? null : valueInstantiator.instantiate(valueMaskedTypeIdx | valueOrdinal);
     }
 
@@ -110,13 +111,13 @@ public class HollowPerfBackedMap<K, V> extends AbstractMap<K, V> {
                 Entry<?, ?> e = (Entry<?, ?>) o;
                 Object[] hashKey = hashKeyExtractor.extractArray(e.getKey());
                 int valueOrdinal = dataAccess.findValue(ordinal, hashKey);
-                
-                if(valueOrdinal != -1) {
+
+                if (valueOrdinal != -1) {
                     V iV = valueInstantiator.instantiate(valueMaskedTypeIdx | valueOrdinal);
-                    if(Objects.equals(iV, e.getValue()))
+                    if (Objects.equals(iV, e.getValue()))
                         return true;
                 }
-                
+
                 return false;
             }
         };
@@ -186,5 +187,5 @@ public class HollowPerfBackedMap<K, V> extends AbstractMap<K, V> {
             return getKey() + "=" + getValue();
         }
     }
-    
+
 }

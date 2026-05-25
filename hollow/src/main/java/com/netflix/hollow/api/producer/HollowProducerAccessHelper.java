@@ -11,5 +11,6 @@ final class HollowProducerAccessHelper {
     }
 
     // force class to load (builder will call this)
-    static void ensureInit() {}
+    static void ensureInit() {
+    }
 }

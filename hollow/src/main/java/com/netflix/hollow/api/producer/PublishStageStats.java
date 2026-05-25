@@ -22,6 +22,7 @@ import java.util.Map;
 
 public class PublishStageStats implements StageStats {
     private final Map<String, ByteArrayOrdinalMapStats> getOrdinalMapStats;
+
     private PublishStageStats(Map<String, ByteArrayOrdinalMapStats> getOrdinalMapStats) {
         this.getOrdinalMapStats = getOrdinalMapStats;
     }
@@ -32,6 +33,7 @@ public class PublishStageStats implements StageStats {
 
     public static class Builder {
         private Map<String, ByteArrayOrdinalMapStats> byteArrayOrdinalMapStatsByType;
+
         public Builder withStats(Map<String, ByteArrayOrdinalMapStats> byteArrayOrdinalMapStatsByType) {
             this.byteArrayOrdinalMapStatsByType = byteArrayOrdinalMapStatsByType;
             return this;

@@ -25,6 +25,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -52,6 +53,7 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
 
     /**
      * Add a {@link HollowTypeStateListener} to this type.
+     *
      * @param listener the listener to add
      */
     public void addListener(HollowTypeStateListener listener) {
@@ -62,6 +64,7 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
 
     /**
      * Remove a specific {@link HollowTypeStateListener} from this type.
+     *
      * @param listener the listener to remove
      */
     public void removeListener(HollowTypeStateListener listener) {
@@ -82,9 +85,9 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
 
     /**
      * @param listenerClazz the listener class
+     * @param <T>           the type of the listener
      * @return a {@link HollowTypeStateListener} of the specified class currently associated with this type, or
      * null if none is currently attached.
-     * @param <T> the type of the listener
      */
     @SuppressWarnings("unchecked")
     public <T extends HollowTypeStateListener> T getListener(Class<T> listenerClazz) {
@@ -95,21 +98,23 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
         }
         return null;
     }
-    
+
     /**
      * Returns the BitSet containing the currently populated ordinals in this type state.
      * <p>
      * WARNING: Do not modify the returned BitSet.
+     *
      * @return the bit containing the currently populated ordinals
      */
     public BitSet getPopulatedOrdinals() {
         return getListener(PopulatedOrdinalListener.class).getPopulatedOrdinals();
     }
-    
+
     /**
      * Returns the BitSet containing the populated ordinals in this type state prior to the previous delta transition.
      * <p>
      * WARNING: Do not modify the returned BitSet.
+     *
      * @return the bit containing the previously populated ordinals
      */
     public BitSet getPreviousOrdinals() {
@@ -142,10 +147,10 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
     }
 
     protected void notifyListenerAboutDeltaChanges(GapEncodedVariableLengthIntegerReader removals, GapEncodedVariableLengthIntegerReader additions, int shardNumber, int numShards) {
-        for(HollowTypeStateListener stateListener : stateListeners) {
+        for (HollowTypeStateListener stateListener : stateListeners) {
             removals.reset();
             int removedOrdinal = removals.nextElement();
-            while(removedOrdinal < Integer.MAX_VALUE) {
+            while (removedOrdinal < Integer.MAX_VALUE) {
                 stateListener.removedOrdinal((removedOrdinal * numShards) + shardNumber);
                 removals.advance();
                 removedOrdinal = removals.nextElement();
@@ -153,7 +158,7 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
 
             additions.reset();
             int addedOrdinal = additions.nextElement();
-            while(addedOrdinal < Integer.MAX_VALUE) {
+            while (addedOrdinal < Integer.MAX_VALUE) {
                 stateListener.addedOrdinal((addedOrdinal * numShards) + shardNumber);
                 additions.advance();
                 addedOrdinal = additions.nextElement();
@@ -177,12 +182,12 @@ public abstract class HollowTypeReadState implements HollowTypeDataAccess {
     public HollowTypeReadState getTypeState() {
         return this;
     }
-    
+
     /**
      * @return an approximate accounting of the current heap footprint occupied by this type state.
      */
     public abstract long getApproximateHeapFootprintInBytes();
-    
+
     /**
      * @return an approximate accounting of the current cost of the "ordinal holes" in this type state.
      */

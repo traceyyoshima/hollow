@@ -19,6 +19,7 @@ package com.netflix.hollow.api.producer.listener;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.Status;
 import com.netflix.hollow.api.producer.validation.ValidationStatusListener;
+
 import java.time.Duration;
 
 /**
@@ -91,10 +92,10 @@ public interface CycleListener extends HollowProducerEventListener {
      * <p>
      * If the cycle failed then the {@code status} reports {@link Status.StatusType#FAIL failure}.
      *
-     * @param status the status of this cycle.
+     * @param status    the status of this cycle.
      * @param readState the read state, null if no read state avaulable
-     * @param version the version
-     * @param elapsed duration of the cycle
+     * @param version   the version
+     * @param elapsed   duration of the cycle
      */
     void onCycleComplete(Status status, HollowProducer.ReadState readState, long version, Duration elapsed);
 }

@@ -18,17 +18,17 @@ public class HollowSetTypeDataElementsSplitter extends HollowTypeDataElementsSpl
     @Override
     public void initToElements() {
         this.to = new HollowSetTypeDataElements[numSplits];
-        for(int i=0;i<to.length;i++) {
+        for (int i = 0; i < to.length; i++) {
             to[i] = new HollowSetTypeDataElements(from.memoryMode, from.memoryRecycler);
         }
     }
 
     @Override
     public void populateStats() {
-        long[] shardTotalOfSetBuckets  = new long[numSplits];
+        long[] shardTotalOfSetBuckets = new long[numSplits];
         long maxShardTotalOfSetBuckets = 0;
 
-        for(int ordinal=0;ordinal<=from.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= from.maxOrdinal; ordinal++) {
             int toIndex = ordinal & toMask;
             int toOrdinal = ordinal >> toOrdinalShift;
             to[toIndex].maxOrdinal = toOrdinal;
@@ -38,12 +38,12 @@ public class HollowSetTypeDataElementsSplitter extends HollowTypeDataElementsSpl
             long numBuckets = endBucket - startBucket;
 
             shardTotalOfSetBuckets[toIndex] += numBuckets;
-            if(shardTotalOfSetBuckets[toIndex] > maxShardTotalOfSetBuckets) {
+            if (shardTotalOfSetBuckets[toIndex] > maxShardTotalOfSetBuckets) {
                 maxShardTotalOfSetBuckets = shardTotalOfSetBuckets[toIndex];
             }
         }
 
-        for(int toIndex=0;toIndex<numSplits;toIndex++) {
+        for (int toIndex = 0; toIndex < numSplits; toIndex++) {
             HollowSetTypeDataElements target = to[toIndex];
             // retained
             target.bitsPerElement = from.bitsPerElement;
@@ -62,14 +62,14 @@ public class HollowSetTypeDataElementsSplitter extends HollowTypeDataElementsSpl
         int numSplits = to.length;
         long bucketCounter[] = new long[numSplits];
 
-        for(int toIndex=0;toIndex<numSplits;toIndex++) {
+        for (int toIndex = 0; toIndex < numSplits; toIndex++) {
             HollowSetTypeDataElements target = to[toIndex];
-            target.setPointerAndSizeData = FixedLengthDataFactory.get(((long)target.maxOrdinal + 1) * target.bitsPerFixedLengthSetPortion, target.memoryMode, target.memoryRecycler);
+            target.setPointerAndSizeData = FixedLengthDataFactory.get(((long) target.maxOrdinal + 1) * target.bitsPerFixedLengthSetPortion, target.memoryMode, target.memoryRecycler);
             target.elementData = FixedLengthDataFactory.get(target.totalNumberOfBuckets * target.bitsPerElement, target.memoryMode, target.memoryRecycler);
         }
 
         // count elements per split
-        for(int ordinal=0;ordinal<=from.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= from.maxOrdinal; ordinal++) {
             int toIndex = ordinal & toMask;
             int toOrdinal = ordinal >> toOrdinalShift;
 
@@ -81,9 +81,9 @@ public class HollowSetTypeDataElementsSplitter extends HollowTypeDataElementsSpl
             target.copyBucketsFrom(bucketCounter[toIndex], from, startBucket, endBucket);
             bucketCounter[toIndex] += numBuckets;
 
-            target.setPointerAndSizeData.setElementValue((long)toOrdinal * target.bitsPerFixedLengthSetPortion, target.bitsPerSetPointer, bucketCounter[toIndex]);
-            long setSize = from.setPointerAndSizeData.getElementValue(((long)ordinal * from.bitsPerFixedLengthSetPortion) + from.bitsPerSetPointer, from.bitsPerSetSizeValue);
-            target.setPointerAndSizeData.setElementValue(((long)toOrdinal * target.bitsPerFixedLengthSetPortion) + target.bitsPerSetPointer, target.bitsPerSetSizeValue, setSize);
+            target.setPointerAndSizeData.setElementValue((long) toOrdinal * target.bitsPerFixedLengthSetPortion, target.bitsPerSetPointer, bucketCounter[toIndex]);
+            long setSize = from.setPointerAndSizeData.getElementValue(((long) ordinal * from.bitsPerFixedLengthSetPortion) + from.bitsPerSetPointer, from.bitsPerSetSizeValue);
+            target.setPointerAndSizeData.setElementValue(((long) toOrdinal * target.bitsPerFixedLengthSetPortion) + target.bitsPerSetPointer, target.bitsPerSetSizeValue, setSize);
         }
     }
 }

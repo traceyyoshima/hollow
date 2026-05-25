@@ -64,7 +64,7 @@ public class UniqueKeyUpdatesTest {
         consumer.triggerRefreshTo(v1);
 
         UniqueKeyIndex<DataModel.Consumer.TypeWithPrimaryKey, Key> uki = UniqueKeyIndex.from(consumer,
-                DataModel.Consumer.TypeWithPrimaryKey.class)
+                        DataModel.Consumer.TypeWithPrimaryKey.class)
                 .bindToPrimaryKey()
                 .usingBean(Key.class);
         consumer.addRefreshListener(uki);

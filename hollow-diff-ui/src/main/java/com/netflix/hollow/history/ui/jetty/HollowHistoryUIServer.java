@@ -20,6 +20,7 @@ import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.history.ui.HollowHistoryUI;
 import com.netflix.hollow.history.ui.VersionTimestampConverter;
 import com.netflix.hollow.tools.history.HollowHistory;
+
 import java.util.TimeZone;
 
 /**
@@ -37,7 +38,7 @@ public class HollowHistoryUIServer {
      * order (v1, v2, v3...). This constructor defaults time zone to PST.
      *
      * @param consumer HollowConsumer (already initialized with data) that will be traversing forward deltas
-     * @param port server port
+     * @param port     server port
      */
     public HollowHistoryUIServer(HollowConsumer consumer, int port) {
         server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(consumer, port);
@@ -51,7 +52,7 @@ public class HollowHistoryUIServer {
      *
      * @param consumerFwd HollowConsumer (already initialized with data) that will be traversing forward deltas
      * @param consumerRev HollowConsumer (also initialized to the same version as consumerFwd) that will be traversing reverse deltas
-     * @param port server port
+     * @param port        server port
      */
     public HollowHistoryUIServer(HollowConsumer consumerFwd, HollowConsumer consumerRev, int port) {
         this(consumerFwd, consumerRev, 1024, port, VersionTimestampConverter.PACIFIC_TIMEZONE);
@@ -62,23 +63,23 @@ public class HollowHistoryUIServer {
     }
 
     public HollowHistoryUIServer(HollowConsumer consumer, int port, TimeZone timeZone) {
-            server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(consumer, port, timeZone);
-        }
+        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(consumer, port, timeZone);
+    }
 
     public HollowHistoryUIServer(HollowConsumer consumer, int numStatesToTrack, int port, TimeZone timeZone) {
-        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer( consumer, numStatesToTrack, port, timeZone);
+        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(consumer, numStatesToTrack, port, timeZone);
     }
 
     public HollowHistoryUIServer(HollowConsumer consumer, int numStatesToTrack, int port) {
-        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer( consumer, numStatesToTrack, port);
+        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(consumer, numStatesToTrack, port);
     }
 
     public HollowHistoryUIServer(HollowHistory history, int port) {
-        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer( history, port);
+        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(history, port);
     }
 
     public HollowHistoryUIServer(HollowHistoryUI ui, int port) {
-       server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(ui, port);
+        server = new com.netflix.hollow.history.ui.HollowHistoryUIServer(ui, port);
     }
 
     public HollowHistoryUIServer start() throws Exception {

@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -47,11 +48,11 @@ import java.util.Set;
 public class HollowCodeGenerationUtils {
 
     private static final Set<String> PRIMITIVE_TYPES = new HashSet<>();
-    private static final Map<String,String> DEFAULT_CLASS_NAME_SUBSTITUTIONS = new HashMap<String,String>();
-    private static final Map<String,String> AGGRESSIVE_CLASS_NAME_SUBSTITUTIONS = new HashMap<String,String>();
+    private static final Map<String, String> DEFAULT_CLASS_NAME_SUBSTITUTIONS = new HashMap<String, String>();
+    private static final Map<String, String> AGGRESSIVE_CLASS_NAME_SUBSTITUTIONS = new HashMap<String, String>();
 
     static {
-        for(Class<?> clzz : Arrays.asList(Boolean.class, Integer.class, Long.class, Float.class, Double.class, String.class)) {
+        for (Class<?> clzz : Arrays.asList(Boolean.class, Integer.class, Long.class, Float.class, Double.class, String.class)) {
             PRIMITIVE_TYPES.add(clzz.getSimpleName());
         }
 
@@ -174,15 +175,15 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String hollowImplClassname(String typeName, String classPostfix,
-            boolean useAggressiveSubstitutions, boolean useHollowPrimitives) {
+                                             boolean useAggressiveSubstitutions, boolean useHollowPrimitives) {
         String classname = substituteInvalidChars(uppercase(typeName));
         if (!useHollowPrimitives && !"".equals(classPostfix)) {
             // skip substitutions here to preserve legacy behaviour
             return classname + classPostfix;
         }
         String sub = useAggressiveSubstitutions ?
-            AGGRESSIVE_CLASS_NAME_SUBSTITUTIONS.get(classname) :
-            DEFAULT_CLASS_NAME_SUBSTITUTIONS.get(classname);
+                AGGRESSIVE_CLASS_NAME_SUBSTITUTIONS.get(classname) :
+                DEFAULT_CLASS_NAME_SUBSTITUTIONS.get(classname);
         return sub == null ? classname + classPostfix : sub;
     }
 
@@ -191,13 +192,13 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String delegateInterfaceName(HollowSchema schema) {
-        if(schema instanceof HollowObjectSchema)
+        if (schema instanceof HollowObjectSchema)
             return delegateInterfaceName(schema.getName());
-        if(schema instanceof HollowListSchema)
+        if (schema instanceof HollowListSchema)
             return HollowListDelegate.class.getSimpleName();
-        if(schema instanceof HollowSetSchema)
+        if (schema instanceof HollowSetSchema)
             return HollowSetDelegate.class.getSimpleName();
-        if(schema instanceof HollowMapSchema)
+        if (schema instanceof HollowMapSchema)
             return HollowMapDelegate.class.getSimpleName();
         throw new UnsupportedOperationException("What kind of schema is a " + schema.getClass().getSimpleName() + "?");
     }
@@ -207,13 +208,13 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String delegateCachedClassname(HollowSchema schema) {
-        if(schema instanceof HollowObjectSchema)
+        if (schema instanceof HollowObjectSchema)
             return delegateCachedImplName(schema.getName());
-        if(schema instanceof HollowListSchema)
+        if (schema instanceof HollowListSchema)
             return HollowListCachedDelegate.class.getSimpleName();
-        if(schema instanceof HollowSetSchema)
+        if (schema instanceof HollowSetSchema)
             return HollowSetCachedDelegate.class.getSimpleName();
-        if(schema instanceof HollowMapSchema)
+        if (schema instanceof HollowMapSchema)
             return HollowMapCachedDelegate.class.getSimpleName();
         throw new UnsupportedOperationException("What kind of schema is a " + schema.getClass().getSimpleName() + "?");
     }
@@ -223,19 +224,19 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String delegateLookupClassname(HollowSchema schema) {
-        if(schema instanceof HollowObjectSchema)
+        if (schema instanceof HollowObjectSchema)
             return delegateLookupImplName(schema.getName());
-        if(schema instanceof HollowListSchema)
+        if (schema instanceof HollowListSchema)
             return HollowListLookupDelegate.class.getSimpleName();
-        if(schema instanceof HollowSetSchema)
+        if (schema instanceof HollowSetSchema)
             return HollowSetLookupDelegate.class.getSimpleName();
-        if(schema instanceof HollowMapSchema)
+        if (schema instanceof HollowMapSchema)
             return HollowMapLookupDelegate.class.getSimpleName();
         throw new UnsupportedOperationException("What kind of schema is a " + schema.getClass().getSimpleName() + "?");
     }
 
     public static String lowercase(String str) {
-        if(str == null || str.length() == 0)
+        if (str == null || str.length() == 0)
             return str;
 
         StringBuilder builder = new StringBuilder();
@@ -251,7 +252,7 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String upperFirstChar(String str) {
-        if(str == null || str.length() == 0)
+        if (str == null || str.length() == 0)
             return str;
 
         StringBuilder builder = new StringBuilder();
@@ -269,7 +270,7 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String getJavaBoxedType(FieldType fieldType) {
-        switch(fieldType) {
+        switch (fieldType) {
             case BOOLEAN:
                 return "Boolean";
             case BYTES:
@@ -290,7 +291,7 @@ public class HollowCodeGenerationUtils {
     }
 
     public static String getJavaScalarType(FieldType fieldType) {
-        switch(fieldType) {
+        switch (fieldType) {
             case BOOLEAN:
                 return "boolean";
             case BYTES:
@@ -312,27 +313,28 @@ public class HollowCodeGenerationUtils {
 
     private static final Set<String> booleanMethodPrefixes = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "is", "has", "do", "should", "was", "contains", "enable", "disable", "get")));
-    public static Set<String> getBooleanMethodPrefixes() { return booleanMethodPrefixes; }
+
+    public static Set<String> getBooleanMethodPrefixes() {
+        return booleanMethodPrefixes;
+    }
 
     /**
      * Rules: prepend "get" / "is" + upper case first char of field name
-     *
+     * <p>
      * boolean/Boolean field:
-     *    - has a boolean prefix (@see {@link #booleanMethodPrefixes}), just return it; otherwise, prepend "get" + upper case first char
-     *
-     *      boolean isPrimary - isPrimary()
-     *      boolean hasStreams - hasStreams()
-     *      boolean playable - getPlayable()
-     *      boolean value - getValue()
-     *
+     * - has a boolean prefix (@see {@link #booleanMethodPrefixes}), just return it; otherwise, prepend "get" + upper case first char
+     * <p>
+     * boolean isPrimary - isPrimary()
+     * boolean hasStreams - hasStreams()
+     * boolean playable - getPlayable()
+     * boolean value - getValue()
+     * <p>
      * other field type: prepend "get" + upper case first char
+     * <p>
+     * String title - getTitle()
      *
-     *      String title - getTitle()
-     *
-     * @param fieldName
-     *            name of field
-     * @param clazz
-     *            type of field
+     * @param fieldName name of field
+     * @param clazz     type of field
      * @return accessor method name
      */
     public static String generateAccessortMethodName(String fieldName, Class<?> clazz) {
@@ -357,10 +359,10 @@ public class HollowCodeGenerationUtils {
 
     /**
      * Convert field path into Param name
-     *
+     * <p>
      * Eg:
-     *  - Actor {@literal->} actor
-     *  - Actor.name {@literal->} actorName
+     * - Actor {@literal->} actor
+     * - Actor.name {@literal->} actorName
      *
      * @param fieldPath the field path
      * @return the param name
@@ -421,12 +423,12 @@ public class HollowCodeGenerationUtils {
             return false;
         }
 
-        switch(schema.getSchemaType()) {
+        switch (schema.getSchemaType()) {
             case LIST:
             case SET:
-                return includeType(((HollowCollectionSchema)schema).getElementType(), dataset);
+                return includeType(((HollowCollectionSchema) schema).getElementType(), dataset);
             case MAP:
-                HollowMapSchema mapSchema = (HollowMapSchema)schema;
+                HollowMapSchema mapSchema = (HollowMapSchema) schema;
                 return includeType(mapSchema.getKeyType(), dataset) && includeType(mapSchema.getValueType(), dataset);
             case OBJECT:
             default:

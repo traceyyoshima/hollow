@@ -22,6 +22,7 @@ import com.netflix.hollow.history.ui.HollowHistoryUI;
 import com.netflix.hollow.history.ui.naming.HollowHistoryRecordNamer;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,10 +38,10 @@ public class HistoryStateQueryMatches {
         this.dateDisplayString = dateDisplayString;
         this.typeMatches = new ArrayList<TypeMatches>(historicalState.getKeyOrdinalMapping().getTypeMappings().size());
 
-        for(Map.Entry<String, IntList> entry : perTypeQueryMatchingKeys.entrySet()) {
+        for (Map.Entry<String, IntList> entry : perTypeQueryMatchingKeys.entrySet()) {
             HollowHistoryRecordNamer recordNamer = ui.getHistoryRecordNamer(entry.getKey());
             TypeMatches typeMatches = new TypeMatches(historicalState, recordNamer, entry.getKey(), entry.getValue());
-            if(typeMatches.hasMatches())
+            if (typeMatches.hasMatches())
                 this.typeMatches.add(typeMatches);
         }
     }
@@ -74,23 +75,23 @@ public class HistoryStateQueryMatches {
             this.removedRecords = new ArrayList<RecordDiff>();
             this.addedRecords = new ArrayList<RecordDiff>();
 
-            
+
             HollowHistoricalStateTypeKeyOrdinalMapping typeKeyMapping = historicalState.getKeyOrdinalMapping().getTypeMapping(type);
             if (typeKeyMapping == null) {
                 return;
             }
             HollowObjectTypeDataAccess typeDataAccess = (HollowObjectTypeDataAccess) historicalState.getDataAccess().getTypeDataAccess(type);
 
-            for(int i=0;i<queryMatchingKeys.size();i++) {
+            for (int i = 0; i < queryMatchingKeys.size(); i++) {
                 int matchingKey = queryMatchingKeys.get(i);
                 int removedOrdinal = typeKeyMapping.findRemovedOrdinal(matchingKey);
                 int addedOrdinal = typeKeyMapping.findAddedOrdinal(matchingKey);
 
-                if(removedOrdinal != -1 && addedOrdinal != -1) {
+                if (removedOrdinal != -1 && addedOrdinal != -1) {
                     modifiedRecords.add(new RecordDiff(historicalState, recordNamer, typeKeyMapping, typeDataAccess, matchingKey, removedOrdinal, addedOrdinal));
-                } else if(removedOrdinal != -1) {
+                } else if (removedOrdinal != -1) {
                     removedRecords.add(new RecordDiff(historicalState, recordNamer, typeKeyMapping, typeDataAccess, matchingKey, removedOrdinal, addedOrdinal));
-                } else if(addedOrdinal != -1) {
+                } else if (addedOrdinal != -1) {
                     addedRecords.add(new RecordDiff(historicalState, recordNamer, typeKeyMapping, typeDataAccess, matchingKey, removedOrdinal, addedOrdinal));
                 }
             }

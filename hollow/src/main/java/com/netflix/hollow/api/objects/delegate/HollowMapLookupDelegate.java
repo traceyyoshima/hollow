@@ -21,12 +21,13 @@ import com.netflix.hollow.api.objects.HollowMap;
 import com.netflix.hollow.core.read.dataaccess.HollowMapTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowMapEntryOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowMapSchema;
+
 import java.util.Map;
 import java.util.Map.Entry;
 
 /**
  * This is the extension of the {@link HollowRecordDelegate} interface for lookup MAP type records.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
@@ -55,16 +56,16 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
     @Override
     public V get(HollowMap<K, V> map, int ordinal, Object key) {
         HollowMapEntryOrdinalIterator iter;
-        
-        if(getSchema().getHashKey() != null) {
+
+        if (getSchema().getHashKey() != null) {
             iter = dataAccess.ordinalIterator(ordinal);
         } else {
             int hashCode = dataAccess.getDataAccess().getHashCodeFinder().hashCode(key);
             iter = dataAccess.potentialMatchOrdinalIterator(ordinal, hashCode);
         }
-        
-        while(iter.next()) {
-            if(map.equalsKey(iter.getKey(), key))
+
+        while (iter.next()) {
+            if (map.equalsKey(iter.getKey(), key))
                 return map.instantiateValue(iter.getValue());
         }
         return null;
@@ -73,16 +74,16 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
     @Override
     public boolean containsKey(HollowMap<K, V> map, int ordinal, Object key) {
         HollowMapEntryOrdinalIterator iter;
-        
-        if(getSchema().getHashKey() != null) {
+
+        if (getSchema().getHashKey() != null) {
             iter = dataAccess.ordinalIterator(ordinal);
         } else {
             int hashCode = dataAccess.getDataAccess().getHashCodeFinder().hashCode(key);
             iter = dataAccess.potentialMatchOrdinalIterator(ordinal, hashCode);
         }
 
-        while(iter.next()) {
-            if(map.equalsKey(iter.getKey(), key))
+        while (iter.next()) {
+            if (map.equalsKey(iter.getKey(), key))
                 return true;
         }
         return false;
@@ -91,17 +92,17 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
     @Override
     public boolean containsValue(HollowMap<K, V> map, int ordinal, Object value) {
         HollowMapEntryOrdinalIterator iter = iterator(ordinal);
-        while(iter.next()) {
-            if(map.equalsValue(iter.getValue(), value))
+        while (iter.next()) {
+            if (map.equalsValue(iter.getValue(), value))
                 return true;
         }
         return false;
     }
-    
+
     @Override
     public K findKey(HollowMap<K, V> map, int ordinal, Object... hashKey) {
         int keyOrdinal = dataAccess.findKey(ordinal, hashKey);
-        if(keyOrdinal != -1)
+        if (keyOrdinal != -1)
             return map.instantiateKey(keyOrdinal);
         return null;
     }
@@ -109,7 +110,7 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
     @Override
     public V findValue(HollowMap<K, V> map, int ordinal, Object... hashKey) {
         int valueOrdinal = dataAccess.findValue(ordinal, hashKey);
-        if(valueOrdinal != -1)
+        if (valueOrdinal != -1)
             return map.instantiateValue(valueOrdinal);
         return null;
     }
@@ -117,16 +118,16 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
     @Override
     public Entry<K, V> findEntry(final HollowMap<K, V> map, int ordinal, Object... hashKey) {
         final long entryOrdinals = dataAccess.findEntry(ordinal, hashKey);
-        if(entryOrdinals != -1L)
+        if (entryOrdinals != -1L)
             return new Map.Entry<K, V>() {
                 @Override
                 public K getKey() {
-                    return map.instantiateKey((int)(entryOrdinals >> 32));
+                    return map.instantiateKey((int) (entryOrdinals >> 32));
                 }
 
                 @Override
                 public V getValue() {
-                    return map.instantiateValue((int)entryOrdinals);
+                    return map.instantiateValue((int) entryOrdinals);
                 }
 
                 @Override
@@ -134,10 +135,10 @@ public class HollowMapLookupDelegate<K, V> implements HollowMapDelegate<K, V> {
                     throw new UnsupportedOperationException();
                 }
             };
-        
+
         return null;
     }
-    
+
 
     @Override
     public HollowMapEntryOrdinalIterator iterator(int ordinal) {

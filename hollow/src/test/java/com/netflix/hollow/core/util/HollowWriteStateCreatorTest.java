@@ -34,6 +34,7 @@ import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowShardLargeType;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -41,14 +42,14 @@ import org.junit.Assert;
 import org.junit.Test;
 
 public class HollowWriteStateCreatorTest {
-    
+
     @Test
     public void recreatesUsingReadEngine() throws IOException {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         writeEngine.setTargetMaxTypeShardSize(1);
 
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        for (int i=0; i<10; i++) {
+        for (int i = 0; i < 10; i++) {
             mapper.add(new Integer(i));
         }
         writeEngine.addHeaderTag("CopyTag", "copied");
@@ -56,7 +57,7 @@ public class HollowWriteStateCreatorTest {
         writeEngine.addHeaderTag(HEADER_TAG_DELTA_CHAIN_VERSION_COUNTER, "1");
         String toVersion = String.valueOf(System.currentTimeMillis());
         writeEngine.addHeaderTag(HEADER_TAG_PRODUCER_TO_VERSION, toVersion);
-        
+
         HollowReadStateEngine readEngine = StateEngineRoundTripper.roundTripSnapshot(writeEngine);
         String readEngineToVersion = readEngine.getHeaderTag(HEADER_TAG_PRODUCER_TO_VERSION);
         String cycleStartTime = readEngine.getHeaderTag(HEADER_TAG_METRIC_CYCLE_START);
@@ -67,113 +68,115 @@ public class HollowWriteStateCreatorTest {
         assertEquals(8, recreatedWriteEngine.getTypeState("Integer").getNumShards());
 
         HollowReadStateEngine recreatedReadEngine = StateEngineRoundTripper.roundTripSnapshot(recreatedWriteEngine);
-        
+
         assertEquals(HollowChecksum.forStateEngine(readEngine), HollowChecksum.forStateEngine(recreatedReadEngine));
         assertEquals("copied", recreatedReadEngine.getHeaderTag("CopyTag"));
         assertEquals(readEngine.getCurrentRandomizedTag(), recreatedReadEngine.getCurrentRandomizedTag());
         assertEquals(8, recreatedReadEngine.getTypeState("Integer").numShards());
     }
-    
+
     @Test
     public void throwsExceptionIfWriteStateIsPopulated() throws IOException {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        
+
         mapper.add(new Integer(1));
-        
+
         HollowReadStateEngine readEngine = StateEngineRoundTripper.roundTripSnapshot(writeEngine);
-        
+
         try {
             HollowWriteStateCreator.populateUsingReadEngine(writeEngine, readEngine);
             Assert.fail();
-        } catch(IllegalStateException expected) { }
+        } catch (IllegalStateException expected) {
+        }
     }
-    
+
     @Test
     public void populatesOnlyPreviouslyExistingFieldsWhenSchemaIsAddedTo() throws IOException {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        
+
         mapper.add(new Integer(1));
         mapper.add(new Integer(2));
-        
+
         HollowReadStateEngine readEngine = StateEngineRoundTripper.roundTripSnapshot(writeEngine);
-        
+
         HollowWriteStateEngine repopulatedWriteStateEngine = new HollowWriteStateEngine();
         new HollowObjectMapper(repopulatedWriteStateEngine).initializeTypeState(IntegerWithMoreThanOneField.class);
-        
+
         HollowWriteStateCreator.populateUsingReadEngine(repopulatedWriteStateEngine, readEngine);
-        
+
         repopulatedWriteStateEngine.prepareForNextCycle();
         repopulatedWriteStateEngine.addAllObjectsFromPreviousCycle();
         new HollowObjectMapper(repopulatedWriteStateEngine).add(new IntegerWithMoreThanOneField(3));
         HollowReadStateEngine recreatedReadEngine = StateEngineRoundTripper.roundTripSnapshot(repopulatedWriteStateEngine);
-        
+
         GenericHollowObject one = new GenericHollowObject(recreatedReadEngine, "Integer", 0);
         assertEquals(1, one.getInt("value"));
         Assert.assertNull(one.getString("anotherValue"));
-        
+
         GenericHollowObject two = new GenericHollowObject(recreatedReadEngine, "Integer", 1);
         assertEquals(2, two.getInt("value"));
         Assert.assertNull(two.getString("anotherValue"));
-        
+
         GenericHollowObject three = new GenericHollowObject(recreatedReadEngine, "Integer", 2);
         assertEquals(3, three.getInt("value"));
         assertEquals("3", three.getString("anotherValue"));
     }
-    
+
     @Test
     public void populatesPreviouslyExistingFieldsWhenSchemaFieldsAreRemoved() throws IOException {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        
+
         mapper.add(new IntegerWithMoreThanOneField(1));
         mapper.add(new IntegerWithMoreThanOneField(2));
-        
+
         HollowReadStateEngine readEngine = StateEngineRoundTripper.roundTripSnapshot(writeEngine);
-        
+
         HollowWriteStateEngine repopulatedWriteStateEngine = new HollowWriteStateEngine();
         new HollowObjectMapper(repopulatedWriteStateEngine).initializeTypeState(Integer.class);
-        
+
         HollowWriteStateCreator.populateUsingReadEngine(repopulatedWriteStateEngine, readEngine);
-        
+
         repopulatedWriteStateEngine.prepareForNextCycle();
         repopulatedWriteStateEngine.addAllObjectsFromPreviousCycle();
         new HollowObjectMapper(repopulatedWriteStateEngine).add(new Integer(3));
         HollowReadStateEngine recreatedReadEngine = StateEngineRoundTripper.roundTripSnapshot(repopulatedWriteStateEngine);
 
-        HollowObjectSchema schema = (HollowObjectSchema)recreatedReadEngine.getSchema("Integer");
-        
+        HollowObjectSchema schema = (HollowObjectSchema) recreatedReadEngine.getSchema("Integer");
+
         assertEquals(1, schema.numFields());
         assertEquals("value", schema.getFieldName(0));
-        
+
         GenericHollowObject one = new GenericHollowObject(recreatedReadEngine, "Integer", 0);
         assertEquals(1, one.getInt("value"));
-        
+
         GenericHollowObject two = new GenericHollowObject(recreatedReadEngine, "Integer", 1);
         assertEquals(2, two.getInt("value"));
-        
+
         GenericHollowObject three = new GenericHollowObject(recreatedReadEngine, "Integer", 2);
         assertEquals(3, three.getInt("value"));
     }
-    
+
     @Test
     public void repopulationFailsIfShardsAreIncorrectlyPreconfigured() throws IOException {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        
+
         mapper.add(new Integer(1));
         mapper.add(new Integer(2));
-        
+
         HollowReadStateEngine readEngine = StateEngineRoundTripper.roundTripSnapshot(writeEngine);
 
         HollowWriteStateEngine repopulatedWriteStateEngine = new HollowWriteStateEngine();
         new HollowObjectMapper(repopulatedWriteStateEngine).initializeTypeState(IntegerWithWrongShardConfiguration.class);
-        
+
         try {
             HollowWriteStateCreator.populateUsingReadEngine(repopulatedWriteStateEngine, readEngine);
             Assert.fail();
-        } catch(Exception expected) { }
+        } catch (Exception expected) {
+        }
     }
 
     @Test
@@ -187,16 +190,16 @@ public class HollowWriteStateCreatorTest {
     @Test
     public void populateStateEngineWithTypeWriteStates_populatesInDependencyOrder() throws IOException {
         String schemaStr = "TypeA { Long id; TypeB b; }"
-            + "TypeB { ListOfLong ids; }"
-            + "Long { long value; }"
-            + "ListOfLong List<Long>;";
+                + "TypeB { ListOfLong ids; }"
+                + "Long { long value; }"
+                + "ListOfLong List<Long>;";
         List<HollowSchema> schemas = HollowSchemaParser.parseCollectionOfSchemas(schemaStr);
         assertThat(schemas).extracting(HollowSchema::getName)
-            .containsExactly("TypeA", "TypeB", "Long", "ListOfLong");
+                .containsExactly("TypeA", "TypeB", "Long", "ListOfLong");
         HollowWriteStateEngine engine = new HollowWriteStateEngine();
         HollowWriteStateCreator.populateStateEngineWithTypeWriteStates(engine, schemas);
         assertThat(engine.getSchemas()).extracting(HollowSchema::getName)
-            .containsExactly("Long", "ListOfLong", "TypeB", "TypeA");
+                .containsExactly("Long", "ListOfLong", "TypeB", "TypeA");
     }
 
     @Test
@@ -206,65 +209,66 @@ public class HollowWriteStateCreatorTest {
         // (HollowSchemaSorter appends cyclic types after the DAG prefix in name order),
         // but every schema must be present.
         String schemaStr = "TypeA { Long id; TypeB b; }"
-            + "TypeB { ListOfLong ids; TypeA circular; }"
-            + "Long { long value; }"
-            + "ListOfLong List<Long>;";
+                + "TypeB { ListOfLong ids; TypeA circular; }"
+                + "Long { long value; }"
+                + "ListOfLong List<Long>;";
         List<HollowSchema> schemas = HollowSchemaParser.parseCollectionOfSchemas(schemaStr);
         assertThat(schemas).extracting(HollowSchema::getName)
-            .containsExactly("TypeA", "TypeB", "Long", "ListOfLong");
+                .containsExactly("TypeA", "TypeB", "Long", "ListOfLong");
         HollowWriteStateEngine engine = new HollowWriteStateEngine();
         HollowWriteStateCreator.populateStateEngineWithTypeWriteStates(engine, schemas);
         assertThat(engine.getSchemas()).extracting(HollowSchema::getName)
-            .containsExactlyInAnyOrder("Long", "ListOfLong", "TypeA", "TypeB");
+                .containsExactlyInAnyOrder("Long", "ListOfLong", "TypeA", "TypeB");
     }
 
     @Test
     public void populateStateEngineWithTypeWriteStates_failsOnDuplicateSchemas() throws IOException {
         String schemaStr = "TypeA { Long id; TypeB b; }"
-            + "TypeB { ListOfLong ids; }"
-            + "Long { long value; }"
-            + "ListOfLong List<Long>;"
-            + "TypeA { int id; }";
+                + "TypeB { ListOfLong ids; }"
+                + "Long { long value; }"
+                + "ListOfLong List<Long>;"
+                + "TypeA { int id; }";
         List<HollowSchema> schemas = HollowSchemaParser.parseCollectionOfSchemas(schemaStr);
         assertThat(schemas).extracting(HollowSchema::getName)
-            .containsExactly("TypeA", "TypeB", "Long", "ListOfLong", "TypeA");
+                .containsExactly("TypeA", "TypeB", "Long", "ListOfLong", "TypeA");
         HollowWriteStateEngine engine = new HollowWriteStateEngine();
         assertThatThrownBy(() -> HollowWriteStateCreator.populateStateEngineWithTypeWriteStates(engine, schemas))
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("Duplicate schema name(s)");
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Duplicate schema name(s)");
     }
 
     @Test
     public void populateStateEngineWithTypeWriteStates_acceptsIdenticalSchemas() throws IOException {
         String schemaStr = "TypeA { Long id; TypeB b; }"
-            + "TypeB { ListOfLong ids; }"
-            + "Long { long value; }"
-            + "ListOfLong List<Long>;"
-            + "ListOfLong List<Long>;";
+                + "TypeB { ListOfLong ids; }"
+                + "Long { long value; }"
+                + "ListOfLong List<Long>;"
+                + "ListOfLong List<Long>;";
         List<HollowSchema> schemas = HollowSchemaParser.parseCollectionOfSchemas(schemaStr);
         assertThat(schemas).extracting(HollowSchema::getName)
-            .containsExactly("TypeA", "TypeB", "Long", "ListOfLong", "ListOfLong");
+                .containsExactly("TypeA", "TypeB", "Long", "ListOfLong", "ListOfLong");
         HollowWriteStateEngine engine = new HollowWriteStateEngine();
         HollowWriteStateCreator.populateStateEngineWithTypeWriteStates(engine, schemas);
         assertThat(engine.getSchemas()).extracting(HollowSchema::getName)
-            .containsExactly("Long", "ListOfLong", "TypeB", "TypeA");
+                .containsExactly("Long", "ListOfLong", "TypeB", "TypeA");
     }
-    
+
     @SuppressWarnings("unused")
-    @HollowTypeName(name="Integer")
+    @HollowTypeName(name = "Integer")
     private static class IntegerWithMoreThanOneField {
         private final int value;
-        @HollowInline private final String anotherValue; 
-        
+        @HollowInline
+        private final String anotherValue;
+
         public IntegerWithMoreThanOneField(int value) {
             this.value = value;
             this.anotherValue = String.valueOf(value);
         }
     }
-    
+
     @SuppressWarnings("unused")
-    @HollowTypeName(name="Integer")
-    @HollowShardLargeType(numShards=4)
+    @HollowTypeName(name = "Integer")
+    @HollowShardLargeType(numShards = 4)
     private static class IntegerWithWrongShardConfiguration {
         private int value;
     }

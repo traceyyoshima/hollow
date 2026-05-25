@@ -19,7 +19,7 @@ import java.util.BitSet;
 import java.util.Iterator;
 
 /**
- * A utility to iterate over range of ordinals within a BitSet 
+ * A utility to iterate over range of ordinals within a BitSet
  */
 public class BitSetIterator implements Iterator<Integer> {
     private final BitSet bitset;

@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.fs;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.ProducerOptionalBlobPartConfig;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -25,7 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class HollowFilesystemPublisher implements HollowProducer.Publisher {
-    
+
     private final Path blobStorePath;
 
     /**
@@ -35,7 +36,7 @@ public class HollowFilesystemPublisher implements HollowProducer.Publisher {
     public HollowFilesystemPublisher(Path blobStorePath) {
         this.blobStorePath = blobStorePath;
         try {
-            if (!Files.exists(this.blobStorePath)){
+            if (!Files.exists(this.blobStorePath)) {
                 Files.createDirectories(this.blobStorePath);
             }
         } catch (IOException e) {
@@ -79,35 +80,35 @@ public class HollowFilesystemPublisher implements HollowProducer.Publisher {
 
     private void publishBlob(HollowProducer.Blob blob) {
         Path destination = null;
-        
-        switch(blob.getType()) {
-        case SNAPSHOT:
-            destination = blobStorePath.resolve(String.format("%s-%d", blob.getType().prefix, blob.getToVersion()));
-            break;
-        case DELTA:
-        case REVERSE_DELTA:
-            destination = blobStorePath.resolve(String.format("%s-%d-%d", blob.getType().prefix, blob.getFromVersion(), blob.getToVersion()));
-            break;
+
+        switch (blob.getType()) {
+            case SNAPSHOT:
+                destination = blobStorePath.resolve(String.format("%s-%d", blob.getType().prefix, blob.getToVersion()));
+                break;
+            case DELTA:
+            case REVERSE_DELTA:
+                destination = blobStorePath.resolve(String.format("%s-%d-%d", blob.getType().prefix, blob.getFromVersion(), blob.getToVersion()));
+                break;
         }
 
         publishContent(blob, destination);
 
         ProducerOptionalBlobPartConfig optionalPartConfig = blob.getOptionalPartConfig();
-        if(optionalPartConfig != null) {
-            for(String partName : optionalPartConfig.getParts()) {
+        if (optionalPartConfig != null) {
+            for (String partName : optionalPartConfig.getParts()) {
                 Path partDestination = null;
 
-                switch(blob.getType()) {
-                case SNAPSHOT:
-                    partDestination = blobStorePath.resolve(String.format("%s_%s-%d", blob.getType().prefix, partName, blob.getToVersion()));
-                    break;
-                case DELTA:
-                case REVERSE_DELTA:
-                    partDestination = blobStorePath.resolve(String.format("%s_%s-%d-%d", blob.getType().prefix, partName, blob.getFromVersion(), blob.getToVersion()));
-                    break;
+                switch (blob.getType()) {
+                    case SNAPSHOT:
+                        partDestination = blobStorePath.resolve(String.format("%s_%s-%d", blob.getType().prefix, partName, blob.getToVersion()));
+                        break;
+                    case DELTA:
+                    case REVERSE_DELTA:
+                        partDestination = blobStorePath.resolve(String.format("%s_%s-%d-%d", blob.getType().prefix, partName, blob.getFromVersion(), blob.getToVersion()));
+                        break;
                 }
 
-                try(
+                try (
                         InputStream is = blob.newOptionalPartInputStream(partName);
                         OutputStream os = Files.newOutputStream(partDestination)
                 ) {
@@ -115,10 +116,10 @@ public class HollowFilesystemPublisher implements HollowProducer.Publisher {
                     int n;
                     while (-1 != (n = is.read(buf)))
                         os.write(buf, 0, n);
-                } catch(IOException e) {
+                } catch (IOException e) {
                     throw new RuntimeException("Unable to publish optional part file: " + partName, e);
                 }
-                
+
             }
         }
     }

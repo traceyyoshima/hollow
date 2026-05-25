@@ -38,32 +38,32 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 
 /**
- * Contains some useful methods for interacting with the Generic Hollow Objects API. 
+ * Contains some useful methods for interacting with the Generic Hollow Objects API.
  */
 public class GenericHollowRecordHelper {
 
     public static HollowRecord instantiate(HollowDataAccess dataAccess, String typeName, int ordinal) {
         HollowTypeDataAccess typeState = dataAccess.getTypeDataAccess(typeName, ordinal);
 
-        if(typeState != null) {
-            if(typeState instanceof HollowObjectTypeDataAccess)
-                return new GenericHollowObject(new HollowObjectGenericDelegate((HollowObjectTypeDataAccess)typeState), ordinal);
-            if(typeState instanceof HollowListTypeDataAccess)
-                return new GenericHollowList(new HollowListLookupDelegate<HollowRecord>((HollowListTypeDataAccess)typeState), ordinal);
-            if(typeState instanceof HollowSetTypeDataAccess)
-                return new GenericHollowSet(new HollowSetLookupDelegate<HollowRecord>((HollowSetTypeDataAccess)typeState), ordinal);
-            if(typeState instanceof HollowMapTypeDataAccess)
-                return new GenericHollowMap(new HollowMapLookupDelegate<HollowRecord, HollowRecord>((HollowMapTypeDataAccess)typeState), ordinal);
+        if (typeState != null) {
+            if (typeState instanceof HollowObjectTypeDataAccess)
+                return new GenericHollowObject(new HollowObjectGenericDelegate((HollowObjectTypeDataAccess) typeState), ordinal);
+            if (typeState instanceof HollowListTypeDataAccess)
+                return new GenericHollowList(new HollowListLookupDelegate<HollowRecord>((HollowListTypeDataAccess) typeState), ordinal);
+            if (typeState instanceof HollowSetTypeDataAccess)
+                return new GenericHollowSet(new HollowSetLookupDelegate<HollowRecord>((HollowSetTypeDataAccess) typeState), ordinal);
+            if (typeState instanceof HollowMapTypeDataAccess)
+                return new GenericHollowMap(new HollowMapLookupDelegate<HollowRecord, HollowRecord>((HollowMapTypeDataAccess) typeState), ordinal);
         } else {
             HollowSchema schema = dataAccess.getMissingDataHandler().handleSchema(typeName);
 
-            if(schema instanceof HollowObjectSchema)
+            if (schema instanceof HollowObjectSchema)
                 return new GenericHollowObject(new HollowObjectGenericDelegate(new HollowObjectMissingDataAccess(dataAccess, typeName)), ordinal);
-            if(schema instanceof HollowListSchema)
+            if (schema instanceof HollowListSchema)
                 return new GenericHollowList(new HollowListLookupDelegate<HollowRecord>(new HollowListMissingDataAccess(dataAccess, typeName)), ordinal);
-            if(schema instanceof HollowSetSchema)
+            if (schema instanceof HollowSetSchema)
                 return new GenericHollowSet(new HollowSetLookupDelegate<HollowRecord>(new HollowSetMissingDataAccess(dataAccess, typeName)), ordinal);
-            if(schema instanceof HollowMapSchema)
+            if (schema instanceof HollowMapSchema)
                 return new GenericHollowMap(new HollowMapLookupDelegate<HollowRecord, HollowRecord>(new HollowMapMissingDataAccess(dataAccess, typeName)), ordinal);
         }
 
@@ -71,9 +71,9 @@ public class GenericHollowRecordHelper {
     }
 
     public static boolean equalObject(String typeName, int ordinal, Object testObject) {
-        if(testObject instanceof HollowRecord) {
-            HollowRecord testRec = (HollowRecord)testObject;
-            if(testRec.getOrdinal() == ordinal) {
+        if (testObject instanceof HollowRecord) {
+            HollowRecord testRec = (HollowRecord) testObject;
+            if (testRec.getOrdinal() == ordinal) {
                 String otherType = testRec.getSchema().getName();
 
                 return otherType.equals(typeName);

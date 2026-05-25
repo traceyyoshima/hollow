@@ -17,6 +17,7 @@
 package com.netflix.hollow.core.memory.encoding;
 
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -25,13 +26,13 @@ import java.util.stream.LongStream;
 /**
  * This class stores multiple instances of a fixed bit width element in a list of nodes. For
  * example, it can store multiple 6 bit elements at different indices of the list of nodes.
- *
+ * <p>
  * Under the hood, it uses a {@link FixedLengthElementArray} in order to implement compact storage
  * that allows inserting multiple instances of the fixed length elements. It maintains at least
  * enough space to hold up to the max number of occurrences of each element. This means that if
  * there are 8 elements at one node index, it will contain enough space to store at least 8 elements
  * at each index.
- *
+ * <p>
  * Running out of space at any index triggers a relatively expensive resize operation, where we
  * create storage of a multiple (currently 1.5x) of the previous storage and copy items over, but
  * this can be alleviated by passing in a better guess for max elements per node.
@@ -54,7 +55,7 @@ public class FixedLengthMultipleOccurrenceElementArray {
     private volatile int maxElementsPerNode;
 
     public FixedLengthMultipleOccurrenceElementArray(ArraySegmentRecycler memoryRecycler,
-            long numNodes, int bitsPerElement, int maxElementsPerNodeEstimate) {
+                                                     long numNodes, int bitsPerElement, int maxElementsPerNodeEstimate) {
         this.nodesWithOrdinalZero = new FixedLengthElementArray(memoryRecycler, numNodes);
         this.storage = new FixedLengthElementArray(
                 memoryRecycler, numNodes * bitsPerElement * maxElementsPerNodeEstimate);
@@ -72,7 +73,7 @@ public class FixedLengthMultipleOccurrenceElementArray {
      * {@link #getElements}.
      *
      * @param nodeIndex the node index
-     * @param element the element to add
+     * @param element   the element to add
      */
     public void addElement(long nodeIndex, long element) {
         if (element > elementMask) {
@@ -159,7 +160,7 @@ public class FixedLengthMultipleOccurrenceElementArray {
         }
         long numBits = numNodes * bitsPerElement * newElementsPerNode;
         LOG.fine(String.format("Resizing storage: oldStorage=%sbytes, newStorage=%sbits/%sbytes (numNodes=%s bitsPerElement=%s newElementsPerNode=%s)",
-                storage.approxHeapFootprintInBytes(), numBits, numBits/8, numNodes, bitsPerElement, newElementsPerNode));
+                storage.approxHeapFootprintInBytes(), numBits, numBits / 8, numNodes, bitsPerElement, newElementsPerNode));
         FixedLengthElementArray newStorage = new FixedLengthElementArray(memoryRecycler,
                 numNodes * bitsPerElement * newElementsPerNode);
         LongStream.range(0, numNodes).forEach(nodeIndex -> {

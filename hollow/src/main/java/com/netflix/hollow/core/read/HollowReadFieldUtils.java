@@ -21,6 +21,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.dataaccess.HollowObjectTypeDataAccess;
 import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
+
 import java.util.Arrays;
 
 /**
@@ -31,15 +32,15 @@ public class HollowReadFieldUtils {
     /**
      * Hash a field in an OBJECT record.
      *
-     * @param typeAccess the data access
-     * @param ordinal the ordinal
+     * @param typeAccess    the data access
+     * @param ordinal       the ordinal
      * @param fieldPosition the field position
      * @return the hash code
      */
     public static int fieldHashCode(HollowObjectTypeDataAccess typeAccess, int ordinal, int fieldPosition) {
         HollowObjectSchema schema = typeAccess.getSchema();
 
-        switch(schema.getFieldType(fieldPosition)) {
+        switch (schema.getFieldType(fieldPosition)) {
             case BOOLEAN:
                 Boolean bool = typeAccess.readBoolean(ordinal, fieldPosition);
                 return booleanHashCode(bool);
@@ -68,19 +69,19 @@ public class HollowReadFieldUtils {
         if (value == null) {
             return 0;
         }
-        if(value instanceof Integer) {
-            return HollowReadFieldUtils.intHashCode((Integer)value);
-        } else if(value instanceof String) {
-            return HollowReadFieldUtils.stringHashCode((String)value);
-        } else if(value instanceof Float) {
-            return HollowReadFieldUtils.floatHashCode((Float)value);
-        } else if(value instanceof Double) {
-            return HollowReadFieldUtils.doubleHashCode((Double)value);
-        } else if(value instanceof Boolean) {
+        if (value instanceof Integer) {
+            return HollowReadFieldUtils.intHashCode((Integer) value);
+        } else if (value instanceof String) {
+            return HollowReadFieldUtils.stringHashCode((String) value);
+        } else if (value instanceof Float) {
+            return HollowReadFieldUtils.floatHashCode((Float) value);
+        } else if (value instanceof Double) {
+            return HollowReadFieldUtils.doubleHashCode((Double) value);
+        } else if (value instanceof Boolean) {
             return HollowReadFieldUtils.booleanHashCode((Boolean) value);
-        } else if(value instanceof Long) {
+        } else if (value instanceof Long) {
             return HollowReadFieldUtils.longHashCode((Long) value);
-        } else if(value instanceof byte[]) {
+        } else if (value instanceof byte[]) {
             return HollowReadFieldUtils.byteArrayHashCode((byte[]) value);
         } else {
             throw new RuntimeException("Unable to hash field of type " + value.getClass().getName());
@@ -90,19 +91,18 @@ public class HollowReadFieldUtils {
     /**
      * Determine whether two OBJECT field records are exactly equal.
      *
-     * @param typeAccess1 the first type access
-     * @param ordinal1 the first ordinal
+     * @param typeAccess1    the first type access
+     * @param ordinal1       the first ordinal
      * @param fieldPosition1 the first field positiom
-     * @param typeAccess2 the second type access
-     * @param ordinal2 the second ordinal
+     * @param typeAccess2    the second type access
+     * @param ordinal2       the second ordinal
      * @param fieldPosition2 the second field position
-     *
      * @return if the two OBJECT field records are exactly equal
      */
     public static boolean fieldsAreEqual(HollowObjectTypeDataAccess typeAccess1, int ordinal1, int fieldPosition1, HollowObjectTypeDataAccess typeAccess2, int ordinal2, int fieldPosition2) {
         HollowObjectSchema schema1 = typeAccess1.getSchema();
 
-        switch(schema1.getFieldType(fieldPosition1)) {
+        switch (schema1.getFieldType(fieldPosition1)) {
             case BOOLEAN:
                 Boolean bool1 = typeAccess1.readBoolean(ordinal1, fieldPosition1);
                 Boolean bool2 = typeAccess2.readBoolean(ordinal2, fieldPosition2);
@@ -131,7 +131,7 @@ public class HollowReadFieldUtils {
                 String s1 = typeAccess1.readString(ordinal1, fieldPosition1);
                 return typeAccess2.isStringFieldEqual(ordinal2, fieldPosition2, s1);
             case REFERENCE:
-                if(typeAccess1 == typeAccess2 && fieldPosition1 == fieldPosition2)
+                if (typeAccess1 == typeAccess2 && fieldPosition1 == fieldPosition2)
                     return typeAccess1.readOrdinal(ordinal1, fieldPosition1) == typeAccess2.readOrdinal(ordinal2, fieldPosition2);
             default:
         }
@@ -140,15 +140,15 @@ public class HollowReadFieldUtils {
     }
 
     /**
-     * @param typeAccess the type access
-     * @param ordinal the ordinal
+     * @param typeAccess    the type access
+     * @param ordinal       the ordinal
      * @param fieldPosition the field position
      * @return a displayable String for a field from an OBJECT record.
      */
     public static String displayString(HollowObjectTypeDataAccess typeAccess, int ordinal, int fieldPosition) {
         HollowObjectSchema schema = typeAccess.getSchema();
 
-        switch(schema.getFieldType(fieldPosition)) {
+        switch (schema.getFieldType(fieldPosition)) {
             case BOOLEAN:
                 Boolean bool = typeAccess.readBoolean(ordinal, fieldPosition);
                 return String.valueOf(bool);
@@ -173,15 +173,15 @@ public class HollowReadFieldUtils {
     }
 
     /**
-     * @param typeAccess the type access
-     * @param ordinal the ordinal
+     * @param typeAccess    the type access
+     * @param ordinal       the ordinal
      * @param fieldPosition the field position
      * @return an appropriate Object representing a Hollow OBJECT record field's value
      */
     public static Object fieldValueObject(HollowObjectTypeDataAccess typeAccess, int ordinal, int fieldPosition) {
         HollowObjectSchema schema = typeAccess.getSchema();
 
-        switch(schema.getFieldType(fieldPosition)) {
+        switch (schema.getFieldType(fieldPosition)) {
             case BOOLEAN:
                 return typeAccess.readBoolean(ordinal, fieldPosition);
             case BYTES:
@@ -196,17 +196,17 @@ public class HollowReadFieldUtils {
                 return Float.isNaN(f) ? null : Float.valueOf(f);
             case INT:
                 int i = typeAccess.readInt(ordinal, fieldPosition);
-                if(i == Integer.MIN_VALUE)
+                if (i == Integer.MIN_VALUE)
                     return null;
                 return Integer.valueOf(i);
             case LONG:
                 long l = typeAccess.readLong(ordinal, fieldPosition);
-                if(l == Long.MIN_VALUE)
+                if (l == Long.MIN_VALUE)
                     return null;
                 return Long.valueOf(l);
             case REFERENCE:
                 int refOrdinal = typeAccess.readOrdinal(ordinal, fieldPosition);
-                if(refOrdinal < 0)
+                if (refOrdinal < 0)
                     return null;
                 return Integer.valueOf(refOrdinal);
             default:
@@ -216,46 +216,46 @@ public class HollowReadFieldUtils {
     }
 
     /**
-     * @param typeAccess the type access
-     * @param ordinal the ordinal
+     * @param typeAccess    the type access
+     * @param ordinal       the ordinal
      * @param fieldPosition the field position
-     * @param testObject the object to test
+     * @param testObject    the object to test
      * @return whether the provided Object matches a Hollow OBJECT record's value.
      */
     public static boolean fieldValueEquals(HollowObjectTypeDataAccess typeAccess, int ordinal, int fieldPosition, Object testObject) {
         HollowObjectSchema schema = typeAccess.getSchema();
 
-        switch(schema.getFieldType(fieldPosition)) {
+        switch (schema.getFieldType(fieldPosition)) {
             case BOOLEAN:
-                if(testObject instanceof Boolean)
+                if (testObject instanceof Boolean)
                     return testObject.equals(typeAccess.readBoolean(ordinal, fieldPosition));
                 return testObject == null && typeAccess.readBoolean(ordinal, fieldPosition) == null;
             case BYTES:
-                if(testObject instanceof byte[])
-                    return Arrays.equals(typeAccess.readBytes(ordinal, fieldPosition), (byte[])testObject);
+                if (testObject instanceof byte[])
+                    return Arrays.equals(typeAccess.readBytes(ordinal, fieldPosition), (byte[]) testObject);
                 return testObject == null && typeAccess.readBytes(ordinal, fieldPosition) == null;
             case STRING:
-                if(testObject instanceof String)
+                if (testObject instanceof String)
                     return testObject.equals(typeAccess.readString(ordinal, fieldPosition));
                 return testObject == null && typeAccess.readString(ordinal, fieldPosition) == null;
             case DOUBLE:
-                if(testObject instanceof Double)
+                if (testObject instanceof Double)
                     return testObject.equals(typeAccess.readDouble(ordinal, fieldPosition));
                 return testObject == null && !Double.isNaN(typeAccess.readDouble(ordinal, fieldPosition));
             case FLOAT:
-                if(testObject instanceof Float)
+                if (testObject instanceof Float)
                     return testObject.equals(typeAccess.readFloat(ordinal, fieldPosition));
                 return testObject == null && !Float.isNaN(typeAccess.readFloat(ordinal, fieldPosition));
             case INT:
-                if(testObject instanceof Integer)
+                if (testObject instanceof Integer)
                     return testObject.equals(typeAccess.readInt(ordinal, fieldPosition));
                 return testObject == null && typeAccess.readInt(ordinal, fieldPosition) == Integer.MIN_VALUE;
             case LONG:
-                if(testObject instanceof Long)
+                if (testObject instanceof Long)
                     return testObject.equals(typeAccess.readLong(ordinal, fieldPosition));
                 return testObject == null && typeAccess.readLong(ordinal, fieldPosition) == Long.MIN_VALUE;
             case REFERENCE:
-                if(testObject instanceof Integer)
+                if (testObject instanceof Integer)
                     return testObject.equals(typeAccess.readOrdinal(ordinal, fieldPosition));
                 return testObject == null && typeAccess.readOrdinal(ordinal, fieldPosition) < 0;
             default:
@@ -265,16 +265,16 @@ public class HollowReadFieldUtils {
     }
 
     /**
-     * @param typeAccess the type access
+     * @param typeAccess    the type access
      * @param fieldPosition the field position
-     * @param ordinal1 the first object ordinal
-     * @param ordinal2 the second object ordinal
+     * @param ordinal1      the first object ordinal
+     * @param ordinal2      the second object ordinal
      * @return compareTo result for the two field values at the specified field position
      */
     public static int compareFieldValues(HollowObjectTypeDataAccess typeAccess, int fieldPosition, int ordinal1, int ordinal2) {
         HollowObjectSchema schema = typeAccess.getSchema();
 
-        switch(schema.getFieldType(fieldPosition)) {
+        switch (schema.getFieldType(fieldPosition)) {
             case BOOLEAN:
                 return Boolean.compare(typeAccess.readBoolean(ordinal1, fieldPosition), typeAccess.readBoolean(ordinal2, fieldPosition));
             case BYTES:
@@ -338,7 +338,7 @@ public class HollowReadFieldUtils {
      * @return The hash code for a long which would be returned from {@link #fieldHashCode(HollowObjectTypeDataAccess, int, int)}
      */
     public static int longHashCode(long l) {
-        return (int)l ^ (int)(l >> 32);
+        return (int) l ^ (int) (l >> 32);
     }
 
     /**

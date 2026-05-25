@@ -28,7 +28,7 @@ import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowListSchema;
 
 /**
- * Used when an entire LIST type, which is expected by a Generated Hollow API, is missing from the actual data.  
+ * Used when an entire LIST type, which is expected by a Generated Hollow API, is missing from the actual data.
  */
 public class HollowListMissingDataAccess implements HollowListTypeDataAccess {
 
@@ -77,11 +77,11 @@ public class HollowListMissingDataAccess implements HollowListTypeDataAccess {
     @Override
     public void setSamplingDirector(HollowSamplingDirector director) {
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
     }
-    
+
     @Override
     public void ignoreUpdateThreadForSampling(Thread t) {
     }

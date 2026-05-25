@@ -23,7 +23,9 @@ import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.IOException;
+
 import org.junit.Test;
 
 public class HollowCombinerMissingTypeWithPrimaryKeyTest {
@@ -34,7 +36,7 @@ public class HollowCombinerMissingTypeWithPrimaryKeyTest {
         HollowObjectMapper mapper = new HollowObjectMapper(combineInto);
         mapper.initializeTypeState(TypeA.class);
         mapper.initializeTypeState(TypeB.class);
-        
+
         HollowWriteStateEngine combineFromWriteEngine1 = new HollowWriteStateEngine();
         mapper = new HollowObjectMapper(combineFromWriteEngine1);
         mapper.add(new TypeB(1));
@@ -48,31 +50,31 @@ public class HollowCombinerMissingTypeWithPrimaryKeyTest {
 
         HollowCombiner combiner = new HollowCombiner(combineInto, combineFrom1, combineFrom2);
         combiner.combine();
-        
+
         HollowReadStateEngine combined = StateEngineRoundTripper.roundTripSnapshot(combineInto);
         assertEquals(2, combined.getTypeState("TypeB").getPopulatedOrdinals().cardinality());
         assertEquals(1, combined.getTypeState("TypeA").getPopulatedOrdinals().cardinality());
     }
-    
-    @HollowPrimaryKey(fields="id")
+
+    @HollowPrimaryKey(fields = "id")
     private static class TypeA {
         @SuppressWarnings("unused")
         int id;
-        
+
         private TypeA(int id) {
             this.id = id;
         }
     }
-    
-    @HollowPrimaryKey(fields="id")
+
+    @HollowPrimaryKey(fields = "id")
     private static class TypeB {
         @SuppressWarnings("unused")
         int id;
-        
+
         private TypeB(int id) {
             this.id = id;
         }
     }
-        
-    
+
+
 }

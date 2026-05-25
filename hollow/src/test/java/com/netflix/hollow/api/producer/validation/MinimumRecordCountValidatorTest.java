@@ -7,7 +7,9 @@ import static org.junit.Assert.fail;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.util.function.Supplier;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -53,7 +55,7 @@ public class MinimumRecordCountValidatorTest {
         }
 
         try {
-            testHelper(5, () -> (1<<29) + 1);
+            testHelper(5, () -> (1 << 29) + 1);
             fail(); //should not reach here
         } catch (Exception e) {
             assertTrue(e instanceof ValidationStatusException);
@@ -84,9 +86,9 @@ public class MinimumRecordCountValidatorTest {
                 .withListener(new MinimumRecordCountValidator("Integer", minRecordCountSupplier)).build();
 
         producer.runCycle((state) -> {
-                    for (int i = 0; i < currentRecordCount; i++) {
-                        state.add(i);
-                    }
+            for (int i = 0; i < currentRecordCount; i++) {
+                state.add(i);
+            }
         });
     }
 }

@@ -16,6 +16,7 @@
 package com.netflix.hollow.api.codegen;
 
 import edu.umd.cs.findbugs.FindBugs2;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -74,10 +75,10 @@ public class HollowCodeGenerationCompileUtil {
     private static void runFindbugs(File classDir) throws Exception {
         ClassLoader classLoader = HollowCodeGenerationCompileUtil.class.getClassLoader();
         FindBugs2.main(
-            new String[]{"-auxclasspath", System.getProperty(PROPERTY_CLASSPATH), "-output",
-                classLoader.getResource("").getFile() + FILENAME_FINDBUGS,
-                "-exclude", classLoader.getResource("findbugs_exclude.xml").getFile(),
-                classDir.getAbsolutePath()});
+                new String[]{"-auxclasspath", System.getProperty(PROPERTY_CLASSPATH), "-output",
+                        classLoader.getResource("").getFile() + FILENAME_FINDBUGS,
+                        "-exclude", classLoader.getResource("findbugs_exclude.xml").getFile(),
+                        classDir.getAbsolutePath()});
         BufferedReader reader =
                 new BufferedReader(new InputStreamReader(classLoader.getResourceAsStream(FILENAME_FINDBUGS)));
         String line = "";
@@ -113,7 +114,7 @@ public class HollowCodeGenerationCompileUtil {
     /**
      * Cleanup specified folder based on file older than specified timestamp
      *
-     * @param folder - folder to be cleaned up
+     * @param folder    - folder to be cleaned up
      * @param timestamp - specify timestamp to cleanup older files
      */
     public static void cleanupFolder(File folder, Long timestamp) {

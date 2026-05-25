@@ -23,6 +23,7 @@ import com.netflix.hollow.api.consumer.HollowConsumer.HeaderBlob;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.HollowProducer.Publisher;
 import com.netflix.hollow.core.read.OptionalBlobPartInput;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -53,13 +54,13 @@ public class InMemoryBlobStore implements BlobRetriever, Publisher {
 
     private HollowConsumer.Blob getDesiredVersion(long desiredVersion, Map<Long, ? extends HollowConsumer.Blob> map) {
         HollowConsumer.Blob snapshot = map.get(desiredVersion);
-        if(snapshot != null)
+        if (snapshot != null)
             return snapshot;
 
         long greatestPriorSnapshotVersion = Long.MIN_VALUE;
 
-        for(Map.Entry<Long, ? extends HollowConsumer.Blob> entry : map.entrySet()) {
-            if(entry.getKey() > greatestPriorSnapshotVersion && entry.getKey() < desiredVersion)
+        for (Map.Entry<Long, ? extends HollowConsumer.Blob> entry : map.entrySet()) {
+            if (entry.getKey() > greatestPriorSnapshotVersion && entry.getKey() < desiredVersion)
                 greatestPriorSnapshotVersion = entry.getKey();
         }
 
@@ -120,23 +121,23 @@ public class InMemoryBlobStore implements BlobRetriever, Publisher {
 
             @Override
             public OptionalBlobPartInput getOptionalBlobPartInputs() throws IOException {
-                if(blob.getOptionalPartConfig() == null || optionalPartsToRetrieve == null)
+                if (blob.getOptionalPartConfig() == null || optionalPartsToRetrieve == null)
                     return null;
 
                 OptionalBlobPartInput parts = new OptionalBlobPartInput();
-                for(String part : blob.getOptionalPartConfig().getParts()) {
-                    if(optionalPartsToRetrieve.contains(part))
+                for (String part : blob.getOptionalPartConfig().getParts()) {
+                    if (optionalPartsToRetrieve.contains(part))
                         parts.addInput(part, blob.newOptionalPartInputStream(part));
                 }
 
-                if(parts.getPartNames().isEmpty())
+                if (parts.getPartNames().isEmpty())
                     return null;
 
                 return parts;
             }
         };
 
-        switch(blob.getType()) {
+        switch (blob.getType()) {
             case SNAPSHOT:
                 snapshots.put(blob.getToVersion(), consumerBlob);
                 break;

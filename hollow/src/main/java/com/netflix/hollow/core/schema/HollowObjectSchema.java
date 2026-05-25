@@ -22,6 +22,7 @@ import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.read.filter.TypeFilter;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -33,9 +34,8 @@ import java.util.Objects;
 /**
  * A schema for an Object record type.
  *
- * @see HollowSchema
- *
  * @author dkoszewnik
+ * @see HollowSchema
  *
  */
 public class HollowObjectSchema extends HollowSchema {
@@ -44,7 +44,8 @@ public class HollowObjectSchema extends HollowSchema {
     private final String fieldNames[];
     private final FieldType fieldTypes[];
     protected final String referencedTypes[];
-    private final HollowTypeReadState referencedFieldTypeStates[];  /// populated during deserialization
+    private final HollowTypeReadState referencedFieldTypeStates[];
+    /// populated during deserialization
     private final PrimaryKey primaryKey;
 
     private int size;
@@ -105,7 +106,7 @@ public class HollowObjectSchema extends HollowSchema {
 
     /**
      * Returns the position of a field previously added to the map, or -1 if the field has not been added to the map.
-     *
+     * <p>
      * The positions of the fields are hashed into the <code>hashedPositionArray</code> by the hashCode of the fieldName.
      *
      * @param fieldName the field name
@@ -126,7 +127,7 @@ public class HollowObjectSchema extends HollowSchema {
     public FieldType getFieldType(String fieldName) {
         int fieldPosition = getPosition(fieldName);
 
-        if(fieldPosition == -1)
+        if (fieldPosition == -1)
             return null;
 
         return getFieldType(fieldPosition);
@@ -139,7 +140,7 @@ public class HollowObjectSchema extends HollowSchema {
     public String getReferencedType(String fieldName) {
         int fieldPosition = getPosition(fieldName);
 
-        if(fieldPosition == -1)
+        if (fieldPosition == -1)
             return null;
 
         return getReferencedType(fieldPosition);
@@ -158,14 +159,14 @@ public class HollowObjectSchema extends HollowSchema {
     }
 
     public HollowObjectSchema findCommonSchema(HollowObjectSchema otherSchema) {
-        if(!getName().equals(otherSchema.getName())) {
+        if (!getName().equals(otherSchema.getName())) {
             throw new IllegalArgumentException("Cannot find common schema of two schemas with different names!");
         }
 
         int commonFields = 0;
 
         for (String fieldName : fieldNames) {
-            if(otherSchema.getPosition(fieldName) != -1) {
+            if (otherSchema.getPosition(fieldName) != -1) {
                 commonFields++;
             }
         }
@@ -175,14 +176,14 @@ public class HollowObjectSchema extends HollowSchema {
 
         for (int i = 0; i < fieldNames.length; i++) {
             int otherFieldIndex = otherSchema.getPosition(fieldNames[i]);
-             if (otherFieldIndex != -1) {
+            if (otherFieldIndex != -1) {
                 if (fieldTypes[i] != otherSchema.getFieldType(otherFieldIndex)
                         || !referencedTypesEqual(referencedTypes[i], otherSchema.getReferencedType(otherFieldIndex))) {
                     String fieldType = fieldTypes[i] == FieldType.REFERENCE ? referencedTypes[i]
-                        : fieldTypes[i].toString().toLowerCase();
+                            : fieldTypes[i].toString().toLowerCase();
                     String otherFieldType = otherSchema.getFieldType(otherFieldIndex) == FieldType.REFERENCE
-                        ? otherSchema.getReferencedType(otherFieldIndex)
-                        : otherSchema.getFieldType(otherFieldIndex).toString().toLowerCase();
+                            ? otherSchema.getReferencedType(otherFieldIndex)
+                            : otherSchema.getFieldType(otherFieldIndex).toString().toLowerCase();
                     throw new IncompatibleSchemaException(getName(), fieldNames[i], fieldType, otherFieldType);
                 }
 
@@ -194,26 +195,26 @@ public class HollowObjectSchema extends HollowSchema {
     }
 
     public HollowObjectSchema findUnionSchema(HollowObjectSchema otherSchema) {
-        if(!getName().equals(otherSchema.getName())) {
+        if (!getName().equals(otherSchema.getName())) {
             throw new IllegalArgumentException("Cannot find common schema of two schemas with different names!");
         }
 
         int totalFields = otherSchema.numFields();
 
         for (String fieldName : fieldNames) {
-            if(otherSchema.getPosition(fieldName) == -1)
+            if (otherSchema.getPosition(fieldName) == -1)
                 totalFields++;
         }
 
         PrimaryKey primaryKey = isNullableObjectEquals(this.primaryKey, otherSchema.getPrimaryKey()) ? this.primaryKey : null;
         HollowObjectSchema unionSchema = new HollowObjectSchema(getName(), totalFields, primaryKey);
 
-        for(int i=0;i<fieldNames.length;i++) {
+        for (int i = 0; i < fieldNames.length; i++) {
             unionSchema.addField(fieldNames[i], fieldTypes[i], referencedTypes[i]);
         }
 
-        for(int i=0;i<otherSchema.numFields();i++) {
-            if(getPosition(otherSchema.getFieldName(i)) == -1) {
+        for (int i = 0; i < otherSchema.numFields(); i++) {
+            if (getPosition(otherSchema.getFieldName(i)) == -1) {
                 unionSchema.addField(otherSchema.getFieldName(i), otherSchema.getFieldType(i), otherSchema.getReferencedType(i));
             }
         }
@@ -226,7 +227,7 @@ public class HollowObjectSchema extends HollowSchema {
          * This method is preserved for binary compat from before TypeFilter was introduced.
          */
 
-        return filterSchema((TypeFilter)config);
+        return filterSchema((TypeFilter) config);
     }
 
     public HollowObjectSchema filterSchema(TypeFilter filter) {
@@ -234,17 +235,17 @@ public class HollowObjectSchema extends HollowSchema {
 
         int includedFields = 0;
 
-        for(int i=0;i<numFields();i++) {
+        for (int i = 0; i < numFields(); i++) {
             String field = getFieldName(i);
-            if(filter.includes(type, field))
+            if (filter.includes(type, field))
                 includedFields++;
         }
 
         HollowObjectSchema filteredSchema = new HollowObjectSchema(getName(), includedFields, primaryKey);
 
-        for(int i=0;i<numFields();i++) {
+        for (int i = 0; i < numFields(); i++) {
             String field = getFieldName(i);
-            if(filter.includes(type, field))
+            if (filter.includes(type, field))
                 filteredSchema.addField(field, getFieldType(i), getReferencedType(i));
         }
 
@@ -252,7 +253,7 @@ public class HollowObjectSchema extends HollowSchema {
     }
 
     private boolean referencedTypesEqual(String type1, String type2) {
-        if(type1 == null)
+        if (type1 == null)
             return type2 == null;
         return type1.equals(type2);
     }
@@ -266,23 +267,23 @@ public class HollowObjectSchema extends HollowSchema {
     public boolean equals(Object other) {
         if (this == other)
             return true;
-        if(!(other instanceof HollowObjectSchema))
+        if (!(other instanceof HollowObjectSchema))
             return false;
         HollowObjectSchema otherSchema = (HollowObjectSchema) other;
-        if(!getName().equals(otherSchema.getName()))
+        if (!getName().equals(otherSchema.getName()))
             return false;
-        if(otherSchema.numFields() != numFields())
+        if (otherSchema.numFields() != numFields())
             return false;
 
         if (!isNullableObjectEquals(primaryKey, otherSchema.getPrimaryKey()))
             return false;
 
-        for(int i=0;i<numFields();i++) {
-            if(getFieldType(i) != otherSchema.getFieldType(i))
+        for (int i = 0; i < numFields(); i++) {
+            if (getFieldType(i) != otherSchema.getFieldType(i))
                 return false;
-            if(getFieldType(i) == FieldType.REFERENCE && !getReferencedType(i).equals(otherSchema.getReferencedType(i)))
+            if (getFieldType(i) == FieldType.REFERENCE && !getReferencedType(i).equals(otherSchema.getReferencedType(i)))
                 return false;
-            if(!getFieldName(i).equals(otherSchema.getFieldName(i)))
+            if (!getFieldName(i).equals(otherSchema.getFieldName(i)))
                 return false;
         }
 
@@ -316,9 +317,9 @@ public class HollowObjectSchema extends HollowSchema {
         }
 
         builder.append(" {\n");
-        for(int i=0;i<numFields();i++) {
+        for (int i = 0; i < numFields(); i++) {
             builder.append("\t");
-            if(getFieldType(i) == FieldType.REFERENCE) {
+            if (getFieldType(i) == FieldType.REFERENCE) {
                 builder.append(getReferencedType(i));
             } else {
                 builder.append(getFieldType(i).toString().toLowerCase());
@@ -348,10 +349,10 @@ public class HollowObjectSchema extends HollowSchema {
         }
 
         dos.writeShort(size);
-        for(int i=0;i<size;i++) {
+        for (int i = 0; i < size; i++) {
             dos.writeUTF(fieldNames[i]);
             dos.writeUTF(fieldTypes[i].name());
-            if(fieldTypes[i] == FieldType.REFERENCE)
+            if (fieldTypes[i] == FieldType.REFERENCE)
                 dos.writeUTF(referencedTypes[i]);
         }
 

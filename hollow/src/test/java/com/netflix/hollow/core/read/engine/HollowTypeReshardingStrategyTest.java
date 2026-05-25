@@ -16,10 +16,12 @@ import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Random;
 import java.util.function.Supplier;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -34,7 +36,7 @@ public class HollowTypeReshardingStrategyTest {
         int numShards = 4;
         int minRecordLocationsPerShard = (maxOrdinal + 1) / numShards;
         int[][] shardOrdinals = new int[numShards][];
-        for(int i=0;i<numShards;i++) {
+        for (int i = 0; i < numShards; i++) {
             int maxShardOrdinal = (i < ((maxOrdinal + 1) & (numShards - 1))) ? minRecordLocationsPerShard : minRecordLocationsPerShard - 1;
             shardOrdinals[i] = new int[maxShardOrdinal + 1];
         }
@@ -42,14 +44,14 @@ public class HollowTypeReshardingStrategyTest {
         int shardNumberMask = numShards - 1;
         int shardOrdinalShift = 31 - Integer.numberOfLeadingZeros(numShards);
 
-        for (int ordinal=0; ordinal<=maxOrdinal; ordinal++) {
+        for (int ordinal = 0; ordinal <= maxOrdinal; ordinal++) {
             int shardIndex = ordinal & shardNumberMask;
             int shardOrdinal = ordinal >> shardOrdinalShift;
             shardOrdinals[shardIndex][shardOrdinal] = ordinal;
         }
 
-        for (int shardIndex=0; shardIndex<numShards; shardIndex++) {
-            for (int shardOrdinal=0; shardOrdinal<shardOrdinals[shardIndex].length; shardOrdinal++) {
+        for (int shardIndex = 0; shardIndex < numShards; shardIndex++) {
+            for (int shardOrdinal = 0; shardOrdinal < shardOrdinals[shardIndex].length; shardOrdinal++) {
                 int ordinal = (shardOrdinal * numShards) + shardIndex;
                 assertEquals(shardOrdinals[shardIndex][shardOrdinal], ordinal);
             }
@@ -77,7 +79,7 @@ public class HollowTypeReshardingStrategyTest {
     @Test
     public void testReshardingIntermediateStages_expandWithOriginalDataElements() throws Exception {
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=100000;numRecords+=new Random().nextInt(5000)) {
+            for (int numRecords = 1; numRecords <= 100000; numRecords += new Random().nextInt(5000)) {
                 HollowObjectTypeReadState expectedTypeState = populateTypeStateWith(numRecords);
                 HollowTypeReshardingStrategy reshardingStrategy = HollowTypeReshardingStrategy.getInstance(expectedTypeState);
 
@@ -94,7 +96,7 @@ public class HollowTypeReshardingStrategyTest {
     @Test
     public void testReshardingIntermediateStages_splitDataElementsForOneShard() throws Exception {
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=100000;numRecords+=new Random().nextInt(5000)) {
+            for (int numRecords = 1; numRecords <= 100000; numRecords += new Random().nextInt(5000)) {
                 HollowObjectTypeReadState typeState = populateTypeStateWith(numRecords);
                 HollowTypeReshardingStrategy reshardingStrategy = HollowTypeReshardingStrategy.getInstance(typeState);
 
@@ -104,7 +106,7 @@ public class HollowTypeReshardingStrategyTest {
                 // expand shards
                 typeState.updateShardsVolatile(reshardingStrategy.expandWithOriginalDataElements(originalShardsHolder, shardingFactor));
 
-                for(int i=0; i<originalNumShards; i++) {
+                for (int i = 0; i < originalNumShards; i++) {
                     HollowTypeDataElements originalDataElements = typeState.getShardsVolatile().getShards()[i].getDataElements();
 
                     typeState.updateShardsVolatile(reshardingStrategy.splitDataElementsForOneShard(typeState, i, originalNumShards, shardingFactor));
@@ -130,17 +132,19 @@ public class HollowTypeReshardingStrategyTest {
                 assertEquals(8, originalNumShards);
 
                 int newNumShards = originalNumShards / shardingFactor;
-                for (int i=0; i<newNumShards; i++) {
+                for (int i = 0; i < newNumShards; i++) {
                     HollowTypeDataElements dataElementsToJoin[] = new HollowObjectTypeDataElements[shardingFactor];
-                    for (int j=0; j<shardingFactor; j++) {
-                        dataElementsToJoin[j] = originalShardsHolder.getShards()[i + (newNumShards*j)].getDataElements();
-                    };
+                    for (int j = 0; j < shardingFactor; j++) {
+                        dataElementsToJoin[j] = originalShardsHolder.getShards()[i + (newNumShards * j)].getDataElements();
+                    }
+                    ;
 
                     typeState.updateShardsVolatile(reshardingStrategy.joinDataElementsForOneShard(typeState, i, shardingFactor));
 
-                    for (int j = 0; j < shardingFactor; j ++) {
+                    for (int j = 0; j < shardingFactor; j++) {
                         dataElementsToJoin[j].destroy();
-                    };
+                    }
+                    ;
 
                     assertEquals(originalNumShards, typeState.numShards()); // numShards remains unchanged
                     assertDataUnchanged(typeState, numRecords);   // as each original shard is processed
@@ -166,7 +170,7 @@ public class HollowTypeReshardingStrategyTest {
         for (HollowTypeReadState typeReadState : c.getStateEngine().getTypeStates()) {
             for (int shardingFactor : shardingFactorArray) {
                 System.out.println("Processing type " + typeReadState.getSchema().getName() + " with " + typeReadState.numShards() + " shard and sharding factor " + shardingFactor);
-                if (blobPath==null || v==0l) {
+                if (blobPath == null || v == 0l) {
                     throw new IllegalArgumentException("These arguments need to be specified");
                 }
 
@@ -198,7 +202,7 @@ public class HollowTypeReshardingStrategyTest {
         writeStateEngine.setTargetMaxTypeShardSize(4 * 100 * 1024);
 
         HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
-        for(int i=0;i<numRecords;i++) {
+        for (int i = 0; i < numRecords; i++) {
             rec.reset();
             rec.setLong("longField", i);
             rec.setString("stringField", "Value" + i);
@@ -213,11 +217,11 @@ public class HollowTypeReshardingStrategyTest {
     }
 
     private void assertDataUnchanged(HollowObjectTypeReadState typeState, int numRecords) {
-        for(int i=0;i<numRecords;i++) {
+        for (int i = 0; i < numRecords; i++) {
             GenericHollowObject obj = new GenericHollowObject(typeState, i);
             Assert.assertEquals(i, obj.getLong("longField"));
-            Assert.assertEquals("Value"+i, obj.getString("stringField"));
-            Assert.assertEquals((double)i, obj.getDouble("doubleField"), 0);
+            Assert.assertEquals("Value" + i, obj.getString("stringField"));
+            Assert.assertEquals((double) i, obj.getDouble("doubleField"), 0);
             if (typeState.getSchema().numFields() == 4) {   // filtered
                 Assert.assertEquals(i, obj.getInt("intField"));
             }

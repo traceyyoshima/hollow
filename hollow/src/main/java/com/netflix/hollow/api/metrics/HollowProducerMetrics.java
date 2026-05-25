@@ -20,6 +20,7 @@ import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.HollowProducerListener;
 import com.netflix.hollow.api.producer.Status;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
+
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class HollowProducerMetrics extends HollowMetrics {
@@ -38,6 +39,7 @@ public class HollowProducerMetrics extends HollowMetrics {
     /**
      * Updates the producer metrics:
      * cycles completed, version and type's footprint and ordinals.
+     *
      * @param producerStatus the producer status
      */
     public void updateCycleMetrics(HollowProducerListener.ProducerStatus producerStatus) {
@@ -51,19 +53,20 @@ public class HollowProducerMetrics extends HollowMetrics {
     /**
      * Updates the producer metrics:
      * cycles completed, version and type's footprint and ordinals.
-     * @param status the status
+     *
+     * @param status    the status
      * @param readState the read state
-     * @param version the version
+     * @param version   the version
      */
     public void updateCycleMetrics(Status status, HollowProducer.ReadState readState, long version) {
         cyclesCompleted++;
-        if(status.getType() == Status.StatusType.FAIL) {
+        if (status.getType() == Status.StatusType.FAIL) {
             cycleFailed++;
             return;
         }
         cyclesSucceeded++;
 
-        if(readState != null) {
+        if (readState != null) {
             HollowReadStateEngine hollowReadStateEngine = readState.getStateEngine();
             super.update(hollowReadStateEngine, version);
         } else {
@@ -83,19 +86,19 @@ public class HollowProducerMetrics extends HollowMetrics {
         HollowProducer.Blob.Type blobType = blob.getType();
         switch (blobType) {
             case SNAPSHOT:
-                if(status.getType() == Status.StatusType.SUCCESS)
+                if (status.getType() == Status.StatusType.SUCCESS)
                     snapshotsCompleted.incrementAndGet();
                 else
                     snapshotsFailed.incrementAndGet();
                 break;
             case DELTA:
-                if(status.getType() == Status.StatusType.SUCCESS)
+                if (status.getType() == Status.StatusType.SUCCESS)
                     deltasCompleted++;
                 else
                     deltasFailed++;
                 break;
             case REVERSE_DELTA:
-                if(status.getType() == Status.StatusType.SUCCESS)
+                if (status.getType() == Status.StatusType.SUCCESS)
                     reverseDeltasCompleted++;
                 else
                     reverseDeltasFailed++;

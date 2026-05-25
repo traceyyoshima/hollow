@@ -28,6 +28,7 @@ import com.netflix.hollow.tools.diff.exact.mapper.DiffEqualityMapMapper;
 import com.netflix.hollow.tools.diff.exact.mapper.DiffEqualityObjectMapper;
 import com.netflix.hollow.tools.diff.exact.mapper.DiffEqualityOrderedListMapper;
 import com.netflix.hollow.tools.diff.exact.mapper.DiffEqualityTypeMapper;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -36,9 +37,9 @@ import java.util.logging.Logger;
 
 /**
  * The {@link HollowDiff} uses this class to expedite diff processing -- this class determines pairs of records which are exactly equal.
- * 
- * This calculation is relatively easy, and these record pairs can be entirely excluded while diffing a hierarchy. 
- * 
+ * <p>
+ * This calculation is relatively easy, and these record pairs can be entirely excluded while diffing a hierarchy.
+ * <p>
  * Not intended for external consumption.
  *
  */
@@ -52,7 +53,7 @@ public class DiffEqualityMapping {
 
     private final Map<String, DiffEqualOrdinalMap> map = new HashMap<String, DiffEqualOrdinalMap>();
     private final Set<String> typesWhichRequireMissingFieldTraversal = new HashSet<String>();
-    
+
     private boolean isPrepared;
 
     public DiffEqualityMapping(HollowReadStateEngine fromState, HollowReadStateEngine toState) {
@@ -72,11 +73,11 @@ public class DiffEqualityMapping {
 
     public DiffEqualOrdinalMap getEqualOrdinalMap(String type) {
         DiffEqualOrdinalMap ordinalMap = map.get(type);
-        if(ordinalMap != null)
+        if (ordinalMap != null)
             return ordinalMap;
         return isPrepared ? DiffEqualOrdinalMap.EMPTY_MAP : buildMap(type);
     }
-    
+
     public void markPrepared() {
         this.isPrepared = true;
     }
@@ -85,7 +86,7 @@ public class DiffEqualityMapping {
         HollowTypeReadState fromTypeState = fromState.getTypeState(type);
         HollowTypeReadState toTypeState = toState.getTypeState(type);
 
-        if(fromTypeState == null || toTypeState == null)
+        if (fromTypeState == null || toTypeState == null)
             return DiffEqualOrdinalMap.EMPTY_MAP;
 
         log.info("starting to build equality map for " + type);
@@ -98,7 +99,7 @@ public class DiffEqualityMapping {
         String typeName = fromTypeState.getSchema().getName();
         DiffEqualityTypeMapper mapper = getTypeMapper(fromTypeState, toTypeState);
         DiffEqualOrdinalMap equalOrdinalMap = mapper.mapEqualObjects();
-        if(mapper.requiresTraversalForMissingFields())
+        if (mapper.requiresTraversalForMissingFields())
             typesWhichRequireMissingFieldTraversal.add(fromTypeState.getSchema().getName());
 
         equalOrdinalMap.buildToOrdinalIdentityMapping();
@@ -108,14 +109,14 @@ public class DiffEqualityMapping {
     }
 
     private DiffEqualityTypeMapper getTypeMapper(HollowTypeReadState fromState, HollowTypeReadState toState) {
-        if(fromState instanceof HollowObjectTypeReadState)
-            return new DiffEqualityObjectMapper(this, (HollowObjectTypeReadState)fromState, (HollowObjectTypeReadState)toState, oneToOne);
-        if(listOrderingIsImportant && fromState instanceof HollowListTypeReadState)
-            return new DiffEqualityOrderedListMapper(this, (HollowListTypeReadState)fromState, (HollowListTypeReadState)toState, oneToOne);
-        if(fromState instanceof HollowCollectionTypeReadState)
-            return new DiffEqualityCollectionMapper(this, (HollowCollectionTypeReadState)fromState, (HollowCollectionTypeReadState)toState, oneToOne);
-        if(fromState instanceof HollowMapTypeReadState)
-            return new DiffEqualityMapMapper(this, (HollowMapTypeReadState)fromState, (HollowMapTypeReadState)toState, oneToOne);
+        if (fromState instanceof HollowObjectTypeReadState)
+            return new DiffEqualityObjectMapper(this, (HollowObjectTypeReadState) fromState, (HollowObjectTypeReadState) toState, oneToOne);
+        if (listOrderingIsImportant && fromState instanceof HollowListTypeReadState)
+            return new DiffEqualityOrderedListMapper(this, (HollowListTypeReadState) fromState, (HollowListTypeReadState) toState, oneToOne);
+        if (fromState instanceof HollowCollectionTypeReadState)
+            return new DiffEqualityCollectionMapper(this, (HollowCollectionTypeReadState) fromState, (HollowCollectionTypeReadState) toState, oneToOne);
+        if (fromState instanceof HollowMapTypeReadState)
+            return new DiffEqualityMapMapper(this, (HollowMapTypeReadState) fromState, (HollowMapTypeReadState) toState, oneToOne);
 
         throw new IllegalArgumentException("I don't know how to map equality for a " + fromState.getClass().getName());
     }

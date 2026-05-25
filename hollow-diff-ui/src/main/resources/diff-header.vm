@@ -12,36 +12,41 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
 <html>
 <head>
     <title>Diff of $fromBlobName and $toBlobName</title>
     <style>
         .header_prod {
-            border-top:1px solid #c00;
-            border-bottom:1px solid #c00;
+            border-top: 1px solid #c00;
+            border-bottom: 1px solid #c00;
         }
+
         .header_test {
-            border-top:1px solid #009999;
-            border-bottom:1px solid #009999;
+            border-top: 1px solid #009999;
+            border-bottom: 1px solid #009999;
         }
-       .envTxt_prod {
+
+        .envTxt_prod {
             color: #c00;
         }
+
         .envTxt_test {
             color: #009999;
         }
+
         .heap_inc {
             padding-left: 5px;
             padding-right: 5px;
-            background-color:#FFFFFF;
+            background-color: #FFFFFF;
             color: #FF0000;
         }
+
         .heap_dec {
             padding-left: 5px;
             padding-right: 5px;
-            background-color:#FFFFFF;
+            background-color: #FFFFFF;
             color: #008000;
         }
     </style>
@@ -49,29 +54,31 @@
 <body>
 
 #if($isHeaderEnabled)
-    <div id="header" class="header_$env">
-        <table  cellpadding=2 cellspacing=2 border=0>
-          <tr>
-            <th><a href="/diff" style="font-size:x-large; text-decoration: none; color: black; padding-left:5px;">Diff Tool</a></th>
+<div id="header" class="header_$env">
+    <table cellpadding=2 cellspacing=2 border=0>
+        <tr>
+            <th><a href="/diff" style="font-size:x-large; text-decoration: none; color: black; padding-left:5px;">Diff
+                Tool</a></th>
             <td colspan=2 width=200px>&nbsp;</td>
-            <th>ENV:</th><td class="envTxt_$env">$env</td>
-          </tr>
-        </table>
-    </div>
+            <th>ENV:</th>
+            <td class="envTxt_$env">$env</td>
+        </tr>
+    </table>
+</div>
 
-    <h3>Diff of $fromBlobName and $toBlobName</h3>
-    <br>
+<h3>Diff of $fromBlobName and $toBlobName</h3>
+<br>
 #end
 
 #if($breadcrumbs)
     #foreach($breadcrumb in $breadcrumbs)
-        &gt;
+    &gt;
         #if($breadcrumb.getLink())
-            <a href="$breadcrumb.getLink()">
+        <a href="$breadcrumb.getLink()">
         #end
         $breadcrumb.getDisplayText()
         #if($breadcrumb.getLink())
-            </a>
+        </a>
         #end
     #end
 <hr/>

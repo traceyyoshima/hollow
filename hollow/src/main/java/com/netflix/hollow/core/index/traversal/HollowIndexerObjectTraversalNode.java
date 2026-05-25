@@ -18,6 +18,7 @@ package com.netflix.hollow.core.index.traversal;
 
 import com.netflix.hollow.core.read.dataaccess.HollowObjectTypeDataAccess;
 import com.netflix.hollow.core.util.IntList;
+
 import java.util.Map;
 
 /**
@@ -39,7 +40,7 @@ class HollowIndexerObjectTraversalNode extends HollowIndexerTraversalNode {
 
         int idx = 0;
 
-        for(Map.Entry<String, HollowIndexerTraversalNode> entry : super.children.entrySet()) {
+        for (Map.Entry<String, HollowIndexerTraversalNode> entry : super.children.entrySet()) {
             childOrdinalFieldPositions[idx] = dataAccess().getSchema().getPosition(entry.getKey());
             children[idx] = entry.getValue();
             idx++;
@@ -50,12 +51,12 @@ class HollowIndexerObjectTraversalNode extends HollowIndexerTraversalNode {
     public int doTraversal(int ordinal) {
         prepareMultiply();
 
-        for(int i=0;i<children.length;i++) {
-            if(children[i] instanceof HollowIndexerObjectFieldTraversalNode) {
+        for (int i = 0; i < children.length; i++) {
+            if (children[i] instanceof HollowIndexerObjectFieldTraversalNode) {
                 children[i].traverse(ordinal);
             } else {
                 int childOrdinal = dataAccess().readOrdinal(ordinal, childOrdinalFieldPositions[i]);
-                if(childOrdinal != -1)
+                if (childOrdinal != -1)
                     children[i].traverse(childOrdinal);
             }
         }

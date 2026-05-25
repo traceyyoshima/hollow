@@ -17,27 +17,28 @@
 package com.netflix.hollow.api.client;
 
 import com.netflix.hollow.core.HollowConstants;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
 /**
  * A HollowBlob, which is either a snapshot or a delta, defines three things:
- * 
+ *
  * <dl>
  *      <dt>The "from" version</dt>
  *      <dd>The unique identifier of the state to which a delta transition should be applied.  If
  *          this is a snapshot, then this value is HollowConstants.VERSION_NONE.</dd>
- *          
+ *
  *      <dt>The "to" version</dt>
  *      <dd>The unique identifier of the state at which a dataset will arrive after this blob is applied.</dd>
- *      
+ *
  *      <dt>The actual blob data</dt>
  *      <dd>Implementations will define how to retrieve the actual blob data for this specific blob from a data store as an InputStream.</dd>
  * </dl>
- * 
+ *
  * @deprecated Extend the {@link com.netflix.hollow.api.consumer.HollowConsumer.Blob} for use with the
- *             {@link com.netflix.hollow.api.consumer.HollowConsumer.BlobRetriever} instead.
+ * {@link com.netflix.hollow.api.consumer.HollowConsumer.BlobRetriever} instead.
  */
 @Deprecated
 public abstract class HollowBlob {
@@ -58,7 +59,7 @@ public abstract class HollowBlob {
      * Instantiate a delta from one data state version to another.
      *
      * @param fromVersion the version to start from
-     * @param toVersion the version to end from
+     * @param toVersion   the version to end from
      */
     public HollowBlob(long fromVersion, long toVersion) {
         this.fromVersion = fromVersion;
@@ -67,10 +68,10 @@ public abstract class HollowBlob {
 
     /**
      * Implementations will define how to retrieve the actual blob data for this specific transition from a data store.
-     * 
+     * <p>
      * It is expected that the returned InputStream will not be interrupted.  For this reason, it is a good idea to
      * retrieve the entire blob (e.g. to disk) from a remote datastore prior to returning this stream.
-     *     
+     *
      * @return the input stream to the blob
      * @throws IOException if the input stream to the blob cannot be obtained
      */

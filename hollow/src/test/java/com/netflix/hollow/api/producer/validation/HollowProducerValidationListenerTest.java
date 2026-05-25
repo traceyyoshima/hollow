@@ -22,10 +22,12 @@ import com.netflix.hollow.api.producer.HollowProducer.Announcer;
 import com.netflix.hollow.api.producer.HollowProducer.Builder;
 import com.netflix.hollow.api.producer.HollowProducer.Publisher;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -44,7 +46,8 @@ public class HollowProducerValidationListenerTest {
             public void publish(HollowProducer.PublishArtifact publishArtifact) {
             }
         };
-        announcer = version -> {};
+        announcer = version -> {
+        };
     }
 
     @Test
@@ -197,7 +200,8 @@ public class HollowProducerValidationListenerTest {
         private long version;
         private ValidationStatus status;
 
-        @Override public void onCycleStart(long version) {
+        @Override
+        public void onCycleStart(long version) {
             this.cycleVersion = version;
         }
 

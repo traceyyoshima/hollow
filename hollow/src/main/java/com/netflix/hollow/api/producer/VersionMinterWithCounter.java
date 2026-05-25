@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.producer;
 
 import com.netflix.hollow.api.producer.HollowProducer.VersionMinter;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
@@ -33,9 +34,9 @@ public class VersionMinterWithCounter implements VersionMinter {
 
     /**
      * Create a new state version.<p>
-     *
+     * <p>
      * State versions should be ascending -- later states have greater versions.<p>
-     *
+     * <p>
      * Here we use an easily readable timestamp format.
      *
      * @return a new state version

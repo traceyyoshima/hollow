@@ -35,6 +35,7 @@ import com.netflix.hollow.core.write.HollowWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.copy.HollowRecordCopier;
 import com.netflix.hollow.tools.combine.IdentityOrdinalRemapper;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,13 +51,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Use to pre-populate, or create a {@link HollowWriteStateEngine} which is pre-populated, with a particular data model.  
+ * Use to pre-populate, or create a {@link HollowWriteStateEngine} which is pre-populated, with a particular data model.
  */
 public class HollowWriteStateCreator {
 
     /**
      * @param schemas The schemas from the data model
-     * @return a write state engine which is pre-populated with the specified data model. 
+     * @return a write state engine which is pre-populated with the specified data model.
      */
     public static HollowWriteStateEngine createWithSchemas(Collection<HollowSchema> schemas) {
         HollowWriteStateEngine stateEngine = new HollowWriteStateEngine();
@@ -70,7 +71,7 @@ public class HollowWriteStateCreator {
      * Reads a schema file into the provided HollowWriteStateEngine. The schema file must be on the classpath.
      *
      * @param schemaFilePath the path to the schema
-     * @param engine the write state engine
+     * @param engine         the write state engine
      * @throws IOException if the schema could not be read
      */
     public static void readSchemaFileIntoWriteState(String schemaFilePath, HollowWriteStateEngine engine)
@@ -79,7 +80,7 @@ public class HollowWriteStateCreator {
         try {
             input = HollowWriteStateCreator.class.getClassLoader().getResourceAsStream(schemaFilePath);
             Collection<HollowSchema> schemas =
-                HollowSchemaParser.parseCollectionOfSchemas(new BufferedReader(new InputStreamReader(input)));
+                    HollowSchemaParser.parseCollectionOfSchemas(new BufferedReader(new InputStreamReader(input)));
             populateStateEngineWithTypeWriteStates(engine, schemas);
         } finally {
             if (input != null) {
@@ -90,29 +91,29 @@ public class HollowWriteStateCreator {
 
     /**
      * Pre-populate a {@link HollowWriteStateEngine} with a specified data model.
-     * 
+     *
      * @param stateEngine The state engine to pre-populate
-     * @param schemas The schemas from the data model.
+     * @param schemas     The schemas from the data model.
      */
     public static void populateStateEngineWithTypeWriteStates(HollowWriteStateEngine stateEngine, Collection<HollowSchema> schemas) {
         List<HollowSchema> dependencyOrderedSchemas = getDependencyOrderedSchemas(schemas);
         boolean partitioned = stateEngine.isPartitionedOrdinalMap();
 
-        for(HollowSchema schema : dependencyOrderedSchemas) {
-            if(stateEngine.getTypeState(schema.getName()) == null) {
-                switch(schema.getSchemaType()) {
-                case OBJECT:
-                    stateEngine.addTypeState(new HollowObjectTypeWriteState((HollowObjectSchema)schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
-                    break;
-                case LIST:
-                    stateEngine.addTypeState(new HollowListTypeWriteState((HollowListSchema)schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
-                    break;
-                case SET:
-                    stateEngine.addTypeState(new HollowSetTypeWriteState((HollowSetSchema)schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
-                    break;
-                case MAP:
-                    stateEngine.addTypeState(new HollowMapTypeWriteState((HollowMapSchema)schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
-                    break;
+        for (HollowSchema schema : dependencyOrderedSchemas) {
+            if (stateEngine.getTypeState(schema.getName()) == null) {
+                switch (schema.getSchemaType()) {
+                    case OBJECT:
+                        stateEngine.addTypeState(new HollowObjectTypeWriteState((HollowObjectSchema) schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
+                        break;
+                    case LIST:
+                        stateEngine.addTypeState(new HollowListTypeWriteState((HollowListSchema) schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
+                        break;
+                    case SET:
+                        stateEngine.addTypeState(new HollowSetTypeWriteState((HollowSetSchema) schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
+                        break;
+                    case MAP:
+                        stateEngine.addTypeState(new HollowMapTypeWriteState((HollowMapSchema) schema, -1, partitioned, stateEngine.getIgnoreOrdinalLimitsSupplier()));
+                        break;
                 }
             }
         }
@@ -135,33 +136,33 @@ public class HollowWriteStateCreator {
         List<HollowSchema> dependencyOrderedSchemas = HollowSchemaSorter.dependencyOrderedSchemaList(schemasByName.values());
         if (schemasByName.size() != dependencyOrderedSchemas.size()) {
             Set<String> missingSchemaNames = schemas.stream()
-                .map(HollowSchema::getName)
-                .collect(Collectors.toSet());
+                    .map(HollowSchema::getName)
+                    .collect(Collectors.toSet());
             dependencyOrderedSchemas.forEach(schema -> missingSchemaNames.remove(schema.getName()));
             throw new IllegalStateException(String.format(
-                "Missing schema(s) for %s in dependency ordered list (likely due to circular dependencies). This is unexpected and warrants investigation.",
-                missingSchemaNames
+                    "Missing schema(s) for %s in dependency ordered list (likely due to circular dependencies). This is unexpected and warrants investigation.",
+                    missingSchemaNames
             ));
         }
         return dependencyOrderedSchemas;
     }
-    
+
     /**
      * Recreate a {@link HollowWriteStateEngine} which can be used to write a snapshot of or continue
      * a delta chain from the supplied {@link HollowReadStateEngine}.
      * <p>
      * The returned state engine will be ready to write a snapshot which will exactly recreate the data in the supplied {@link HollowReadStateEngine}.
      * A delta chain may be continued from this state by calling {@link HollowWriteStateEngine#prepareForNextCycle()}.
-     * 
+     *
      * @param readEngine the read state engine
      * @return the write state engine
      */
     public static HollowWriteStateEngine recreateAndPopulateUsingReadEngine(final HollowReadStateEngine readEngine) {
         final HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
-        
+
         populateStateEngineWithTypeWriteStates(writeEngine, readEngine.getSchemas());
         populateUsingReadEngine(writeEngine, readEngine);
-        
+
         return writeEngine;
     }
 
@@ -173,14 +174,14 @@ public class HollowWriteStateCreator {
      *   <li>If types have been added, those types will have no records.</li>
      * </ul>
      * <p>
-     * The supplied HollowWriteStateEngine must be newly created, initialized with a data model, and empty.  After this call, 
-     * the write engine will be ready to write a snapshot which will exactly recreate the data in the supplied {@link HollowReadStateEngine}, 
+     * The supplied HollowWriteStateEngine must be newly created, initialized with a data model, and empty.  After this call,
+     * the write engine will be ready to write a snapshot which will exactly recreate the data in the supplied {@link HollowReadStateEngine},
      * except with the data model which was initialized.
      * <p>
      * A delta chain may be continued from this state by calling {@link HollowWriteStateEngine#prepareForNextCycle()}.
      *
      * @param writeEngine the write state engine
-     * @param readEngine the read state engine
+     * @param readEngine  the read state engine
      */
     public static void populateUsingReadEngine(HollowWriteStateEngine writeEngine, HollowReadStateEngine readEngine) {
         populateUsingReadEngine(writeEngine, readEngine, true);
@@ -188,42 +189,42 @@ public class HollowWriteStateCreator {
 
     public static void populateUsingReadEngine(HollowWriteStateEngine writeEngine, HollowReadStateEngine readEngine, boolean preserveHashPositions) {
         SimultaneousExecutor executor = new SimultaneousExecutor(HollowWriteStateCreator.class, "populate");
-        
-        for(HollowTypeWriteState writeState : writeEngine.getOrderedTypeStates()) {
-            if(writeState.getPopulatedBitSet().cardinality() != 0 || writeState.getPreviousCyclePopulatedBitSet().cardinality() != 0)
+
+        for (HollowTypeWriteState writeState : writeEngine.getOrderedTypeStates()) {
+            if (writeState.getPopulatedBitSet().cardinality() != 0 || writeState.getPreviousCyclePopulatedBitSet().cardinality() != 0)
                 throw new IllegalStateException("The supplied HollowWriteStateEngine is already populated!");
         }
-        
-        for(final HollowTypeReadState readState : readEngine.getTypeStates()) {
+
+        for (final HollowTypeReadState readState : readEngine.getTypeStates()) {
             executor.execute(new Runnable() {
                 public void run() {
                     HollowTypeWriteState writeState = writeEngine.getTypeState(readState.getSchema().getName());
-                    
-                    if(writeState != null) {
+
+                    if (writeState != null) {
                         writeState.setNumShards(readState.numShards());
-                        
+
                         HollowRecordCopier copier = HollowRecordCopier.createCopier(readState, writeState.getSchema(), IdentityOrdinalRemapper.INSTANCE, preserveHashPositions);
-                        
+
                         BitSet populatedOrdinals = readState.getListener(PopulatedOrdinalListener.class).getPopulatedOrdinals();
 
                         writeState.resizeOrdinalMaps(populatedOrdinals.cardinality() >>> writeState.getOrdinalMapIndexBits());
                         int ordinal = populatedOrdinals.nextSetBit(0);
-                        while(ordinal != -1) {
+                        while (ordinal != -1) {
                             HollowWriteRecord rec = copier.copy(ordinal);
                             writeState.mapOrdinal(rec, ordinal, false, true);
-                            
+
                             ordinal = populatedOrdinals.nextSetBit(ordinal + 1);
                         }
-                        
+
                         writeState.recalculateFreeOrdinals();
                     }
                 }
             });
         }
-        
+
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
 

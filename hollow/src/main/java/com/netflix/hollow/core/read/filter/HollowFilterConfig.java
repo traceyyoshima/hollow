@@ -24,6 +24,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,8 +32,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A HollowFilterConfig specifies a subset of the available fields in a data model.  It can be specified 
- * as either an exclude filter, or an include filter. 
+ * A HollowFilterConfig specifies a subset of the available fields in a data model.  It can be specified
+ * as either an exclude filter, or an include filter.
  * <p>
  * An exclude filter specifies fields which are excluded from the subset.  With an exclude filter,
  * all fields are included by default and only the identified field are excluded.
@@ -40,7 +41,7 @@ import java.util.Set;
  * An include filter (the default) specifies fields which are included in the subset.  With an include filter,
  * all fields are excluded by default and only the identified fields are included.
  * <p>
- * A HollowFilterConfig can be used to reduce the heap footprint on consumers, either with 
+ * A HollowFilterConfig can be used to reduce the heap footprint on consumers, either with
  * {@link HollowConsumer.Builder#withFilterConfig(HollowFilterConfig)} if using a {@link HollowConsumer} or with
  * {@link HollowBlobReader#readSnapshot(java.io.InputStream, HollowFilterConfig)} if using a {@link HollowReadStateEngine}
  * directly.
@@ -79,6 +80,7 @@ public class HollowFilterConfig implements TypeFilter {
 
     /**
      * Create a new filter
+     *
      * @param isExcludeFilter true for an <i>exclude</i> filter, false for an <i>include</i> filter.
      */
     public HollowFilterConfig(boolean isExcludeFilter) {
@@ -99,11 +101,11 @@ public class HollowFilterConfig implements TypeFilter {
 
     /**
      * Add a type, plus recursively add any directly or transitively referenced types.
-     * 
+     * <p>
      * All fields in these types will be either excluded or included, depending on whether
      * this is an exclude or include filter, respectively.
-     * 
-     * @param type A type from the data model.
+     *
+     * @param type    A type from the data model.
      * @param schemas All schemas from the data model.
      */
     public void addTypeRecursive(String type, Collection<HollowSchema> schemas) {
@@ -112,46 +114,45 @@ public class HollowFilterConfig implements TypeFilter {
 
     /**
      * Add a type, plus recursively add any directly or transitively referenced types.
-     * 
+     * <p>
      * All fields in these types will be either excluded or included, depending on whether
      * this is an exclude or include filter, respectively.
-     * 
-     * 
-     * @param type A type from the data model.
+     *
+     * @param type    A type from the data model.
      * @param schemas A map of typeName to schema including all schemas for this data model.
      */
     public void addTypeRecursive(String type, Map<String, HollowSchema> schemas) {
         addType(type);
         HollowSchema schema = schemas.get(type);
-        switch(schema.getSchemaType()) {
-        case OBJECT:
-            HollowObjectSchema objSchema = (HollowObjectSchema)schema;
-            for(int i=0;i<objSchema.numFields();i++) {
-                if(objSchema.getFieldType(i) == FieldType.REFERENCE)
-                    addTypeRecursive(objSchema.getReferencedType(i), schemas);
-            }
-            break;
-        case MAP:
-            addTypeRecursive(((HollowMapSchema)schema).getKeyType(), schemas);
-            addTypeRecursive(((HollowMapSchema)schema).getValueType(), schemas);
-            break;
-        case LIST:
-        case SET:
-            addTypeRecursive(((HollowCollectionSchema)schema).getElementType(), schemas);
-            break;
+        switch (schema.getSchemaType()) {
+            case OBJECT:
+                HollowObjectSchema objSchema = (HollowObjectSchema) schema;
+                for (int i = 0; i < objSchema.numFields(); i++) {
+                    if (objSchema.getFieldType(i) == FieldType.REFERENCE)
+                        addTypeRecursive(objSchema.getReferencedType(i), schemas);
+                }
+                break;
+            case MAP:
+                addTypeRecursive(((HollowMapSchema) schema).getKeyType(), schemas);
+                addTypeRecursive(((HollowMapSchema) schema).getValueType(), schemas);
+                break;
+            case LIST:
+            case SET:
+                addTypeRecursive(((HollowCollectionSchema) schema).getElementType(), schemas);
+                break;
         }
     }
 
     /**
-     * Add an individual field from an OBJECT schema.  This field will be either 
+     * Add an individual field from an OBJECT schema.  This field will be either
      * excluded or included, depending on whether this is an exclude or include filter, respectively.
-     * 
-     * @param type The OBJECT type from the data model
+     *
+     * @param type        The OBJECT type from the data model
      * @param objectField The field in the specified type to either include or exclude.
      */
     public void addField(String type, String objectField) {
         ObjectFilterConfig typeConfig = specifiedFieldConfigs.get(type);
-        if(typeConfig == null) {
+        if (typeConfig == null) {
             typeConfig = new ObjectFilterConfig();
             specifiedFieldConfigs.put(type, typeConfig);
         }
@@ -161,10 +162,10 @@ public class HollowFilterConfig implements TypeFilter {
     /**
      * Add an individual field from an OBJECT schema, plus recursively add any directly or transitively referenced types.
      * This field will be either excluded or included, depending on whether this is an exclude or include filter, respectively.
-     * 
-     * @param type The OBJECT type from the data model
+     *
+     * @param type        The OBJECT type from the data model
      * @param objectField The field in the specified type to either include or exclude.
-     * @param schemas All schemas from the data model.
+     * @param schemas     All schemas from the data model.
      */
     public void addFieldRecursive(String type, String objectField, Collection<HollowSchema> schemas) {
         addFieldRecursive(type, objectField, mapSchemas(schemas));
@@ -173,15 +174,15 @@ public class HollowFilterConfig implements TypeFilter {
     /**
      * Add an individual field from an OBJECT schema, plus recursively add any directly or transitively referenced types.
      * This field will be either excluded or included, depending on whether this is an exclude or include filter, respectively.
-     * 
-     * @param type The OBJECT type from the data model
+     *
+     * @param type        The OBJECT type from the data model
      * @param objectField The field in the specified type to either include or exclude.
-     * @param schemas A map of typeName to schema including all schemas for this data model.
+     * @param schemas     A map of typeName to schema including all schemas for this data model.
      */
     public void addFieldRecursive(String type, String objectField, Map<String, HollowSchema> schemas) {
         addField(type, objectField);
-        HollowObjectSchema schema = (HollowObjectSchema)schemas.get(type);
-        if(schema.getFieldType(objectField) == FieldType.REFERENCE) {
+        HollowObjectSchema schema = (HollowObjectSchema) schemas.get(type);
+        if (schema.getFieldType(objectField) == FieldType.REFERENCE) {
             addTypeRecursive(schema.getReferencedType(objectField), schemas);
         }
     }
@@ -191,7 +192,7 @@ public class HollowFilterConfig implements TypeFilter {
      * @return whether or not this filter includes the specified type.
      */
     public boolean doesIncludeType(String type) {
-        if(isExcludeFilter)
+        if (isExcludeFilter)
             return !specifiedTypes.contains(type);
 
         return specifiedTypes.contains(type) || specifiedFieldConfigs.containsKey(type);
@@ -207,22 +208,22 @@ public class HollowFilterConfig implements TypeFilter {
     public int numSpecifiedTypes() {
         return specifiedTypes.size();
     }
-    
+
     public Set<String> getSpecifiedTypes() {
         return specifiedTypes;
     }
 
     public ObjectFilterConfig getObjectTypeConfig(String type) {
         ObjectFilterConfig typeConfig = specifiedFieldConfigs.get(type);
-        if(typeConfig != null)
+        if (typeConfig != null)
             return typeConfig;
 
-        if(isExcludeFilter) {
-            if(specifiedTypes.contains(type))
+        if (isExcludeFilter) {
+            if (specifiedTypes.contains(type))
                 return INCLUDE_NONE;
             return INCLUDE_ALL;
         } else {
-            if(specifiedTypes.contains(type))
+            if (specifiedTypes.contains(type))
                 return INCLUDE_ALL;
             return INCLUDE_NONE;
         }
@@ -256,10 +257,10 @@ public class HollowFilterConfig implements TypeFilter {
         }
 
         public boolean includesField(String field) {
-            if(alwaysAnswer != null)
+            if (alwaysAnswer != null)
                 return alwaysAnswer.booleanValue();
 
-            if(isExcludeFilter)
+            if (isExcludeFilter)
                 return !specifiedFields.contains(field);
             return specifiedFields.contains(field);
         }
@@ -271,7 +272,7 @@ public class HollowFilterConfig implements TypeFilter {
 
     /**
      * Write this HollowFilterConfig to a human-readable, and parseable String.
-     * 
+     * <p>
      * This can be used to serialize a configuration.  The returned String can be used to
      * recreate the {@link HollowFilterConfig} using {@link HollowFilterConfig#fromString(String)}
      */
@@ -279,17 +280,17 @@ public class HollowFilterConfig implements TypeFilter {
         StringBuilder builder = new StringBuilder();
         builder.append(isExcludeFilter ? "EXCLUDE" : "INCLUDE");
 
-        for(String type : specifiedTypes) {
+        for (String type : specifiedTypes) {
             builder.append('\n').append(type);
         }
 
-        for(Map.Entry<String, ObjectFilterConfig> entry : specifiedFieldConfigs.entrySet()) {
+        for (Map.Entry<String, ObjectFilterConfig> entry : specifiedFieldConfigs.entrySet()) {
             String typeName = entry.getKey();
             ObjectFilterConfig typeConfig = entry.getValue();
-            if(typeConfig.specifiedFields.isEmpty()) {
+            if (typeConfig.specifiedFields.isEmpty()) {
                 builder.append('\n').append(typeName);
             } else {
-                for(String field : typeConfig.specifiedFields) {
+                for (String field : typeConfig.specifiedFields) {
                     builder.append('\n').append(typeName).append('.').append(field);
                 }
             }
@@ -314,13 +315,13 @@ public class HollowFilterConfig implements TypeFilter {
 
         HollowFilterConfig config = new HollowFilterConfig("EXCLUDE".equals(lines[0]));
 
-        for(int i=1;i<lines.length;i++) {
+        for (int i = 1; i < lines.length; i++) {
             int delimiterIdx = lines[i].indexOf('.');
-            if(delimiterIdx == -1) {
+            if (delimiterIdx == -1) {
                 config.addType(lines[i]);
             } else {
                 String type = lines[i].substring(0, delimiterIdx);
-                String field = lines[i].substring(delimiterIdx+1);
+                String field = lines[i].substring(delimiterIdx + 1);
                 config.addField(type, field);
             }
         }
@@ -330,7 +331,7 @@ public class HollowFilterConfig implements TypeFilter {
 
     private Map<String, HollowSchema> mapSchemas(Collection<HollowSchema> schemas) {
         Map<String, HollowSchema> schemaMap = new HashMap<String, HollowSchema>();
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             schemaMap.put(schema.getName(), schema);
         }
         return schemaMap;

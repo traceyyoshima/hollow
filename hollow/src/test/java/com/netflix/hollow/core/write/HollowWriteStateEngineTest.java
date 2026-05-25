@@ -13,14 +13,17 @@ import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
 import com.netflix.hollow.api.producer.model.CustomReferenceType;
 import com.netflix.hollow.api.producer.model.HasAllTypeStates;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+
 import org.junit.Test;
 
 public class HollowWriteStateEngineTest {
 
     private static final String TEST_TAG = "test";
+
     @Test
     public void testHeaderTagsOnDeltaAndReverseDelta() {
         InMemoryBlobStore blobStore = new InMemoryBlobStore();
@@ -86,13 +89,15 @@ public class HollowWriteStateEngineTest {
                 .withTypeResharding(true).withTargetMaxTypeShardSize(32)
                 .build();
         long v1 = producer.runCycle(ws -> {
-            for (int i=0; i<50; i++) { // results in 2 shards at shard size 32
+            for (int i = 0; i < 50; i++) { // results in 2 shards at shard size 32
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -110,13 +115,15 @@ public class HollowWriteStateEngineTest {
 
         long v2 = producer.runCycle(ws -> {
             // 2x the data
-            for (int i=0;i<100;i++) {
+            for (int i = 0; i < 100; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -133,13 +140,15 @@ public class HollowWriteStateEngineTest {
 
         long v3 = producer.runCycle(ws -> {
             // remain at same num shards as 100 records
-            for (int i=0;i<99;i++) {
+            for (int i = 0; i < 99; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
 
@@ -156,6 +165,7 @@ public class HollowWriteStateEngineTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;

@@ -42,7 +42,7 @@ public class ProducerValidationTests {
     public void duplicateDetectionFailureTest() {
         duplicateDetectionFailureTest(new DuplicateDataDetectionValidator("TypeWithPrimaryKey"));
         duplicateDetectionFailureTest(
-                new DuplicateDataDetectionValidator("TypeWithPrimaryKey", new String[] {"id", "name"}));
+                new DuplicateDataDetectionValidator("TypeWithPrimaryKey", new String[]{"id", "name"}));
 
         duplicateDetectionFailureTest(new DuplicateDataDetectionValidator(TypeWithPrimaryKey.class));
         duplicateDetectionFailureTest(new DuplicateDataDetectionValidator(TypeWithPrimaryKey2.class));

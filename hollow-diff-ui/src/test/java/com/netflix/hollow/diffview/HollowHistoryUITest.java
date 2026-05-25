@@ -50,7 +50,7 @@ public class HollowHistoryUITest {
     }
 
     @Test
-    public void historyUsingOnlyFwdConsumer() throws Exception  {
+    public void historyUsingOnlyFwdConsumer() throws Exception {
         consumerFwd.triggerRefreshTo(1);    // snapshot
 
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, PORT_ACTUAL);
@@ -64,7 +64,7 @@ public class HollowHistoryUITest {
     }
 
     @Test
-    public void historyUsingFwdAndRevConsumer_onlyRevDeltasApplied() throws Exception  {
+    public void historyUsingFwdAndRevConsumer_onlyRevDeltasApplied() throws Exception {
         consumerFwd.triggerRefreshTo(5);
         consumerRev.triggerRefreshTo(5);
 
@@ -79,16 +79,16 @@ public class HollowHistoryUITest {
     }
 
     @Test
-    public void historyUsingFwdAndRevConsumer_bothFwdAndRevDeltasApplied_FwdFirst() throws Exception  {
+    public void historyUsingFwdAndRevConsumer_bothFwdAndRevDeltasApplied_FwdFirst() throws Exception {
         consumerFwd.triggerRefreshTo(3);
         consumerRev.triggerRefreshTo(3);
 
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, consumerRev, PORT_ACTUAL);
 
         consumerFwd.triggerRefreshTo(4);
-            consumerRev.triggerRefreshTo(2);
+        consumerRev.triggerRefreshTo(2);
         consumerFwd.triggerRefreshTo(5);
-            consumerRev.triggerRefreshTo(1);
+        consumerRev.triggerRefreshTo(1);
 
         hostUisIfPairtyCheckFails();
     }
@@ -101,13 +101,13 @@ public class HollowHistoryUITest {
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, consumerRev, PORT_ACTUAL);
 
         consumerFwd.triggerRefreshTo(4);
-            consumerRev.triggerRefreshTo(2);
+        consumerRev.triggerRefreshTo(2);
         consumerFwd.triggerRefreshTo(5);
         consumerFwd.triggerRefreshTo(4);
         consumerFwd.triggerRefreshTo(3);
         consumerFwd.triggerRefreshTo(4);
         consumerFwd.triggerRefreshTo(5);
-            consumerRev.triggerRefreshTo(1);
+        consumerRev.triggerRefreshTo(1);
 
         consumerExpected.triggerRefreshTo(4);
         consumerExpected.triggerRefreshTo(3);
@@ -118,16 +118,16 @@ public class HollowHistoryUITest {
     }
 
     @Test
-    public void historyUsingFwdAndRevConsumer_bothFwdAndRevDeltasApplied_RevFirst() throws Exception  {
+    public void historyUsingFwdAndRevConsumer_bothFwdAndRevDeltasApplied_RevFirst() throws Exception {
         consumerFwd.triggerRefreshTo(3);
         consumerRev.triggerRefreshTo(3);
 
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, consumerRev, PORT_ACTUAL);
 
         consumerRev.triggerRefreshTo(2);
-            consumerFwd.triggerRefreshTo(4);
+        consumerFwd.triggerRefreshTo(4);
         consumerRev.triggerRefreshTo(1);
-            consumerFwd.triggerRefreshTo(5);
+        consumerFwd.triggerRefreshTo(5);
 
         hostUisIfPairtyCheckFails();
     }
@@ -207,20 +207,20 @@ public class HollowHistoryUITest {
         hostUisIfPairtyCheckFails();
     }
 
-    @Test(expected=NullPointerException.class)
-    public void historyUsingFwdAndRevConsumer_noPastVersionsAvailableAtInit()  {
+    @Test(expected = NullPointerException.class)
+    public void historyUsingFwdAndRevConsumer_noPastVersionsAvailableAtInit() {
         // consumerFwd and consumerRev haven't incurred snapshot load yet
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, consumerRev, PORT_ACTUAL);
     }
 
-    @Test(expected=NullPointerException.class)
-    public void historyUsingFwdOnly_noPastVersionsAvailableAtInit()  {
+    @Test(expected = NullPointerException.class)
+    public void historyUsingFwdOnly_noPastVersionsAvailableAtInit() {
         // consumerFwd hasn't incurred snapshot load yet
         historyUIServerActual = new HollowHistoryUIServer(consumerFwd, PORT_ACTUAL);
     }
 
-    @Test(expected=UnsupportedOperationException.class)
-    public void historyUsingFwdAndRevConsumer_revConsumerMustBeInitialized() throws Exception  {
+    @Test(expected = UnsupportedOperationException.class)
+    public void historyUsingFwdAndRevConsumer_revConsumerMustBeInitialized() throws Exception {
 
         TestHollowConsumer consumerFwd = new TestHollowConsumer.Builder()
                 .withBlobRetriever(testBlobRetriever)
@@ -236,8 +236,8 @@ public class HollowHistoryUITest {
         consumerRev.triggerRefreshTo(5);
     }
 
-    @Test(expected=IllegalStateException.class)
-    public void historyUsingFwdAndRevConsumer_revAndFwdConsumersMustBeOnSameVersionAtInit()  {
+    @Test(expected = IllegalStateException.class)
+    public void historyUsingFwdAndRevConsumer_revAndFwdConsumersMustBeOnSameVersionAtInit() {
 
         TestHollowConsumer consumerFwd = new TestHollowConsumer.Builder()
                 .withBlobRetriever(testBlobRetriever)

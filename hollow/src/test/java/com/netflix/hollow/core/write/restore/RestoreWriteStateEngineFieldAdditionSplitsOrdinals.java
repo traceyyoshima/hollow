@@ -24,7 +24,9 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -149,7 +151,7 @@ public class RestoreWriteStateEngineFieldAdditionSplitsOrdinals extends Abstract
 
     @Override
     protected void initializeTypeStates() {
-        if(!afterRestoreWithNewSchemas) {
+        if (!afterRestoreWithNewSchemas) {
             writeStateEngine.addTypeState(new HollowObjectTypeWriteState(typeASchema));
             writeStateEngine.addTypeState(new HollowObjectTypeWriteState(typeBSchema_state1));
         } else {

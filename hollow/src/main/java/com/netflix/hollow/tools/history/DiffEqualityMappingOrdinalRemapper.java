@@ -19,6 +19,7 @@ package com.netflix.hollow.tools.history;
 import com.netflix.hollow.core.util.IntMap;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
 import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
+
 import java.util.HashMap;
 
 public class DiffEqualityMappingOrdinalRemapper implements OrdinalRemapper {
@@ -35,9 +36,9 @@ public class DiffEqualityMappingOrdinalRemapper implements OrdinalRemapper {
     public int getMappedOrdinal(String type, int originalOrdinal) {
         IntMap remapping = unmatchedOrdinalRemapping.get(type);
 
-        if(remapping != null) {
+        if (remapping != null) {
             int remappedOrdinal = remapping.get(originalOrdinal);
-            if(remappedOrdinal != -1)
+            if (remappedOrdinal != -1)
                 return remappedOrdinal;
         }
 
@@ -52,7 +53,7 @@ public class DiffEqualityMappingOrdinalRemapper implements OrdinalRemapper {
     @Override
     public void remapOrdinal(String type, int originalOrdinal, int mappedOrdinal) {
         IntMap remap = unmatchedOrdinalRemapping.get(type);
-        if(remap == null)
+        if (remap == null)
             throw new IllegalStateException("Must call hintUnmatchedOrdinalCount for type " + type + " before attempting to remap unmatched ordinals");
         remap.put(originalOrdinal, mappedOrdinal);
     }

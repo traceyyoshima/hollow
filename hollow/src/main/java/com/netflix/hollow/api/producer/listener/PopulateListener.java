@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.listener;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.Status;
+
 import java.time.Duration;
 
 /**
@@ -40,8 +41,8 @@ public interface PopulateListener extends HollowProducerEventListener {
      * Called once the populating task stage has finished successfully or failed.
      * Use {@link Status#getType()} to get status of the task.
      *
-     * @param status A value of {@code SUCCESS} indicates that all data was successfully populated.
-     * {@code FAIL} status indicates populating hollow with data failed.
+     * @param status  A value of {@code SUCCESS} indicates that all data was successfully populated.
+     *                {@code FAIL} status indicates populating hollow with data failed.
      * @param version current version of the cycle
      * @param elapsed Time taken to populate hollow.
      */

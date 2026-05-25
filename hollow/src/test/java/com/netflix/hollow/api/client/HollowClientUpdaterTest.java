@@ -45,6 +45,7 @@ import com.netflix.hollow.test.HollowWriteStateEngineBuilder;
 import com.netflix.hollow.test.consumer.TestBlob;
 import com.netflix.hollow.test.consumer.TestBlobRetriever;
 import com.netflix.hollow.test.consumer.TestHollowConsumer;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -57,6 +58,7 @@ import java.util.logging.Level;
 import java.util.logging.LogManager;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -90,7 +92,7 @@ public class HollowClientUpdaterTest {
         when(updatePlanBlobVerifier.announcementVerificationEnabled()).thenReturn(false);
         MemoryMode memoryMode = MemoryMode.ON_HEAP;
 
-        subject = new HollowClientUpdater(retriever, emptyList(), apiFactory, snapshotConfig,null, memoryMode,
+        subject = new HollowClientUpdater(retriever, emptyList(), apiFactory, snapshotConfig, null, memoryMode,
                 objectLongevityConfig, objectLongevityDetector, metrics, null, updatePlanBlobVerifier);
     }
 
@@ -221,7 +223,7 @@ public class HollowClientUpdaterTest {
         when(snapshotConfig.allowDoubleSnapshot()).thenReturn(false);
 
         try {
-            subject.updateTo(new HollowConsumer.VersionInfo(v1+1, Optional.empty(), Optional.empty(), Optional.of(true)));
+            subject.updateTo(new HollowConsumer.VersionInfo(v1 + 1, Optional.empty(), Optional.empty(), Optional.of(true)));
             fail(); // expected to throw
         } catch (Exception e) {
             assertTrue(e instanceof IllegalArgumentException);
@@ -241,7 +243,7 @@ public class HollowClientUpdaterTest {
         when(announcementWatcher.getVersionAnnouncementStatus(anyLong())).thenReturn(HollowConsumer.AnnouncementStatus.ANNOUNCED);
         when(snapshotConfig.allowDoubleSnapshot()).thenReturn(false);
 
-        subject.updateTo(new HollowConsumer.VersionInfo(v1+1, Optional.empty(), Optional.empty(), Optional.of(true)));
+        subject.updateTo(new HollowConsumer.VersionInfo(v1 + 1, Optional.empty(), Optional.empty(), Optional.of(true)));
         assertTrue(subject.getInitialLoad().isDone());
     }
 
@@ -251,19 +253,19 @@ public class HollowClientUpdaterTest {
         HollowConsumer.Blob blob1 = fakeSnapshotBlob();
         HollowConsumer.Blob blob2 = fakeSnapshotBlob();
 
-        when(blob1.getToVersion()).thenReturn(v1+1);
+        when(blob1.getToVersion()).thenReturn(v1 + 1);
         when(blob2.getToVersion()).thenReturn(v1);
 
         when(retriever.retrieveSnapshotBlob(anyLong())).thenReturn(blob1).thenReturn(blob2);
         when(updatePlanBlobVerifier.announcementVerificationEnabled()).thenReturn(true);
         when(updatePlanBlobVerifier.announcementVerificationMaxLookback()).thenReturn(1);
         when(updatePlanBlobVerifier.announcementWatcher()).thenReturn(announcementWatcher);
-        when(announcementWatcher.getVersionAnnouncementStatus(eq(v1+1))).thenReturn(HollowConsumer.AnnouncementStatus.NOT_ANNOUNCED);
+        when(announcementWatcher.getVersionAnnouncementStatus(eq(v1 + 1))).thenReturn(HollowConsumer.AnnouncementStatus.NOT_ANNOUNCED);
         when(announcementWatcher.getVersionAnnouncementStatus(eq(v1))).thenReturn(HollowConsumer.AnnouncementStatus.ANNOUNCED);
         when(snapshotConfig.allowDoubleSnapshot()).thenReturn(false);
 
         when(updatePlanBlobVerifier.announcementVerificationMaxLookback()).thenReturn(2);
-        subject.updateTo(new HollowConsumer.VersionInfo(v1+2, Optional.empty(), Optional.empty(), Optional.of(true)));
+        subject.updateTo(new HollowConsumer.VersionInfo(v1 + 2, Optional.empty(), Optional.empty(), Optional.of(true)));
         assertTrue(subject.getInitialLoad().isDone());
 
     }
@@ -281,7 +283,7 @@ public class HollowClientUpdaterTest {
         when(announcementWatcher.getVersionAnnouncementStatus(anyLong())).thenReturn(HollowConsumer.AnnouncementStatus.NOT_ANNOUNCED);
         when(snapshotConfig.allowDoubleSnapshot()).thenReturn(false);
 
-        subject.updateTo(new HollowConsumer.VersionInfo(v1+1, Optional.empty(), Optional.empty(), Optional.empty()));
+        subject.updateTo(new HollowConsumer.VersionInfo(v1 + 1, Optional.empty(), Optional.empty(), Optional.empty()));
         assertTrue(subject.getInitialLoad().isDone());
     }
 
@@ -312,7 +314,7 @@ public class HollowClientUpdaterTest {
         when(announcementWatcher.getVersionAnnouncementStatus(anyLong())).thenReturn(HollowConsumer.AnnouncementStatus.UNKNOWN);
         when(snapshotConfig.allowDoubleSnapshot()).thenReturn(true);
 
-        subject.updateTo(v1+1);
+        subject.updateTo(v1 + 1);
         assertTrue(subject.getInitialLoad().isDone());
     }
 
@@ -322,7 +324,7 @@ public class HollowClientUpdaterTest {
         HashMap<String, String> annData = new HashMap<>();
         try {
             subject.updateTo(new HollowConsumer.VersionInfo(pinnedVersion, Optional.of(annData), Optional.of(Boolean.TRUE)));
-        } catch(Throwable ex) {
+        } catch (Throwable ex) {
             // do nothing
         }
     }
@@ -331,7 +333,9 @@ public class HollowClientUpdaterTest {
     public void testDoubleSnapshotOnSchemaChange() throws Exception {
         HollowWriteStateEngine stateEngine = new HollowWriteStateEngine();
         TestHollowConsumer testHollowConsumer = schemaChangeSubject(stateEngine, true, false, true, true);
-        Map<String, String> v2Metadata = new HashMap<String, String>() {{ put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash()); }};
+        Map<String, String> v2Metadata = new HashMap<String, String>() {{
+            put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash());
+        }};
         testHollowConsumer.triggerRefreshTo(new HollowConsumer.VersionInfo(2, Optional.of(v2Metadata), Optional.empty()));
     }
 
@@ -339,7 +343,9 @@ public class HollowClientUpdaterTest {
     public void testDoubleSnapshotOnSchemaChange_flagDisabled() throws Exception {
         HollowWriteStateEngine stateEngine = new HollowWriteStateEngine();
         TestHollowConsumer testHollowConsumer = schemaChangeSubject(stateEngine, false, true, false, true);
-        Map<String, String> v2Metadata = new HashMap<String, String>() {{ put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash()); }};
+        Map<String, String> v2Metadata = new HashMap<String, String>() {{
+            put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash());
+        }};
         testHollowConsumer.triggerRefreshTo(new HollowConsumer.VersionInfo(2, Optional.of(v2Metadata), Optional.empty()));
     }
 
@@ -382,7 +388,9 @@ public class HollowClientUpdaterTest {
 
         HollowWriteStateEngine stateEngine = new HollowWriteStateEngine();
         TestHollowConsumer testHollowConsumer = schemaChangeSubject(stateEngine, true, true, false, false);
-        Map<String, String> v2Metadata = new HashMap<String, String>() {{ put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash()); }};
+        Map<String, String> v2Metadata = new HashMap<String, String>() {{
+            put(HollowStateEngine.HEADER_TAG_SCHEMA_HASH, (new HollowSchemaHash(stateEngine)).getHash());
+        }};
         testHollowConsumer.triggerRefreshTo(new HollowConsumer.VersionInfo(2, Optional.of(v2Metadata), Optional.empty()));
 
         assertTrue("Warning should be logged", logHandler.isContains());
@@ -407,10 +415,12 @@ public class HollowClientUpdaterTest {
             public boolean allowDoubleSnapshot() {
                 return allowDoubleSnapshots;
             }
+
             @Override
             public int maxDeltasBeforeDoubleSnapshot() {
                 return 32;
             }
+
             @Override
             public boolean doubleSnapshotOnSchemaChange() {
                 return doubleSnapshotOnSchemaChange;
@@ -425,6 +435,7 @@ public class HollowClientUpdaterTest {
 
         class AssertNoDeltas extends HollowConsumer.AbstractRefreshListener {
             private boolean initialLoad = true;
+
             @Override
             public void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
                 if (!initialLoad && failIfDoubleSnapshot) {
@@ -432,6 +443,7 @@ public class HollowClientUpdaterTest {
                 }
                 initialLoad = false;
             }
+
             @Override
             public void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
                 if (failIfDelta) {
@@ -445,7 +457,7 @@ public class HollowClientUpdaterTest {
         ByteArrayOutputStream baos_v1 = new ByteArrayOutputStream();
         HollowBlobWriter writer = new HollowBlobWriter(stateEngine);
         writer.writeSnapshot(baos_v1);
-        testBlobRetriever.addSnapshot(1, new TestBlob(1,new ByteArrayInputStream(baos_v1.toByteArray())));
+        testBlobRetriever.addSnapshot(1, new TestBlob(1, new ByteArrayInputStream(baos_v1.toByteArray())));
         TestHollowConsumer testHollowConsumer = (new TestHollowConsumer.Builder())
                 .withBlobRetriever(testBlobRetriever)
                 .withDoubleSnapshotConfig(supportsSchemaChange)
@@ -468,7 +480,7 @@ public class HollowClientUpdaterTest {
         writer.writeSnapshot(baos_v2);
         writer.writeDelta(baos_v1_to_v2);
         writer.writeReverseDelta(baos_v2_to_v1);
-        testBlobRetriever.addSnapshot(2, new TestBlob(2,new ByteArrayInputStream(baos_v2.toByteArray())));
+        testBlobRetriever.addSnapshot(2, new TestBlob(2, new ByteArrayInputStream(baos_v2.toByteArray())));
         testBlobRetriever.addDelta(1, new TestBlob(1, 2, new ByteArrayInputStream(baos_v1_to_v2.toByteArray())));
         testBlobRetriever.addReverseDelta(2, new TestBlob(2, 1, new ByteArrayInputStream(baos_v2_to_v1.toByteArray())));
 
@@ -500,9 +512,11 @@ public class HollowClientUpdaterTest {
                 }
             }
         }
+
         @Override
         public void flush() {
         }
+
         @Override
         public void close() throws SecurityException {
         }

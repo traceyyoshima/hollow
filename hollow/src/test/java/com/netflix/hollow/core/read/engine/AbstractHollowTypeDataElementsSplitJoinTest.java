@@ -34,7 +34,7 @@ public class AbstractHollowTypeDataElementsSplitJoinTest extends AbstractStateEn
     protected void populateWriteStateEngine(HollowWriteStateEngine writeStateEngine, HollowObjectSchema schema,
                                             int numRecords) {
         HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
-        for(int i=0;i<numRecords;i++) {
+        for (int i = 0; i < numRecords; i++) {
             rec.reset();
             rec.setLong("longField", i);
             rec.setString("stringField", "Value" + i);
@@ -53,7 +53,7 @@ public class AbstractHollowTypeDataElementsSplitJoinTest extends AbstractStateEn
     protected void populateWriteStateEngine(HollowWriteStateEngine writeStateEngine, HollowObjectSchema schema,
                                             int[] recordIds) {
         HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
-        for(int recordId : recordIds) {
+        for (int recordId : recordIds) {
             rec.reset();
             rec.setLong("longField", recordId);
             rec.setString("stringField", "Value" + recordId);

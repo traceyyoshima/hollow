@@ -20,14 +20,15 @@ import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
+
 import java.util.Collections;
 import java.util.List;
 
 /**
  * Counting nodes are used by the HollowDiff to count and aggregate changes for specific record types in a data model.
- * 
+ * <p>
  * This type of counting node is applicable to types which are missing.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowDiffMissingCountingNode extends HollowDiffCountingNode {
@@ -39,13 +40,18 @@ public class HollowDiffMissingCountingNode extends HollowDiffCountingNode {
     }
 
     @Override
-    public void prepare(int topLevelFromOrdinal, int topLevelToOrdinal) { }
+    public void prepare(int topLevelFromOrdinal, int topLevelToOrdinal) {
+    }
 
     @Override
-    public int traverseDiffs(IntList fromOrdinals, IntList toOrdinals) { return 0; }
+    public int traverseDiffs(IntList fromOrdinals, IntList toOrdinals) {
+        return 0;
+    }
 
     @Override
-    public int traverseMissingFields(IntList fromOrdinals, IntList toOrdinals) { return 0; }
+    public int traverseMissingFields(IntList fromOrdinals, IntList toOrdinals) {
+        return 0;
+    }
 
     @Override
     public List<HollowFieldDiff> getFieldDiffs() {

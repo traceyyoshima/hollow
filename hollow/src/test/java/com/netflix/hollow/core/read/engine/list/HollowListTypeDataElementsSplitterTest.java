@@ -3,6 +3,7 @@ package com.netflix.hollow.core.read.engine.list;
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -11,7 +12,7 @@ public class HollowListTypeDataElementsSplitterTest extends AbstractHollowListTy
     @Test
     public void testSplit() throws IOException {
 
-        int[][] listContents = new int[][] {
+        int[][] listContents = new int[][]{
                 {1, 2, 3},
                 {2, 3},
                 {0, 4}

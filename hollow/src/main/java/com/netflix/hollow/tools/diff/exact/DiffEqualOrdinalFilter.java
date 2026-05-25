@@ -18,6 +18,7 @@ package com.netflix.hollow.tools.diff.exact;
 
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.util.IntList;
+
 import java.util.Arrays;
 
 /**
@@ -53,7 +54,7 @@ public class DiffEqualOrdinalFilter {
         unmatchedToOrdinals.clear();
 
         int hashSize = 1 << (32 - Integer.numberOfLeadingZeros((fromOrdinals.size() * 2) - 1));
-        if(hashedIdentityOrdinals.length < hashSize) {
+        if (hashedIdentityOrdinals.length < hashSize) {
             hashedIdentityOrdinals = new int[hashSize];
             hashedIdentityOrdinalsCounts = new int[hashSize];
             matchedOrdinalsCounts = new int[hashSize];
@@ -63,13 +64,13 @@ public class DiffEqualOrdinalFilter {
         Arrays.fill(hashedIdentityOrdinalsCounts, 0);
         Arrays.fill(matchedOrdinalsCounts, 0);
 
-        for(int i=0;i<fromOrdinals.size();i++) {
+        for (int i = 0; i < fromOrdinals.size(); i++) {
             int identity = equalOrdinalMap.getIdentityFromOrdinal(fromOrdinals.get(i));
-            if(identity != -1) {
+            if (identity != -1) {
                 int hashCode = HashCodes.hashInt(identity);
                 int bucket = hashCode & (hashedIdentityOrdinals.length - 1);
 
-                while(hashedIdentityOrdinals[bucket] != -1 && hashedIdentityOrdinals[bucket] != identity) {
+                while (hashedIdentityOrdinals[bucket] != -1 && hashedIdentityOrdinals[bucket] != identity) {
                     bucket = (bucket + 1) & (hashedIdentityOrdinals.length - 1);
                 }
 
@@ -78,17 +79,17 @@ public class DiffEqualOrdinalFilter {
             }
         }
 
-        for(int i=0;i<toOrdinals.size();i++) {
+        for (int i = 0; i < toOrdinals.size(); i++) {
             int identity = equalOrdinalMap.getIdentityToOrdinal(toOrdinals.get(i));
-            if(identity != -1) {
+            if (identity != -1) {
                 int hashCode = HashCodes.hashInt(identity);
                 int bucket = hashCode & (hashedIdentityOrdinals.length - 1);
 
-                while(hashedIdentityOrdinals[bucket] != -1 && hashedIdentityOrdinals[bucket] != identity) {
+                while (hashedIdentityOrdinals[bucket] != -1 && hashedIdentityOrdinals[bucket] != identity) {
                     bucket = (bucket + 1) & (hashedIdentityOrdinals.length - 1);
                 }
 
-                if(hashedIdentityOrdinals[bucket] == identity && matchedOrdinalsCounts[bucket] < hashedIdentityOrdinalsCounts[bucket]) {
+                if (hashedIdentityOrdinals[bucket] == identity && matchedOrdinalsCounts[bucket] < hashedIdentityOrdinalsCounts[bucket]) {
                     matchedOrdinalsCounts[bucket]++;
                     matchedToOrdinals.add(toOrdinals.get(i));
                 } else {
@@ -99,17 +100,17 @@ public class DiffEqualOrdinalFilter {
             }
         }
 
-        for(int i=0;i<fromOrdinals.size();i++) {
+        for (int i = 0; i < fromOrdinals.size(); i++) {
             int identity = equalOrdinalMap.getIdentityFromOrdinal(fromOrdinals.get(i));
-            if(identity != -1) {
+            if (identity != -1) {
                 int hashCode = HashCodes.hashInt(identity);
                 int bucket = hashCode & (hashedIdentityOrdinals.length - 1);
 
-                while(hashedIdentityOrdinals[bucket] != identity) {
+                while (hashedIdentityOrdinals[bucket] != identity) {
                     bucket = (bucket + 1) & (hashedIdentityOrdinals.length - 1);
                 }
 
-                if(matchedOrdinalsCounts[bucket] > 0) {
+                if (matchedOrdinalsCounts[bucket] > 0) {
                     matchedOrdinalsCounts[bucket]--;
                     matchedFromOrdinals.add(fromOrdinals.get(i));
                 } else {

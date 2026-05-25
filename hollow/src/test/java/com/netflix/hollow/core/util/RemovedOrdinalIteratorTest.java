@@ -17,6 +17,7 @@
 package com.netflix.hollow.core.util;
 
 import java.util.BitSet;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -46,7 +47,7 @@ public class RemovedOrdinalIteratorTest {
 
     private static BitSet bitSet(int... setBits) {
         BitSet bitSet = new BitSet();
-        for(int bit : setBits) {
+        for (int bit : setBits) {
             bitSet.set(bit);
         }
         return bitSet;

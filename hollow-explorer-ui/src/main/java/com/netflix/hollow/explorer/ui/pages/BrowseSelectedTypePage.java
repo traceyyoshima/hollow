@@ -37,12 +37,14 @@ import com.netflix.hollow.tools.stringifier.HollowRecordStringifier;
 import com.netflix.hollow.tools.stringifier.HollowStringifier;
 import com.netflix.hollow.ui.HollowUISession;
 import com.netflix.hollow.ui.HtmlEscapingWriter;
+
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class BrowseSelectedTypePage extends HollowExplorerPage {
@@ -55,51 +57,51 @@ public class BrowseSelectedTypePage extends HollowExplorerPage {
     @Override
     protected void setUpContext(HttpServletRequest req, HollowUISession session, VelocityContext ctx) {
         HollowTypeReadState typeState = getTypeState(req);
-        
+
         int page = req.getParameter("page") == null ? 0 : Integer.parseInt(req.getParameter("page"));
         int pageSize = req.getParameter("pageSize") == null ? 20 : Integer.parseInt(req.getParameter("pageSize"));
         int startRec = page * pageSize;
-        
+
         String displayFormat = "json".equals(req.getParameter("display")) ? "json" : "text";
-        
+
         BitSet selectedOrdinals = typeState.getPopulatedOrdinals();
 
-        if("true".equals(req.getParameter("clearQuery")))
+        if ("true".equals(req.getParameter("clearQuery")))
             session.clearAttribute(SESSION_ATTR_QUERY_RESULT);
 
-        if(session.getAttribute(SESSION_ATTR_QUERY_RESULT) != null) {
+        if (session.getAttribute(SESSION_ATTR_QUERY_RESULT) != null) {
             QueryResult queryResult =
-                (QueryResult) session.getAttribute(SESSION_ATTR_QUERY_RESULT);
+                    (QueryResult) session.getAttribute(SESSION_ATTR_QUERY_RESULT);
             queryResult.recalculateIfNotCurrent(ui.getStateEngine());
-            
+
             selectedOrdinals = queryResult.getQueryMatches().get(typeState.getSchema().getName());
-            if(selectedOrdinals == null)
+            if (selectedOrdinals == null)
                 selectedOrdinals = new BitSet();
-            
+
             ctx.put("filteredByQuery", queryResult.getQueryDisplayString());
         }
-        
+
         int currentOrdinal = selectedOrdinals.nextSetBit(0);
-        for(int i=0;i<startRec;i++) {
-            currentOrdinal = selectedOrdinals.nextSetBit(currentOrdinal+1);
+        for (int i = 0; i < startRec; i++) {
+            currentOrdinal = selectedOrdinals.nextSetBit(currentOrdinal + 1);
         }
-        
+
         PrimaryKey primaryKey = getPrimaryKey(typeState.getSchema());
         int fieldPathIndexes[][] = getFieldPathIndexes(ui.getStateEngine(), primaryKey);
-        
+
         List<TypeKey> keys = new ArrayList<>(pageSize);
-        
-        for(int i = 0; i < pageSize && currentOrdinal != ORDINAL_NONE; i ++) {
+
+        for (int i = 0; i < pageSize && currentOrdinal != ORDINAL_NONE; i++) {
             keys.add(getKey(startRec + i, typeState, currentOrdinal, fieldPathIndexes));
             currentOrdinal = selectedOrdinals.nextSetBit(currentOrdinal + 1);
         }
 
-        
+
         String key = req.getParameter("key") == null ? "" : req.getParameter("key");
         Object parsedKey[] = null;
         try {
             parsedKey = parseKey(ui.getStateEngine(), primaryKey, key);
-        } catch(Exception e) {
+        } catch (Exception e) {
             key = "";
         }
 
@@ -136,9 +138,9 @@ public class BrowseSelectedTypePage extends HollowExplorerPage {
                 htmlEscapingWriter.append("ERROR: Key " + key + " was not found!");
             } else if (ordinal != null && !ordinal.equals(ORDINAL_NONE)) {
                 HollowStringifier stringifier = "json".equals(req.getParameter("display"))
-                    ? new HollowRecordJsonStringifier(true, true, true) : new HollowRecordStringifier(false, false, true, true);
+                        ? new HollowRecordJsonStringifier(true, true, true) : new HollowRecordStringifier(false, false, true, true);
                 stringifier.stringify(htmlEscapingWriter, ui.getStateEngine(),
-                    getTypeState(req).getSchema().getName(), ordinal);
+                        getTypeState(req).getSchema().getName(), ordinal);
             }
         } catch (IOException e) {
             throw new RuntimeException("Error streaming response", e);
@@ -147,22 +149,22 @@ public class BrowseSelectedTypePage extends HollowExplorerPage {
     }
 
     private TypeKey getKey(int recordIdx, HollowTypeReadState typeState, int ordinal, int[][] fieldPathIndexes) {
-        if(fieldPathIndexes != null) {
+        if (fieldPathIndexes != null) {
             StringBuilder keyBuilder = new StringBuilder();
             StringBuilder delimiterEscapedKeyBuilder = new StringBuilder();
 
-            HollowObjectTypeReadState objState = (HollowObjectTypeReadState)typeState;
+            HollowObjectTypeReadState objState = (HollowObjectTypeReadState) typeState;
 
-            for(int i=0;i<fieldPathIndexes.length;i++) {
+            for (int i = 0; i < fieldPathIndexes.length; i++) {
                 int curOrdinal = ordinal;
                 HollowObjectTypeReadState curState = objState;
 
-                for(int j=0;j<fieldPathIndexes[i].length - 1;j++) {
+                for (int j = 0; j < fieldPathIndexes[i].length - 1; j++) {
                     curOrdinal = curState.readOrdinal(curOrdinal, fieldPathIndexes[i][j]);
                     curState = (HollowObjectTypeReadState) curState.getSchema().getReferencedTypeState(fieldPathIndexes[i][j]);
                 }
 
-                if(i > 0) {
+                if (i > 0) {
                     keyBuilder.append(MULTI_FIELD_KEY_DELIMITER);
                     delimiterEscapedKeyBuilder.append(MULTI_FIELD_KEY_DELIMITER);
                 }

@@ -25,7 +25,8 @@ public final class Versions {
     static final String PRETTY_VERSION_NONE = "none";
     static final String PRETTY_VERSION_LATEST = "latest";
 
-    private Versions() {}
+    private Versions() {
+    }
 
     public static String prettyVersion(long version) {
         if (version == VERSION_NONE) {

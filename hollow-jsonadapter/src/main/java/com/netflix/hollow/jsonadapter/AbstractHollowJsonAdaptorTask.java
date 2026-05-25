@@ -15,11 +15,13 @@
  *
  */
 package com.netflix.hollow.jsonadapter;
+
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.jsonadapter.chunker.JsonArrayChunker;
 import com.netflix.hollow.jsonadapter.field.FieldProcessor;
+
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -29,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
-
 
 
 public abstract class AbstractHollowJsonAdaptorTask {
@@ -49,7 +50,7 @@ public abstract class AbstractHollowJsonAdaptorTask {
     public AbstractHollowJsonAdaptorTask(String typeName, String actionName) {
         this.typeName = typeName;
         this.actionName = actionName;
-        this.fieldProcessors = new HashMap<String, Map<String,FieldProcessor>>();
+        this.fieldProcessors = new HashMap<String, Map<String, FieldProcessor>>();
     }
 
     public String getTypeName() {
@@ -59,7 +60,7 @@ public abstract class AbstractHollowJsonAdaptorTask {
     public void addFieldProcessor(FieldProcessor... processors) {
         for (FieldProcessor p : processors) {
             Map<String, FieldProcessor> entityFieldProcessors = fieldProcessors.get(p.getEntityName());
-            if(entityFieldProcessors == null) {
+            if (entityFieldProcessors == null) {
                 entityFieldProcessors = new HashMap<String, FieldProcessor>();
                 fieldProcessors.put(p.getEntityName(), entityFieldProcessors);
             }
@@ -70,7 +71,7 @@ public abstract class AbstractHollowJsonAdaptorTask {
 
     public FieldProcessor getFieldProcessor(String entityName, String fieldName) {
         Map<String, FieldProcessor> entityFieldProcessors = fieldProcessors.get(entityName);
-        if(entityFieldProcessors == null)
+        if (entityFieldProcessors == null)
             return null;
         return entityFieldProcessors.get(fieldName);
     }
@@ -79,7 +80,7 @@ public abstract class AbstractHollowJsonAdaptorTask {
         processFile(new FileReader(f), maxSample);
     }
 
-    ///TODO: Many parse failures can cause out of memory errors.
+    /// TODO: Many parse failures can cause out of memory errors.
     protected void processFile(Reader r, int maxSample) throws Exception {
         JsonArrayChunker chunker = new JsonArrayChunker(r, executor);
         chunker.initialize();
@@ -87,7 +88,7 @@ public abstract class AbstractHollowJsonAdaptorTask {
         int counter = 0;
 
         Reader jsonObj = chunker.nextChunk();
-        while(jsonObj != null && counter < maxSample) {
+        while (jsonObj != null && counter < maxSample) {
 
             final Reader currentObject = jsonObj;
 
@@ -97,13 +98,13 @@ public abstract class AbstractHollowJsonAdaptorTask {
                         JsonFactory factory = new JsonFactory();
                         JsonParser parser = factory.createParser(currentObject);
                         processRecord(parser);
-                    } catch(Exception e){
+                    } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
                 }
             });
 
-            while(executor.getQueue().size() > maxWorkQueue) {
+            while (executor.getQueue().size() > maxWorkQueue) {
                 Thread.sleep(5);
             }
 

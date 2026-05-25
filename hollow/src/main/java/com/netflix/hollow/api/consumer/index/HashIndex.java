@@ -18,6 +18,7 @@ package com.netflix.hollow.api.consumer.index;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.api.objects.HollowRecord;
+
 import java.util.Objects;
 
 /**
@@ -62,7 +63,7 @@ public class HashIndex<T extends HollowRecord, Q> extends HashIndexSelect<T, T, 
      *
      * @param consumer the consumer containing instances of the given root type
      * @param rootType the root type to match and select from
-     * @param <T> the root type
+     * @param <T>      the root type
      * @return a builder
      */
     public static <T extends HollowRecord> Builder<T> from(HollowConsumer consumer, Class<T> rootType) {
@@ -90,10 +91,10 @@ public class HashIndex<T extends HollowRecord, Q> extends HashIndexSelect<T, T, 
          * {@link FieldPath} annotated fields or methods on the given query type.
          *
          * @param queryType the query type
-         * @param <Q> the query type
+         * @param <Q>       the query type
          * @return a {@code HashIndex}
          * @throws IllegalArgumentException if the query type declares one or more invalid field paths
-         * or invalid types given resolution of corresponding field paths
+         *                                  or invalid types given resolution of corresponding field paths
          */
         public <Q> HashIndex<T, Q> usingBean(Class<Q> queryType) {
             Objects.requireNonNull(queryType);
@@ -105,11 +106,11 @@ public class HashIndex<T extends HollowRecord, Q> extends HashIndexSelect<T, T, 
          *
          * @param queryFieldPath the query field path
          * @param queryFieldType the query type
-         * @param <Q> the query type
+         * @param <Q>            the query type
          * @return a {@code HashIndex}
          * @throws IllegalArgumentException if the query field path is empty or invalid
          * @throws IllegalArgumentException if the query field type is invalid given resolution of the
-         * query field path
+         *                                  query field path
          */
         public <Q> HashIndex<T, Q> usingPath(String queryFieldPath, Class<Q> queryFieldType) {
             Objects.requireNonNull(queryFieldPath);
@@ -125,8 +126,8 @@ public class HashIndex<T extends HollowRecord, Q> extends HashIndexSelect<T, T, 
          *
          * @param selectFieldPath the select field path
          * @param selectFieldType the select, and result, field type associated with the
-         * resolved select field path
-         * @param <S> the select type
+         *                        resolved select field path
+         * @param <S>             the select type
          * @return a builder of a {@link HashIndexSelect}
          */
         public <S extends HollowRecord> BuilderWithSelect<T, S> selectField(

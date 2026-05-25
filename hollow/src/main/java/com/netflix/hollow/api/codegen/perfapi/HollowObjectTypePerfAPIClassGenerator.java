@@ -36,7 +36,7 @@ class HollowObjectTypePerfAPIClassGenerator {
 
     /**
      * @deprecated This constructor does not allow specifying a {@link HollowDataset}.
-     *             Use {@link #HollowObjectTypePerfAPIClassGenerator(HollowObjectSchema, String, Set, HollowDataset)} instead.
+     * Use {@link #HollowObjectTypePerfAPIClassGenerator(HollowObjectSchema, String, Set, HollowDataset)} instead.
      */
     @Deprecated
     public HollowObjectTypePerfAPIClassGenerator(HollowObjectSchema schema, String packageName, Set<String> checkFieldExistsMethods) {
@@ -67,11 +67,11 @@ class HollowObjectTypePerfAPIClassGenerator {
 
         builder.append("    public static final String fieldNames[] = { ");
         int addedFields = 0;
-        for(int i=0;i<schema.numFields();i++) {
+        for (int i = 0; i < schema.numFields(); i++) {
             if (dataset != null && schema.getFieldType(i) == HollowObjectSchema.FieldType.REFERENCE && !includeType(schema.getReferencedType(i), dataset)) {
                 continue;
             }
-            if(addedFields > 0) {
+            if (addedFields > 0) {
                 builder.append(", ");
             }
             fieldPositions.add(i);
@@ -85,7 +85,7 @@ class HollowObjectTypePerfAPIClassGenerator {
         builder.append("        super(dataAccess, typeName, api, fieldNames);\n");
         builder.append("    }\n\n");
 
-        for(int i=0;i<fieldPositions.size();i++) {
+        for (int i = 0; i < fieldPositions.size(); i++) {
             int position = fieldPositions.get(i);
             String fieldName = schema.getFieldName(position);
             FieldType fieldType = schema.getFieldType(position);
@@ -100,15 +100,15 @@ class HollowObjectTypePerfAPIClassGenerator {
 
     public void appendFieldMethod(StringBuilder builder, FieldType fieldType, String fieldName, int fieldIdx, String referencedType) {
         String type = fieldType.name();
-        if(fieldType == FieldType.REFERENCE)
+        if (fieldType == FieldType.REFERENCE)
             type += " (" + referencedType + ")";
 
         builder.append("    /**\n" +
-                "     * <i>"+schema.getName() + "." + fieldName +"</i><br/>\n" +
+                "     * <i>" + schema.getName() + "." + fieldName + "</i><br/>\n" +
                 "     * <b>" + type + "</b>\n" +
                 "     */\n");
 
-        switch(fieldType) {
+        switch (fieldType) {
             case INT:
                 builder.append("    public int get" + HollowCodeGenerationUtils.upperFirstChar(fieldName) + "(long ref) {\n");
                 builder.append("        if(fieldIdx[" + fieldIdx + "] == -1)\n");
@@ -215,7 +215,7 @@ class HollowObjectTypePerfAPIClassGenerator {
                 break;
         }
 
-        if(checkFieldExistsMethods.contains(schema.getName() + "." + fieldName)) {
+        if (checkFieldExistsMethods.contains(schema.getName() + "." + fieldName)) {
             builder.append("    public boolean " + fieldName + "FieldExists() {\n");
             builder.append("        return fieldIdx[" + fieldIdx + "] != -1;\n");
             builder.append("    }\n\n");

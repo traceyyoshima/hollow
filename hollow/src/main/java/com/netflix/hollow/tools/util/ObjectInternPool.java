@@ -5,6 +5,7 @@ import com.netflix.hollow.core.memory.ByteDataArray;
 import com.netflix.hollow.core.memory.ByteData;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.util.HashSet;
 import java.util.Optional;
 
@@ -22,7 +23,7 @@ public class ObjectInternPool {
     }
 
     public void prepareForRead() {
-        if(!isReadyToRead) {
+        if (!isReadyToRead) {
             ordinalMap.prepareForWrite();
         }
         ordinalsInCycle.clear();
@@ -85,37 +86,37 @@ public class ObjectInternPool {
         ByteData byteData = ordinalMap.getByteData().getUnderlyingArray();
         int length = VarInt.readVInt(byteData, pointer);
         byte[] bytes = new byte[length];
-        for(int i=0;i<length;i++) {
-            bytes[i] = byteData.get(pointer+1+i);
+        for (int i = 0; i < length; i++) {
+            bytes[i] = byteData.get(pointer + 1 + i);
         }
         return new String(bytes);
     }
 
     public int writeAndGetOrdinal(Object objectToIntern) {
         ByteDataArray buf = new ByteDataArray();
-        if(objectToIntern==null) {
+        if (objectToIntern == null) {
             throw new IllegalArgumentException("Cannot intern null objects");
         }
         isReadyToRead = false;
 
-        if(objectToIntern instanceof Float) {
+        if (objectToIntern instanceof Float) {
             int intBits = Float.floatToIntBits((Float) objectToIntern);
             VarInt.writeVInt(buf, intBits);
-        } else if(objectToIntern instanceof Double) {
+        } else if (objectToIntern instanceof Double) {
             long longBits = Double.doubleToLongBits((Double) objectToIntern);
             VarInt.writeVLong(buf, longBits);
-        } else if(objectToIntern instanceof Integer) {
+        } else if (objectToIntern instanceof Integer) {
             int intBits = (int) objectToIntern;
             VarInt.writeVInt(buf, intBits);
-        } else if(objectToIntern instanceof Long) {
+        } else if (objectToIntern instanceof Long) {
             long longBits = (long) objectToIntern;
             VarInt.writeVLong(buf, longBits);
-        } else if(objectToIntern instanceof String) {
+        } else if (objectToIntern instanceof String) {
             VarInt.writeVInt(buf, ((String) objectToIntern).length());
             for (byte b : ((String) objectToIntern).getBytes()) {
                 buf.write(b);
             }
-        } else if(objectToIntern instanceof Boolean) {
+        } else if (objectToIntern instanceof Boolean) {
             int valToWrite = (boolean) objectToIntern ? 1 : 0;
             VarInt.writeVInt(buf, valToWrite);
         } else {

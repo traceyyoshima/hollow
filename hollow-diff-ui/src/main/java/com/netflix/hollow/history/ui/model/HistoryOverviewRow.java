@@ -17,6 +17,7 @@
 package com.netflix.hollow.history.ui.model;
 
 import com.netflix.hollow.history.ui.pages.HistoryOverviewPage.ChangeBreakdown;
+
 import java.util.Map;
 
 public class HistoryOverviewRow {

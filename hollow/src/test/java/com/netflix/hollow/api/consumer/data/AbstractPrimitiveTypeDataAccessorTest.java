@@ -18,8 +18,10 @@ package com.netflix.hollow.api.consumer.data;
 import com.netflix.hollow.core.AbstractStateEngineTest;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.util.Collection;
 import java.util.List;
+
 import org.junit.Assert;
 
 public abstract class AbstractPrimitiveTypeDataAccessorTest<T> extends AbstractStateEngineTest {

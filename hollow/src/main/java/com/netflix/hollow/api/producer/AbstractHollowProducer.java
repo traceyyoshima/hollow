@@ -51,6 +51,7 @@ import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
@@ -133,6 +134,7 @@ abstract class AbstractHollowProducer {
     }
 
     private final HollowProducerListener producerMetricsListener;
+
     HollowProducerListener getProducerMetricsListener() {
         return producerMetricsListener;
     }
@@ -285,7 +287,7 @@ abstract class AbstractHollowProducer {
      * present in the producer's current data model)
      *
      * @param versionDesired the desired version
-     * @param blobRetriever the blob retriever
+     * @param blobRetriever  the blob retriever
      * @return the read state of the restored state
      * @throws IllegalStateException if the producer's data model has not been initialized
      * @see #initializeDataModel(Class[])
@@ -489,7 +491,7 @@ abstract class AbstractHollowProducer {
                     long adjustedShardSize;
                     if (shift > 0) {
                         adjustedShardSize = targetMaxTypeShardSize << shift;
-                    } else  if (shift < 0) {
+                    } else if (shift < 0) {
                         adjustedShardSize = targetMaxTypeShardSize >> -shift;
                     } else {
                         adjustedShardSize = targetMaxTypeShardSize;
@@ -502,9 +504,9 @@ abstract class AbstractHollowProducer {
 
                 ReadStateHelper candidate = readStates.roundtrip(toVersion);
                 cycleStatus.readState(candidate.pending());
-                candidate = doIntegrityCheck ? 
+                candidate = doIntegrityCheck ?
                         checkIntegrity(listeners, candidate, artifacts, schemaChangedFromPriorVersion) :
-                            noIntegrityCheck(candidate, artifacts);
+                        noIntegrityCheck(candidate, artifacts);
 
                 try {
                     validate(listeners, candidate.pending());
@@ -549,7 +551,7 @@ abstract class AbstractHollowProducer {
             throw new RuntimeException(th);
         } finally {
             artifacts.cleanup();
-            cycleCountSincePrimaryStatus ++;
+            cycleCountSincePrimaryStatus++;
         }
         return lastSuccessfulCycle;
     }
@@ -701,7 +703,7 @@ abstract class AbstractHollowProducer {
         try {
             // We want a header to be created for all states.
             artifacts.header = blobStager.openHeader(toVersion);
-            if(!readStates.hasCurrent() || doIntegrityCheck || numStatesUntilNextSnapshot <= 0)
+            if (!readStates.hasCurrent() || doIntegrityCheck || numStatesUntilNextSnapshot <= 0)
                 artifacts.snapshot = stageBlob(listeners, blobStager.openSnapshot(toVersion));
 
             publishHeaderBlob(artifacts.header);
@@ -838,7 +840,7 @@ abstract class AbstractHollowProducer {
 
     private void publishBlob(HollowProducer.Blob b) {
         try {
-            publisher.publish((HollowProducer.PublishArtifact)b);
+            publisher.publish((HollowProducer.PublishArtifact) b);
         } finally {
             blobStorageCleaner.clean(b.getType());
         }
@@ -849,21 +851,21 @@ abstract class AbstractHollowProducer {
             HollowBlobWriter writer = new HollowBlobWriter(getWriteEngine());
             b.write(writer);
             publisher.publish(b);
-        } catch (IOException e){
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     /**
      * Given these read states
-     *
+     * <p>
      * * S(cur) at the currently announced version
      * * S(pnd) = empty read state
-     *
+     * <p>
      * 1. Read in the snapshot artifact to initialize S(pnd)
      * 2. Ensure that:
-     *   - S(cur).apply(forwardDelta).checksum == S(pnd).checksum
-     *   - S(pnd).apply(reverseDelta).checksum == S(cur).checksum
+     * - S(cur).apply(forwardDelta).checksum == S(pnd).checksum
+     * - S(pnd).apply(reverseDelta).checksum == S(cur).checksum
      *
      * @return S(cur) and S(pnd)
      */
@@ -930,7 +932,7 @@ abstract class AbstractHollowProducer {
     private ReadStateHelper noIntegrityCheck(ReadStateHelper readStates, Artifacts artifacts) throws IOException {
         ReadStateHelper result = readStates;
 
-        if(!readStates.hasCurrent() || 
+        if (!readStates.hasCurrent() ||
                 (!readStates.current().getStateEngine().hasIdenticalSchemas(getWriteEngine()) && artifacts.snapshot != null)) {
             HollowReadStateEngine pending = readStates.pending().getStateEngine();
             readSnapshot(artifacts.snapshot, pending);
@@ -943,7 +945,7 @@ abstract class AbstractHollowProducer {
                 }
 
                 applyDelta(artifacts.delta, current);
-                
+
                 result = readStates.swap();
             }
         }
@@ -1078,7 +1080,9 @@ abstract class AbstractHollowProducer {
             return reverseDelta != null;
         }
 
-        boolean hasHeader() { return header != null; }
+        boolean hasHeader() {
+            return header != null;
+        }
     }
 
     /**
@@ -1105,7 +1109,8 @@ abstract class AbstractHollowProducer {
      * any time during the cycle is being run.
      *
      * @return cycle count of a producer with primary status.
-     * */
+     *
+     */
     public int getCycleCountWithPrimaryStatus() {
         return this.cycleCountSincePrimaryStatus;
     }

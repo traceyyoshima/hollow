@@ -52,8 +52,9 @@ public class HollowHistoricalStateTypeKeyOrdinalMapping {
         this.addedOrdinalMap = new IntMap(numAdditions);
         this.removedOrdinalMap = new IntMap(numRemovals);
     }
+
     public void added(HollowTypeReadState typeState, int ordinal) {
-        int recordKeyOrdinal = keyIndex.findKeyIndexOrdinal((HollowObjectTypeReadState)typeState, ordinal);
+        int recordKeyOrdinal = keyIndex.findKeyIndexOrdinal((HollowObjectTypeReadState) typeState, ordinal);
         addedOrdinalMap.put(recordKeyOrdinal, ordinal);
     }
 
@@ -62,7 +63,7 @@ public class HollowHistoricalStateTypeKeyOrdinalMapping {
     }
 
     public void removed(HollowTypeReadState typeState, int stateEngineOrdinal, int mappedOrdinal) {
-        int recordKeyOrdinal = keyIndex.findKeyIndexOrdinal((HollowObjectTypeReadState)typeState, stateEngineOrdinal);
+        int recordKeyOrdinal = keyIndex.findKeyIndexOrdinal((HollowObjectTypeReadState) typeState, stateEngineOrdinal);
         removedOrdinalMap.put(recordKeyOrdinal, mappedOrdinal);
     }
 
@@ -70,12 +71,12 @@ public class HollowHistoricalStateTypeKeyOrdinalMapping {
     public HollowHistoricalStateTypeKeyOrdinalMapping remap(OrdinalRemapper remapper) {
         IntMap newAddedOrdinalMap = new IntMap(addedOrdinalMap.size());
         IntMapEntryIterator addedIter = addedOrdinalMap.iterator();
-        while(addedIter.next())
+        while (addedIter.next())
             newAddedOrdinalMap.put(addedIter.getKey(), remapper.getMappedOrdinal(typeName, addedIter.getValue()));
 
         IntMap newRemovedOrdinalMap = new IntMap(removedOrdinalMap.size());
         IntMapEntryIterator removedIter = removedOrdinalMap.iterator();
-        while(removedIter.next())
+        while (removedIter.next())
             newRemovedOrdinalMap.put(removedIter.getKey(), remapper.getMappedOrdinal(typeName, removedIter.getValue()));
 
         return new HollowHistoricalStateTypeKeyOrdinalMapping(typeName, keyIndex, newAddedOrdinalMap, newRemovedOrdinalMap);
@@ -84,8 +85,8 @@ public class HollowHistoricalStateTypeKeyOrdinalMapping {
     public void finish() {
         IntMapEntryIterator iter = addedOrdinalMap.iterator();
 
-        while(iter.next()) {
-            if(removedOrdinalMap.get(iter.getKey()) != -1)
+        while (iter.next()) {
+            if (removedOrdinalMap.get(iter.getKey()) != -1)
                 numberOfModifiedRecords++;
         }
 

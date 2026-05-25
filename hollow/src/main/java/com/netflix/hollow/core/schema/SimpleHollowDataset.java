@@ -20,32 +20,33 @@ import com.netflix.hollow.api.error.SchemaNotFoundException;
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * A HollowDataset implementation which only describes a set of schemas comprising a dataset. 
+ * A HollowDataset implementation which only describes a set of schemas comprising a dataset.
  */
 public class SimpleHollowDataset implements HollowDataset {
 
     private final Map<String, HollowSchema> schemas;
-    
+
     public SimpleHollowDataset(Map<String, HollowSchema> schemas) {
         this.schemas = schemas;
     }
-    
+
     public SimpleHollowDataset(List<HollowSchema> schemas) {
         Map<String, HollowSchema> schemaMap = new HashMap<>(schemas.size());
-        
-        for(HollowSchema schema : schemas) {
+
+        for (HollowSchema schema : schemas) {
             schemaMap.put(schema.getName(), schema);
         }
-        
+
         this.schemas = schemaMap;
     }
-    
+
     @Override
     public List<HollowSchema> getSchemas() {
         return new ArrayList<>(schemas.values());
@@ -59,7 +60,7 @@ public class SimpleHollowDataset implements HollowDataset {
     @Override
     public HollowSchema getNonNullSchema(String typeName) throws SchemaNotFoundException {
         HollowSchema schema = getSchema(typeName);
-        if(schema == null)
+        if (schema == null)
             throw new SchemaNotFoundException(typeName, schemas.keySet());
         return schema;
     }
@@ -67,7 +68,7 @@ public class SimpleHollowDataset implements HollowDataset {
     public static SimpleHollowDataset fromClassDefinitions(Class<?>... classes) {
         HollowWriteStateEngine stateEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(stateEngine);
-        for(Class<?> clazz : classes) {
+        for (Class<?> clazz : classes) {
             mapper.initializeTypeState(clazz);
         }
         return new SimpleHollowDataset(stateEngine.getSchemas());

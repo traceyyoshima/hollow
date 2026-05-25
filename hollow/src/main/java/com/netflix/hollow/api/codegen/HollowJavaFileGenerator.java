@@ -19,10 +19,9 @@ package com.netflix.hollow.api.codegen;
 
 /**
  * Not intended for external consumption.
- * 
- * @see HollowAPIGenerator
- * 
+ *
  * @author dkoszewnik
+ * @see HollowAPIGenerator
  *
  */
 public interface HollowJavaFileGenerator {

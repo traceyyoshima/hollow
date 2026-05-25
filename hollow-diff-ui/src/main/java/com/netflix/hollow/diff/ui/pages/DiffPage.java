@@ -23,6 +23,7 @@ import com.netflix.hollow.diff.ui.model.HollowHeaderEntry;
 import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 
@@ -68,11 +70,11 @@ public abstract class DiffPage {
         HollowDiff diff = diffUI.getDiff();
         long heapFrom = diff.getFromStateEngine().calcApproxDataSize();
         long heapTo = diff.getToStateEngine().calcApproxDataSize();
-        long heapDiff = heapTo-heapFrom;
+        long heapDiff = heapTo - heapFrom;
         ctx.put("fromHeap", formatBytes(heapFrom));
         ctx.put("toHeap", formatBytes(heapTo));
         ctx.put("diffHeap", (heapDiff > 0 ? "+" : "") + formatBytes(heapDiff));
-        ctx.put("diffHeap_cssClass", heapDiff<=0 ? "heap_dec" : "heap_inc");
+        ctx.put("diffHeap_cssClass", heapDiff <= 0 ? "heap_dec" : "heap_inc");
 
         setUpContext(req, session, ctx);
 
@@ -117,21 +119,21 @@ public abstract class DiffPage {
         String sessionParamName = ctx + "_" + paramName;
         String reqParam = req.getParameter(paramName);
 
-        if(reqParam != null) {
+        if (reqParam != null) {
             session.setAttribute(sessionParamName, reqParam);
             return reqParam;
         }
 
         String sessionParam = (String) session.getAttribute(sessionParamName);
-        if(sessionParam != null)
+        if (sessionParam != null)
             return sessionParam;
 
         return defaultValue;
     }
 
     protected HollowTypeDiff getTypeDiff(String typeName) {
-        for(HollowTypeDiff typeDiff : getDiff().getTypeDiffs()) {
-            if(typeDiff.getTypeName().equals(typeName))
+        for (HollowTypeDiff typeDiff : getDiff().getTypeDiffs()) {
+            if (typeDiff.getTypeName().equals(typeName))
                 return typeDiff;
         }
         return null;
@@ -147,9 +149,9 @@ public abstract class DiffPage {
 
         List<HollowHeaderEntry> entries = new ArrayList<HollowHeaderEntry>();
 
-        int i=0;
+        int i = 0;
 
-        for(String key : allKeys) {
+        for (String key : allKeys) {
             entries.add(new HollowHeaderEntry(i++, key, fromTags.get(key), toTags.get(key)));
         }
 

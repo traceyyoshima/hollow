@@ -16,10 +16,12 @@
 package com.netflix.hollow.api.codegen;
 
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+
 import org.junit.Test;
 
 public class HollowPackageErgonomicsAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
@@ -40,12 +42,12 @@ public class HollowPackageErgonomicsAPIGeneratorTest extends AbstractHollowAPIGe
 
     @Test
     public void testWithGeneratedAnnotation() throws Exception {
-        runGenerator(API_CLASS_NAME, "codegen.subpackage.grouping", Movie.class,  builder -> builder.withErgonomicShortcuts().withPackageGrouping().withGeneratedAnnotation());
+        runGenerator(API_CLASS_NAME, "codegen.subpackage.grouping", Movie.class, builder -> builder.withErgonomicShortcuts().withPackageGrouping().withGeneratedAnnotation());
         assertClassHasGeneratedAnnotation("codegen.subpackage.grouping." + API_CLASS_NAME);
     }
 
     @SuppressWarnings("unused")
-    @HollowPrimaryKey(fields = { "id" })
+    @HollowPrimaryKey(fields = {"id"})
     static class Movie {
         int id;
 

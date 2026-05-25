@@ -29,6 +29,7 @@ import com.netflix.hollow.core.util.HollowWriteStateCreator;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeMapper;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,7 +44,7 @@ import java.util.logging.Logger;
 /**
  * A {@link HollowWriteStateEngine} is our main handle to a Hollow dataset as a data producer.
  * <p>
- * A dataset changes over time.  A core concept in Hollow is that the timeline for a changing dataset can be 
+ * A dataset changes over time.  A core concept in Hollow is that the timeline for a changing dataset can be
  * broken down into discrete data states, each of which is a complete snapshot of the data at a particular point in time.
  * Data producers handle data states with a HollowWriteStateEngine.
  * <p>
@@ -57,7 +58,7 @@ import java.util.logging.Logger;
  * "writing" phase, we can write snapshot blobs to initialize and/or delta blobs to keep up-to-date consumers of the dataset.
  * <p>
  * Each cycle between the phases will produce a state.  During each cycle, all of the current records in the dataset should
- * be re-added to the write state engine. 
+ * be re-added to the write state engine.
  */
 public class HollowWriteStateEngine implements HollowStateEngine {
 
@@ -66,19 +67,19 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     private final Map<String, HollowTypeWriteState> writeStates;
     private final Map<String, HollowSchema> hollowSchemas;
     private final List<HollowTypeWriteState> orderedTypeStates;
-    private final Map<String,String> headerTags = new ConcurrentHashMap<>();
-    private final Map<String,String> previousHeaderTags = new ConcurrentHashMap<>();
+    private final Map<String, String> headerTags = new ConcurrentHashMap<>();
+    private final Map<String, String> previousHeaderTags = new ConcurrentHashMap<>();
     private final HollowObjectHashCodeFinder hashCodeFinder;
-    
-    //// target a maximum shard size to reduce excess memory pool requirement 
+
+    /// / target a maximum shard size to reduce excess memory pool requirement
     private long targetMaxTypeShardSize = Long.MAX_VALUE;
-    //// focus filling ordinal holes in as few shards as possible to make delta application more efficient for consumers
+    /// / focus filling ordinal holes in as few shards as possible to make delta application more efficient for consumers
     private boolean focusHoleFillInFewestShards = false;
-    //// adjust number of shards per type during the course of the delta chain to realize consumer-side delta applications at constant space overhead
+    /// / adjust number of shards per type during the course of the delta chain to realize consumer-side delta applications at constant space overhead
     private boolean allowTypeResharding = false;
-    //// supplier to determine whether to ignore ordinal threshold breaches (log instead of throwing exception)
+    /// / supplier to determine whether to ignore ordinal threshold breaches (log instead of throwing exception)
     private Supplier<Boolean> ignoreSoftLimits;
-    //// whether to partition each type into 4 {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMap} instead of 1
+    /// / whether to partition each type into 4 {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMap} instead of 1
     private boolean partitionedOrdinalMap = false;
 
     private List<String> restoredStates;
@@ -100,26 +101,28 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     }
 
     /**
-     * Add a record to the state. 
+     * Add a record to the state.
+     *
      * @param type the type name
-     * @param rec the record
+     * @param rec  the record
      * @return the ordinal of the added record
      */
     public int add(String type, HollowWriteRecord rec) {
         HollowTypeWriteState hollowTypeWriteState = writeStates.get(type);
-        if(hollowTypeWriteState == null)
+        if (hollowTypeWriteState == null)
             throw new IllegalArgumentException("Type " + type + " does not exist!");
         return hollowTypeWriteState.add(rec);
     }
 
     /**
      * Add a type to the dataset.  Should be called during the first cycle, before writing the first state.
+     *
      * @param writeState the write state to add
      */
     public synchronized void addTypeState(HollowTypeWriteState writeState) {
         HollowSchema schema = writeState.getSchema();
 
-        if(writeStates.containsKey(schema.getName()))
+        if (writeStates.containsKey(schema.getName()))
             throw new IllegalStateException("The state for type " + schema.getName() + " has already been added!");
 
         hollowSchemas.put(schema.getName(), schema);
@@ -138,39 +141,39 @@ public class HollowWriteStateEngine implements HollowStateEngine {
      * <li>calling {@link HollowObjectMapper#initializeTypeState(Class)} with each of the top-level classes in the data model</li>
      * <li>adding the types via {@link #addTypeState(HollowTypeWriteState)}</li>
      * </ul>
+     *
      * @param readStateEngine the read state to restore from
      */
     public void restoreFrom(HollowReadStateEngine readStateEngine) {
-        if(!readStateEngine.isListenToAllPopulatedOrdinals())
+        if (!readStateEngine.isListenToAllPopulatedOrdinals())
             throw new IllegalStateException("The specified HollowReadStateEngine must be listening for all populated ordinals!");
 
-        for(HollowTypeReadState readState : readStateEngine.getTypeStates()) {
+        for (HollowTypeReadState readState : readStateEngine.getTypeStates()) {
             String typeName = readState.getSchema().getName();
             HollowTypeWriteState writeState = writeStates.get(typeName);
 
-            if(writeState != null) {
-                if(writeState.getNumShards() == -1) {
+            if (writeState != null) {
+                if (writeState.getNumShards() == -1) {
                     writeState.setNumShards(readState.numShards()); // also updates resetToLastNumShards
-                }
-                else if(readState.numShards() != 0 && writeState.getNumShards() != readState.numShards()) {
+                } else if (readState.numShards() != 0 && writeState.getNumShards() != readState.numShards()) {
                     String msg = "Attempting to restore from a HollowReadStateEngine with numShards " + readState.numShards()
                             + " for type " + typeName + " to write state engine with numShards " + writeState.getNumShards();
                     throw new IllegalStateException(msg);
                 }
             }
         }
-        
+
         restoredStates = new ArrayList<String>();
 
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "restore");
 
-        for(final HollowTypeReadState readState : readStateEngine.getTypeStates()) {
+        for (final HollowTypeReadState readState : readStateEngine.getTypeStates()) {
             final String typeName = readState.getSchema().getName();
             final HollowTypeWriteState writeState = writeStates.get(typeName);
-            
+
             restoredStates.add(typeName);
-            
-            if(writeState != null) {
+
+            if (writeState != null) {
                 executor.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -187,7 +190,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
 
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception e){
+        } catch (Exception e) {
             throw new HollowWriteStateException("Unable to restore write state from read state engine", e);
         }
     }
@@ -195,10 +198,13 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     /**
      * Transition from the "adding records" phase of a cycle to the "writing" phase of a cycle.
      */
-    public void prepareForWrite() { prepareForWrite(false); }
+    public void prepareForWrite() {
+        prepareForWrite(false);
+    }
+
     protected void prepareForWrite(boolean canReshard) {
 
-        if(!preparedForNextCycle)  // this call should be a no-op if we are already prepared for write
+        if (!preparedForNextCycle)  // this call should be a no-op if we are already prepared for write
             return;
 
         addTypeNamesWithDefinedHashCodesToHeader();
@@ -206,7 +212,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         try {
             SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "prepare-for-write");
 
-            for(final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
+            for (final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
                 executor.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -216,7 +222,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
             }
 
             executor.awaitSuccessfulCompletion();
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             throw new HollowWriteStateException("Failed to prepare for write", ex);
         }
 
@@ -227,7 +233,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
      * Transition from the "writing" phase of a cycle to the "adding records" phase of the next cycle.
      */
     public void prepareForNextCycle() {
-        if(preparedForNextCycle)  // this call should be a no-op if we are already prepared for the next cycle
+        if (preparedForNextCycle)  // this call should be a no-op if we are already prepared for the next cycle
             return;
 
         previousStateRandomizedTag = nextStateRandomizedTag;
@@ -237,7 +243,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         try {
             SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "prepare-for-next-cycle");
 
-            for(final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
+            for (final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
                 executor.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -247,7 +253,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
             }
 
             executor.awaitSuccessfulCompletion();
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             throw new HollowWriteStateException("Failed to prepare for next cycle", ex);
         }
 
@@ -259,7 +265,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
      * Add all of the objects from the previous cycle, exactly as they were in the previous cycle.
      */
     public void addAllObjectsFromPreviousCycle() {
-        for(HollowTypeWriteState typeState : orderedTypeStates) {
+        for (HollowTypeWriteState typeState : orderedTypeStates) {
             typeState.addAllObjectsFromPreviousCycle();
         }
     }
@@ -273,10 +279,10 @@ public class HollowWriteStateEngine implements HollowStateEngine {
      * after the last call to {@link #prepareForNextCycle()}
      */
     public void resetToLastPrepareForNextCycle() {
-        
+
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "reset-to-last-prepare-for-next-cycle");
 
-        for(final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
+        for (final Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
             executor.execute(new Runnable() {
                 public void run() {
                     typeStateEntry.getValue().resetToLastPrepareForNextCycle();
@@ -286,48 +292,48 @@ public class HollowWriteStateEngine implements HollowStateEngine {
 
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             throw new HollowWriteStateException("Unable to reset to the prior version of the write state", ex);
         }
-        
+
         /// recreate a new randomized tag, to avoid any potential conflict with aborted versions
         nextStateRandomizedTag = mintNewRandomizedStateTag();
         preparedForNextCycle = true;
-        
+
     }
 
     /**
      * @return whether or not there are differences between the current cycle and the previous cycle.
      */
     public boolean hasChangedSinceLastCycle() {
-        for(Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
-            if(typeStateEntry.getValue().hasChangedSinceLastCycle())
+        for (Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
+            if (typeStateEntry.getValue().hasChangedSinceLastCycle())
                 return true;
         }
         return false;
     }
-    
+
     public boolean isRestored() {
         return restoredStates != null;
     }
-    
+
     void ensureAllNecessaryStatesRestored() {
-        if(!isRestored())
+        if (!isRestored())
             return;
-        
+
         List<String> unrestoredStates = new ArrayList<String>();
-        
-        for(HollowTypeWriteState typeState : orderedTypeStates) {
-            if(restoredStates.contains(typeState.getSchema().getName())) {
-                if(!typeState.isRestored())
+
+        for (HollowTypeWriteState typeState : orderedTypeStates) {
+            if (restoredStates.contains(typeState.getSchema().getName())) {
+                if (!typeState.isRestored())
                     unrestoredStates.add(typeState.getSchema().getName());
             }
         }
-        
-        if(!unrestoredStates.isEmpty()) {
+
+        if (!unrestoredStates.isEmpty()) {
             throw new IllegalStateException(String.format(
                     "Current state was restored but contains unrestored state for top-level types %s. " +
-                    "Those types need to be registered with the producer (see HollowProducer.initializeDataModel)",
+                            "Those types need to be registered with the producer (see HollowProducer.initializeDataModel)",
                     unrestoredStates));
         }
     }
@@ -348,7 +354,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     public List<HollowSchema> getSchemas() {
         List<HollowSchema> schemas = new ArrayList<HollowSchema>();
 
-        for(HollowTypeWriteState typeState : orderedTypeStates) {
+        for (HollowTypeWriteState typeState : orderedTypeStates) {
             schemas.add(typeState.getSchema());
         }
 
@@ -382,7 +388,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         headerTags.put(name, value);
     }
 
-    public void addHeaderTags(Map<String,String> headerTags) {
+    public void addHeaderTags(Map<String, String> headerTags) {
         this.headerTags.putAll(headerTags);
     }
 
@@ -403,7 +409,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     public long getPreviousStateRandomizedTag() {
         return previousStateRandomizedTag;
     }
-    
+
     public void overridePreviousStateRandomizedTag(long previousStateRandomizedTag) {
         this.previousStateRandomizedTag = previousStateRandomizedTag;
     }
@@ -412,18 +418,18 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         this.previousHeaderTags.clear();
         this.previousHeaderTags.putAll(previousHeaderTags);
     }
-    
+
     public long getNextStateRandomizedTag() {
         return nextStateRandomizedTag;
     }
-    
+
     public void overrideNextStateRandomizedTag(long nextStateRandomizedTag) {
-    	this.nextStateRandomizedTag = nextStateRandomizedTag;
+        this.nextStateRandomizedTag = nextStateRandomizedTag;
     }
-    
+
     /**
      * Setting a target max type shard size (specified in bytes) will limit the excess memory pool required to perform delta transitions.
-     * 
+     * <p>
      * This value defaults to  (16 * 1024 * 1024).
      *
      * @param targetMaxTypeShardSize the target max type shard size, in bytes
@@ -434,18 +440,18 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         }
         this.targetMaxTypeShardSize = targetMaxTypeShardSize;
     }
-    
+
     long getTargetMaxTypeShardSize() {
         return targetMaxTypeShardSize;
     }
 
     /**
      * Experimental: Setting this will allow producer to adjust number of shards per type in the course of a delta chain.
-     *
+     * <p>
      * Consumer-side delta transitions work by making a copy of one shard at a time, so the ability to accommodate more
      * data in a type by growing the number of shards instead of the size of shards leads to means consumers can apply
      * delta transitions with a memory overhead (equal to the configured max shard size).
-     *
+     * <p>
      * Requires integrity check to be enabled, and honors numShards pinned using annotation in data model.
      * Also requires all consumers of the delta chain to be on a recent Hollow library version that supports re-sharding at the time of delta application.
      */
@@ -467,7 +473,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
 
     /**
      * Experimental: Setting this will focus the holes returned by the FreeOrdinalTracker for each state into as few shards as possible.
-     *
+     * <p>
      * This can be used by the consumers to reduce the work necessary to apply a delta, by skipping recreation of shards where no records are added.
      */
     public void setFocusHoleFillInFewestShards(boolean focusHoleFillInFewestShards) {
@@ -494,6 +500,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
     /**
      * Collect {@link ByteArrayOrdinalMapStats} for all the write states.
      * Should only after {@code prepareForWrite} completes.
+     *
      * @return a mapping from type name to {@link ByteArrayOrdinalMapStats}.
      * Key and value from the mapping cannot be null.
      */
@@ -507,7 +514,7 @@ public class HollowWriteStateEngine implements HollowStateEngine {
         for (Map.Entry<String, HollowTypeWriteState> typeStateEntry : writeStates.entrySet()) {
             HollowTypeWriteState writeState = typeStateEntry.getValue();
             if (writeState != null) {
-                stats.put(typeStateEntry.getKey(),  writeState.getOrdinalMapStats());
+                stats.put(typeStateEntry.getKey(), writeState.getOrdinalMapStats());
             }
         }
 
@@ -516,26 +523,26 @@ public class HollowWriteStateEngine implements HollowStateEngine {
 
     private long mintNewRandomizedStateTag() {
         Random rand = new Random();
-        
+
         long newTag = rand.nextLong();
-        while((newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == 0 ||
-              (newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK ||
-              (newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == (previousStateRandomizedTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK))
+        while ((newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == 0 ||
+                (newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK ||
+                (newTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK) == (previousStateRandomizedTag & HollowTypeMapper.ASSIGNED_ORDINAL_CYCLE_MASK))
             newTag = rand.nextLong();
-        
+
         return newTag;
     }
 
     private void addTypeNamesWithDefinedHashCodesToHeader() {
         Set<String> typeNames = hashCodeFinder.getTypesWithDefinedHashCodes();
-        if(typeNames != null && !typeNames.isEmpty()) {
+        if (typeNames != null && !typeNames.isEmpty()) {
             StringBuilder typeNamesBuilder = new StringBuilder();
             int counter = 0;
 
             // Sort to be consistent between cycle
             Set<String> sortedNames = new TreeSet<String>(typeNames);
             for (String typeName : sortedNames) {
-                if(counter++ != 0)
+                if (counter++ != 0)
                     typeNamesBuilder.append(",");
                 typeNamesBuilder.append(typeName);
             }

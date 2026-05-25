@@ -25,7 +25,7 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 /**
  * A handle for all of the records of a specific LIST or SET type in a Hollow dataset.  The most common type of {@link HollowCollectionTypeDataAccess}
  * is a {@link HollowCollectionTypeReadState}.
- * 
+ *
  * @see HollowListSchema
  * @see HollowSetSchema
  */
@@ -36,7 +36,7 @@ public interface HollowCollectionTypeDataAccess extends HollowTypeDataAccess {
      * @return the number of elements contained in the set at the specified ordinal.
      */
     int size(int ordinal);
-    
+
     /**
      * @param ordinal the ordinal
      * @return an iterator over all elements in the collection.

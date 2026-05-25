@@ -20,6 +20,7 @@ import static com.netflix.hollow.core.HollowConstants.ORDINAL_NONE;
 
 import com.netflix.hollow.core.read.engine.HollowTypeReadStateShard;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.util.BitSet;
 
 class HollowListTypeReadStateShard implements HollowTypeReadStateShard {
@@ -45,22 +46,22 @@ class HollowListTypeReadStateShard implements HollowTypeReadStateShard {
     public int size(int ordinal) {
         long startElement = dataElements.getStartElement(ordinal);
         long endElement = dataElements.getEndElement(ordinal);
-        int size = (int)(endElement - startElement);
+        int size = (int) (endElement - startElement);
 
         return size;
     }
 
     protected void applyShardToChecksum(HollowChecksum checksum, BitSet populatedOrdinals, int shardNumber, int numShards) {
         int ordinal = populatedOrdinals.nextSetBit(shardNumber);
-        while(ordinal != ORDINAL_NONE) {
-            if((ordinal & (numShards - 1)) == shardNumber) {
+        while (ordinal != ORDINAL_NONE) {
+            if ((ordinal & (numShards - 1)) == shardNumber) {
                 int shardOrdinal = ordinal / numShards;
                 int size = size(shardOrdinal);
-    
+
                 checksum.applyInt(ordinal);
                 long startElement = dataElements.getStartElement(shardOrdinal);
                 long endElement = dataElements.getEndElement(shardOrdinal);
-                for(int i=0;i<size;i++)
+                for (int i = 0; i < size; i++)
                     checksum.applyInt(getElementOrdinal(startElement, endElement, i));
 
                 ordinal = ordinal + numShards;
@@ -75,31 +76,31 @@ class HollowListTypeReadStateShard implements HollowTypeReadStateShard {
 
     int getElementOrdinal(long startElement, long endElement, int listIndex) {
         long elementIndex = startElement + listIndex;
-        if(elementIndex >= endElement)
+        if (elementIndex >= endElement)
             throw new ArrayIndexOutOfBoundsException("Array index out of bounds: " + listIndex + ", list size: " + (endElement - startElement));
 
-        int elementOrdinal = (int)dataElements.elementData.getElementValue(elementIndex * dataElements.bitsPerElement, dataElements.bitsPerElement);
+        int elementOrdinal = (int) dataElements.elementData.getElementValue(elementIndex * dataElements.bitsPerElement, dataElements.bitsPerElement);
         return elementOrdinal;
     }
 
     public long getApproximateHeapFootprintInBytes() {
-        long requiredListPointerBits = ((long)dataElements.maxOrdinal + 1) * dataElements.bitsPerListPointer;
+        long requiredListPointerBits = ((long) dataElements.maxOrdinal + 1) * dataElements.bitsPerListPointer;
         long requiredElementBits = dataElements.totalNumberOfElements * dataElements.bitsPerElement;
         long requiredBits = requiredListPointerBits + requiredElementBits;
         return requiredBits / 8;
     }
-    
+
     public long getApproximateHoleCostInBytes(BitSet populatedOrdinals, int shardNumber, int numShards) {
         long holeBits = 0;
-        
+
         int holeOrdinal = populatedOrdinals.nextClearBit(0);
-        while((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
-            if((holeOrdinal & (numShards - 1)) == shardNumber)
+        while ((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
+            if ((holeOrdinal & (numShards - 1)) == shardNumber)
                 holeBits += dataElements.bitsPerListPointer;
-            
+
             holeOrdinal = populatedOrdinals.nextClearBit(holeOrdinal + 1);
         }
-        
+
         return holeBits / 8;
     }
 }

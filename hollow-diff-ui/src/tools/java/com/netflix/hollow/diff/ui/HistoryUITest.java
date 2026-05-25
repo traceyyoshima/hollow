@@ -12,57 +12,59 @@ import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.history.ui.HollowHistoryUIServer;
 import com.netflix.hollow.tools.history.HollowHistory;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.BitSet;
+
 import org.junit.Test;
 
 /**
  * A tool to create a simple delta chain with fake data and spin up history UIs
  * that build history in (a) purely fwd direction, and (b) both fwd and reverse
  * directions simultaneously. This is not run as a part of the test suite.
- *
+ * <p>
  * Ordinal maps for data used in this test-
- *
- *
+ * <p>
+ * <p>
  * V0
- *
+ * <p>
  * 0: 3, 13
  * 1: 4, 44
  * 2: 15, 150
  * 3: 16, 160
- *
- *
+ * <p>
+ * <p>
  * V1
- *
+ * <p>
  * 4: 1, 1
  * 5: 2, 2
  * 6: 3, 3
  * 7: 4, 4
  * 8: 5, 5
  * 9: 6, 6
- *
- *
+ * <p>
+ * <p>
  * V2
- *
+ * <p>
  * 0: 2, 7
  * 1: 5, 8
  * 2: 7, 9
  * 3: 8, 10
  * 6: 3, 3
  * 9: 6, 6
- *
- *
+ * <p>
+ * <p>
  * V3
- *
+ * <p>
  * 0: 2, 7
  * 3: 8, 10
  * 4: 1, 1
  * 5: 3, 11
  * 7: 6, 12
  * 8: 7, 13
- *
- *
+ * <p>
+ * <p>
  * V4
  * 0: 2, 7
  * 1: 1, 18
@@ -111,10 +113,10 @@ public class HistoryUITest {
 
             // v0
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v0");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 13 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 4, 44 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 15, 150 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 16, 160 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 13});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{4, 44});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{15, 150});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{16, 160});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v0 = new ByteArrayOutputStream();
             HollowBlobWriter writer = new HollowBlobWriter(stateEngine);
@@ -123,12 +125,12 @@ public class HistoryUITest {
 
             // v1
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v1");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 1 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 2 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 3 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 4, 4 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 5, 5 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 6 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 1});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 2});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 3});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{4, 4});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{5, 5});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 6});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v1 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v0_to_v1 = new ByteArrayOutputStream();
@@ -141,12 +143,12 @@ public class HistoryUITest {
 
             // v2
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v2");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 3 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 5, 8 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 6 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 7, 9 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 3});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{5, 8});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 6});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{7, 9});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v2 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v1_to_v2 = new ByteArrayOutputStream();
@@ -158,12 +160,12 @@ public class HistoryUITest {
 
             // v3
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v3");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 1 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 11 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 12 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 7, 13 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 1});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 11});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 12});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{7, 13});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v2_to_v3 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v3_to_v2 = new ByteArrayOutputStream();
@@ -173,14 +175,14 @@ public class HistoryUITest {
             // v4
             stateEngine.prepareForNextCycle();
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v4");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 18 });  // 0
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });   // 1
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 19 });  // 2
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 12 });  // 3
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 15, 13 }); // 4
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });  // 5
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 18, 10 }); // 6
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 28, 90 }); // 7
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 18});  // 0
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});   // 1
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 19});  // 2
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 12});  // 3
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{15, 13}); // 4
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});  // 5
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{18, 10}); // 6
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{28, 90}); // 7
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v4 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v4_to_v3 = new ByteArrayOutputStream();
@@ -264,10 +266,10 @@ public class HistoryUITest {
 
             // v0
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v0");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 13 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 4, 44 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 15, 150 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 16, 160 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 13});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{4, 44});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{15, 150});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{16, 160});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v0 = new ByteArrayOutputStream();
             HollowBlobWriter writer = new HollowBlobWriter(stateEngine);
@@ -276,12 +278,12 @@ public class HistoryUITest {
 
             // v1
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v1");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 1 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 2 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 3 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 4, 4 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 5, 5 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 6 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 1});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 2});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 3});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{4, 4});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{5, 5});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 6});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v0_to_v1 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v1_to_v0 = new ByteArrayOutputStream();
@@ -295,12 +297,12 @@ public class HistoryUITest {
 
             // v2
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v2");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 3 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 5, 8 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 6 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 7, 9 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 3});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{5, 8});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 6});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{7, 9});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v2 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v1_to_v2 = new ByteArrayOutputStream();
@@ -312,12 +314,12 @@ public class HistoryUITest {
 
             // v3
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v3");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 1 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 11 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 12 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 7, 13 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 1});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 11});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 12});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{7, 13});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v3 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v2_to_v3 = new ByteArrayOutputStream();
@@ -329,14 +331,14 @@ public class HistoryUITest {
 
             // v4
             stateEngine.addHeaderTag(CUSTOM_VERSION_TAG, "v4");
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 1, 18 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 2, 7 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 3, 19 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 6, 12 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 15, 13 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 8, 10 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 18, 10 });
-            addRec(stateEngine, schema, new String[] { "a1", "a2" }, new int[] { 28, 90 });
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{1, 18});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{2, 7});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{3, 19});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{6, 12});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{15, 13});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{8, 10});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{18, 10});
+            addRec(stateEngine, schema, new String[]{"a1", "a2"}, new int[]{28, 90});
             stateEngine.prepareForWrite();
             ByteArrayOutputStream baos_v4 = new ByteArrayOutputStream();
             ByteArrayOutputStream baos_v3_to_v4 = new ByteArrayOutputStream();

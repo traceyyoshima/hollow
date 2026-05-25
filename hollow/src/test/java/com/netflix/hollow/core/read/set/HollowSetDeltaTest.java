@@ -21,7 +21,9 @@ import com.netflix.hollow.core.read.engine.set.HollowSetTypeReadState;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -76,7 +78,7 @@ public class HollowSetDeltaTest extends AbstractStateEngineTest {
     private void addRecord(int... ordinals) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
 
-        for(int i=0;i<ordinals.length;i++) {
+        for (int i = 0; i < ordinals.length; i++) {
             rec.addElement(ordinals[i]);
         }
 
@@ -86,7 +88,7 @@ public class HollowSetDeltaTest extends AbstractStateEngineTest {
     private void assertSet(HollowSetTypeReadState readState, int ordinal, int... elements) {
         Assert.assertEquals(elements.length, readState.size(ordinal));
 
-        for(int i=0;i<elements.length;i++) {
+        for (int i = 0; i < elements.length; i++) {
             Assert.assertTrue(readState.contains(ordinal, elements[i]));
         }
     }

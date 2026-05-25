@@ -36,6 +36,7 @@ import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
 import com.netflix.hollow.tools.compact.HollowCompactor;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -115,6 +116,7 @@ public class HollowProducer extends AbstractHollowProducer {
 
 
     static HollowProducerAccessor ACCESSOR;
+
     static void setAccessor(HollowProducerAccessor accessor) {
         ACCESSOR = accessor;
     }
@@ -205,7 +207,7 @@ public class HollowProducer extends AbstractHollowProducer {
      * present in the producer's current data model)
      *
      * @param versionDesired the desired version
-     * @param blobRetriever the blob retriever
+     * @param blobRetriever  the blob retriever
      * @return the read state of the restored state
      * @throws IllegalStateException if the producer's data model has not been initialized
      * @see #initializeDataModel(Class[])
@@ -356,9 +358,11 @@ public class HollowProducer extends AbstractHollowProducer {
             return "types unique in the applied state are " + uniqueToApplied + ", and unique in the pending state state=" + uniqueToPending;
         }
     }
+
     /**
      * This exception is thrown when a publishing producer for the current cycle is not primary.
-     * */
+     *
+     */
     public static final class NotPrimaryMidCycleException extends IllegalStateException {
 
         NotPrimaryMidCycleException(String message) {
@@ -441,7 +445,7 @@ public class HollowProducer extends AbstractHollowProducer {
          * @param o the POJO to add
          * @return the ordinal associated with the added POJO
          * @throws IllegalStateException if called after the populate stage has completed (see
-         * {@link Populator} for details on the contract)
+         *                               {@link Populator} for details on the contract)
          */
         int add(Object o) throws IllegalStateException;
 
@@ -455,7 +459,7 @@ public class HollowProducer extends AbstractHollowProducer {
          *
          * @return the object mapper
          * @throws IllegalStateException if called after the populate stage has completed (see
-         * {@link Populator} for details on the contract)
+         *                               {@link Populator} for details on the contract)
          */
         HollowObjectMapper getObjectMapper() throws IllegalStateException;
 
@@ -469,7 +473,7 @@ public class HollowProducer extends AbstractHollowProducer {
          *
          * @return the write state engine
          * @throws IllegalStateException if called after the populate stage has completed (see
-         * {@link Populator} for details on the contract)
+         *                               {@link Populator} for details on the contract)
          */
         HollowWriteStateEngine getStateEngine() throws IllegalStateException;
 
@@ -482,7 +486,7 @@ public class HollowProducer extends AbstractHollowProducer {
          *
          * @return the prior read state
          * @throws IllegalStateException if called after the populate stage has completed (see
-         * {@link Populator} for details on the contract)
+         *                               {@link Populator} for details on the contract)
          */
         ReadState getPriorState() throws IllegalStateException;
 
@@ -493,7 +497,7 @@ public class HollowProducer extends AbstractHollowProducer {
          *
          * @return the version of the current producer cycle
          * @throws IllegalStateException if called after the populate stage has completed (see
-         * {@link Populator} for details on the contract)
+         *                               {@link Populator} for details on the contract)
          */
         long getVersion() throws IllegalStateException;
     }
@@ -533,6 +537,7 @@ public class HollowProducer extends AbstractHollowProducer {
          * Returns a blob with which a {@code HollowProducer} will write a header for the version specified.
          * <p>
          * The producer will pass the returned blob back to this publisher when calling {@link Publisher#publish(HollowProducer.PublishArtifact)}.
+         *
          * @param version the blob version
          * @return a {@link HollowProducer.HeaderBlob} representing a header for the {@code version}
          */
@@ -547,7 +552,7 @@ public class HollowProducer extends AbstractHollowProducer {
          * In the delta chain {@code fromVersion} is the older version such that {@code fromVersion < toVersion}.
          *
          * @param fromVersion the data state this delta will transition from
-         * @param toVersion the data state this delta will transition to
+         * @param toVersion   the data state this delta will transition to
          * @return a {@link HollowProducer.Blob} representing a snapshot for the {@code version}
          */
         HollowProducer.Blob openDelta(long fromVersion, long toVersion);
@@ -561,7 +566,7 @@ public class HollowProducer extends AbstractHollowProducer {
          * In the delta chain {@code fromVersion} is the older version such that {@code fromVersion < toVersion}.
          *
          * @param fromVersion version in the delta chain immediately after {@code toVersion}
-         * @param toVersion version in the delta chain immediately before {@code fromVersion}
+         * @param toVersion   version in the delta chain immediately before {@code fromVersion}
          * @return a {@link HollowProducer.Blob} representing a snapshot for the {@code version}
          */
         HollowProducer.Blob openReverseDelta(long fromVersion, long toVersion);
@@ -612,14 +617,14 @@ public class HollowProducer extends AbstractHollowProducer {
          */
         @Deprecated
         default void publish(HollowProducer.Blob blob) {
-            publish((PublishArtifact)blob);
+            publish((PublishArtifact) blob);
         }
 
         /**
          * Publish the blob specified to this publisher's blobstore.
          * <p>
          * It is guaranteed that {@code blob} was created by calling one of
-         * {@link BlobStager#openSnapshot(long)}, {@link BlobStager#openDelta(long, long)}, 
+         * {@link BlobStager#openSnapshot(long)}, {@link BlobStager#openDelta(long, long)},
          * {@link BlobStager#openReverseDelta(long, long)}, or
          * {@link BlobStager#openHeader(long)} on this publisher.
          *
@@ -627,14 +632,16 @@ public class HollowProducer extends AbstractHollowProducer {
          */
         default void publish(HollowProducer.PublishArtifact publishArtifact) {
             if (publishArtifact instanceof HollowProducer.Blob) {
-                publish((HollowProducer.Blob)publishArtifact);
+                publish((HollowProducer.Blob) publishArtifact);
             }
         }
     }
 
     public interface PublishArtifact {
         void cleanup();
+
         void write(HollowBlobWriter blobWriter) throws IOException;
+
         InputStream newInputStream() throws IOException;
 
         @Deprecated
@@ -647,7 +654,7 @@ public class HollowProducer extends AbstractHollowProducer {
         }
     }
 
-    public static abstract class HeaderBlob implements PublishArtifact{
+    public static abstract class HeaderBlob implements PublishArtifact {
         protected final long version;
 
         protected HeaderBlob(long version) {
@@ -905,7 +912,7 @@ public class HollowProducer extends AbstractHollowProducer {
 
         /**
          * Experimental: Setting this will focus the holes returned by the FreeOrdinalTracker for each state into as few shards as possible.
-         *
+         * <p>
          * This can be used by the consumers to reduce the work necessary to apply a delta, by skipping recreation of shards where no records are added.
          */
         public B withFocusHoleFillInFewestShards(boolean focusHoleFillInFewestShards) {
@@ -915,11 +922,11 @@ public class HollowProducer extends AbstractHollowProducer {
 
         /**
          * Experimental: Setting this will allow producer to adjust number of shards per type in the course of a delta chain.
-         *
+         * <p>
          * Consumer-side delta transitions work by making a copy of one shard at a time, so the ability to accommodate more
          * data in a type by growing the number of shards instead of the size of shards leads to means consumers can apply
          * delta transitions with a memory overhead (equal to the configured max shard size).
-         *
+         * <p>
          * Requires integrity check to be enabled, and honors numShards pinned using annotation in data model.
          * Also requires consumers of the delta chain to be on a recent Hollow library version that supports re-sharding at the time of delta application.
          */
@@ -931,9 +938,9 @@ public class HollowProducer extends AbstractHollowProducer {
          * Experimental: Setting this will allow producer to adjust number of shards per type in the course of a delta chain.
          *
          * @param allowTypeResharding enable type resharding feature, see {@link #withTypeResharding(boolean)} for more details.
-         * @param forceCoverage a boolean indicating whether to attempt to induce resharding on every cycle. This a feature
-         *                                    for exercising resharding coverage frequently in test environments, and is not expected
-         *                                    to be set for production environments.
+         * @param forceCoverage       a boolean indicating whether to attempt to induce resharding on every cycle. This a feature
+         *                            for exercising resharding coverage frequently in test environments, and is not expected
+         *                            to be set for production environments.
          */
         public B withTypeResharding(boolean allowTypeResharding, boolean forceCoverage) {
             this.allowTypeResharding = allowTypeResharding;
@@ -965,7 +972,7 @@ public class HollowProducer extends AbstractHollowProducer {
             this.hashCodeFinder = hashCodeFinder;
             return (B) this;
         }
-        
+
         public B noIntegrityCheck() {
             this.doIntegrityCheck = false;
             return (B) this;
@@ -990,8 +997,9 @@ public class HollowProducer extends AbstractHollowProducer {
         /**
          * set the ignoreSoftLimits. When set to true, ignore soft limits like
          * {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMap} ordinal limit, instead of failing.
+         *
          * @param ignoreSoftLimits the supplier for whether to ignore
-         * {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMap} ordinal soft limit breaches
+         *                         {@link com.netflix.hollow.core.memory.ByteArrayOrdinalMap} ordinal soft limit breaches
          * @return this builder
          */
         public B withIgnoreSoftLimits(Supplier<Boolean> ignoreSoftLimits) {
@@ -1110,7 +1118,7 @@ public class HollowProducer extends AbstractHollowProducer {
          * present in the producer's current data model)
          *
          * @param versionDesired the desired version
-         * @param blobRetriever the blob retriever
+         * @param blobRetriever  the blob retriever
          * @return the read state of the restored state
          * @throws IllegalStateException if the producer's data model has not been initialized
          * @see #initializeDataModel(Class[])

@@ -66,7 +66,8 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
     private final Map<String, PrimaryKey> matchHints;
     private final TimeZone timeZone;
 
-    /** General purpose map to store common header table data cell to be displayed on all pages rendered by HollowExplorerPage.
+    /**
+     * General purpose map to store common header table data cell to be displayed on all pages rendered by HollowExplorerPage.
      * ValuePosition.value stores the string value of the html table data cell.
      * ValuePosition.position stores the relative position of the table data cell.
      * They are placed in ascending order of position.
@@ -81,7 +82,7 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
      * version order (v1, v2, v3...). This constructor defaults max states to 1024 and time zone to PST.
      *
      * @param baseUrlPath url path for history UI endpoint
-     * @param consumer HollowConsumer (already initialized with data) that will be traversing forward deltas or double snapshots
+     * @param consumer    HollowConsumer (already initialized with data) that will be traversing forward deltas or double snapshots
      */
     public HollowHistoryUI(String baseUrlPath, HollowConsumer consumer) {
         this(baseUrlPath, consumer, 1024, VersionTimestampConverter.PACIFIC_TIMEZONE);
@@ -178,46 +179,46 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
             throws IOException {
         String pageName = getTargetRootPath(target);
 
-        if("diffrowdata".equals(pageName)) {
+        if ("diffrowdata".equals(pageName)) {
             diffViewOutputGenerator.uncollapseRow(req, resp);
             return true;
-        } else if("collapsediffrow".equals(pageName)) {
+        } else if ("collapsediffrow".equals(pageName)) {
             diffViewOutputGenerator.collapseRow(req, resp);
             return true;
         }
 
         resp.setContentType("text/html");
 
-        if("resource".equals(pageName)) {
-            if(serveResource(req, resp, getResourceName(target)))
+        if ("resource".equals(pageName)) {
+            if (serveResource(req, resp, getResourceName(target)))
                 return true;
-        } else if("".equals(pageName) || "overview".equals(pageName)) {
-            if(req.getParameter("format") != null && req.getParameter("format").equals("json")) {
+        } else if ("".equals(pageName) || "overview".equals(pageName)) {
+            if (req.getParameter("format") != null && req.getParameter("format").equals("json")) {
                 overviewPage.sendJson(req, resp);
                 return true;
             }
             overviewPage.render(req, getSession(req, resp), resp.getWriter());
-        } else if("state".equals(pageName)) {
-            if(req.getParameter("format") != null && req.getParameter("format").equals("json")) {
+        } else if ("state".equals(pageName)) {
+            if (req.getParameter("format") != null && req.getParameter("format").equals("json")) {
                 statePage.sendJson(req, resp);
                 return true;
             }
             statePage.render(req, getSession(req, resp), resp.getWriter());
             return true;
-        } else if("statetype".equals(pageName)) {
-            if(req.getParameter("format") != null && req.getParameter("format").equals("json")) {
-                stateTypePage.sendJson(req, getSession(req, resp),  resp);
+        } else if ("statetype".equals(pageName)) {
+            if (req.getParameter("format") != null && req.getParameter("format").equals("json")) {
+                stateTypePage.sendJson(req, getSession(req, resp), resp);
                 return true;
             }
             stateTypePage.render(req, getSession(req, resp), resp.getWriter());
             return true;
-        } else if("statetypeexpand".equals(pageName)) {
+        } else if ("statetypeexpand".equals(pageName)) {
             stateTypeExpandPage.render(req, getSession(req, resp), resp.getWriter());
             return true;
-        } else if("query".equals(pageName)) {
+        } else if ("query".equals(pageName)) {
             queryPage.render(req, getSession(req, resp), resp.getWriter());
             return true;
-        } else if("historicalObject".equals(pageName)) {
+        } else if ("historicalObject".equals(pageName)) {
             objectDiffPage.render(req, getSession(req, resp), resp.getWriter());
             return true;
         }
@@ -231,12 +232,12 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
     public void addCustomHollowEffigyFactory(String typeName, CustomHollowEffigyFactory factory) {
         customHollowEffigyFactories.put(typeName, factory);
     }
-    
+
     @Override
     public CustomHollowEffigyFactory getCustomHollowEffigyFactory(String typeName) {
         return customHollowEffigyFactories.get(typeName);
     }
-    
+
     public void addMatchHint(PrimaryKey matchHint) {
         this.matchHints.put(matchHint.getType(), matchHint);
     }
@@ -245,7 +246,7 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
     public Map<String, PrimaryKey> getMatchHints() {
         return matchHints;
     }
-    
+
     public ExactRecordMatcher getExactRecordMatcher() {
         return HistoryExactRecordMatcher.INSTANCE;
     }
@@ -253,14 +254,14 @@ public class HollowHistoryUI extends HollowUIRouter implements HollowRecordDiffU
     public void setOverviewDisplayHeaders(String... displayHeaders) {
         this.overviewDisplayHeaders = displayHeaders;
     }
-    
+
     public HollowHistoryRecordNamer getHistoryRecordNamer(String typeName) {
-         HollowHistoryRecordNamer recordNamer = customHollowRecordNamers.get(typeName);
-         if(recordNamer == null)
-             return HollowHistoryRecordNamer.DEFAULT_RECORD_NAMER;
-         return recordNamer;
+        HollowHistoryRecordNamer recordNamer = customHollowRecordNamers.get(typeName);
+        if (recordNamer == null)
+            return HollowHistoryRecordNamer.DEFAULT_RECORD_NAMER;
+        return recordNamer;
     }
-    
+
     public String[] getOverviewDisplayHeaders() {
         return overviewDisplayHeaders;
     }

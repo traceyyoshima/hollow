@@ -21,6 +21,7 @@ import com.netflix.hollow.api.objects.delegate.HollowSetDelegate;
 import com.netflix.hollow.core.read.dataaccess.HollowSetTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.util.AbstractSet;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
@@ -28,7 +29,7 @@ import java.util.NoSuchElementException;
 /**
  * A HollowSet provides an implementation of the {@link java.util.Set} interface over
  * a SET record in a Hollow dataset.
- * 
+ * <p>
  * Also provides the findElement() method, which allows for searching the set for elements with matching hash keys.
  */
 public abstract class HollowSet<T> extends AbstractSet<T> implements HollowRecord {
@@ -55,10 +56,10 @@ public abstract class HollowSet<T> extends AbstractSet<T> implements HollowRecor
     public boolean contains(Object o) {
         return delegate.contains(this, ordinal, o);
     }
-    
+
     /**
-     * Find an element with the specified hash key. 
-     * 
+     * Find an element with the specified hash key.
+     *
      * @param hashKey The hash key to match.
      * @return The element if discovered, null otherwise.
      */
@@ -67,6 +68,7 @@ public abstract class HollowSet<T> extends AbstractSet<T> implements HollowRecor
     }
 
     public abstract T instantiateElement(int elementOrdinal);
+
     public abstract boolean equalsElement(int elementOrdinal, Object testObject);
 
     @Override
@@ -138,7 +140,7 @@ public abstract class HollowSet<T> extends AbstractSet<T> implements HollowRecor
         private void positionNext() {
             int currentOrdinal = ordinalIterator.next();
 
-            if(currentOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS)
+            if (currentOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS)
                 next = instantiateElement(currentOrdinal);
             else
                 next = null;

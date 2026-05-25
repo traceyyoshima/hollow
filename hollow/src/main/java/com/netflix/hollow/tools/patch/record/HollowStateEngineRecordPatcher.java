@@ -24,6 +24,7 @@ import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.tools.combine.HollowCombiner;
 import com.netflix.hollow.tools.combine.HollowCombinerCopyDirector;
 import com.netflix.hollow.tools.traverse.TransitiveSetTraverser;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -32,7 +33,7 @@ import java.util.Map;
 
 /**
  * This tool can be used to create a state with most records coming from a "base" state, but selected records
- * coming from a "patch" state. 
+ * coming from a "patch" state.
  */
 public class HollowStateEngineRecordPatcher {
 
@@ -78,38 +79,38 @@ public class HollowStateEngineRecordPatcher {
 
     private Map<String, BitSet> findMatches(HollowReadStateEngine stateEngine) {
         Map<String, BitSet> matches = new HashMap<String, BitSet>();
-        for(TypeMatchSpec spec : matchKeyPaths) {
+        for (TypeMatchSpec spec : matchKeyPaths) {
             HollowTypeReadState typeState = stateEngine.getTypeState(spec.getTypeName());
             BitSet foundMatches = getOrCreateBitSet(matches, spec.getTypeName(), typeState.maxOrdinal());
-            if(typeState != null) {
+            if (typeState != null) {
                 BitSet ordinals = getPopulatedOrdinals(typeState);
                 HollowIndexerValueTraverser traverser = new HollowIndexerValueTraverser(stateEngine, spec.getTypeName(), spec.getKeyPaths());
 
                 int ordinal = ordinals.nextSetBit(0);
-                while(ordinal != -1) {
+                while (ordinal != -1) {
                     traverser.traverse(ordinal);
 
-                    for(int i=0;i<traverser.getNumMatches();i++) {
+                    for (int i = 0; i < traverser.getNumMatches(); i++) {
 
                         boolean foundMatch = false;
 
-                        for(int j=0;j<spec.getKeyMatchingValues().size();j++) {
+                        for (int j = 0; j < spec.getKeyMatchingValues().size(); j++) {
                             boolean matched = true;
 
-                            for(int k=0;k<traverser.getNumFieldPaths();k++) {
-                                if(!traverser.isMatchedValueEqual(i, k, spec.getKeyMatchingValues().get(j)[k])) {
+                            for (int k = 0; k < traverser.getNumFieldPaths(); k++) {
+                                if (!traverser.isMatchedValueEqual(i, k, spec.getKeyMatchingValues().get(j)[k])) {
                                     matched = false;
                                     break;
                                 }
                             }
 
-                            if(matched) {
+                            if (matched) {
                                 foundMatch = true;
                                 break;
                             }
                         }
 
-                        if(foundMatch) {
+                        if (foundMatch) {
                             foundMatches.set(ordinal);
                             break;
                         }
@@ -119,7 +120,7 @@ public class HollowStateEngineRecordPatcher {
                 }
 
 
-                if(foundMatches.size() > 0)
+                if (foundMatches.size() > 0)
                     matches.put(spec.getTypeName(), foundMatches);
             }
         }
@@ -128,11 +129,11 @@ public class HollowStateEngineRecordPatcher {
     }
 
     private BitSet getOrCreateBitSet(Map<String, BitSet> bitSets, String typeName, int numBitsRequired) {
-        if(numBitsRequired < 0)
+        if (numBitsRequired < 0)
             return new BitSet(0);
 
         BitSet bs = bitSets.get(typeName);
-        if(bs == null) {
+        if (bs == null) {
             bs = new BitSet(numBitsRequired);
             bitSets.put(typeName, bs);
         }

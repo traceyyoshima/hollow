@@ -19,6 +19,7 @@ package com.netflix.hollow.tools.history;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateKeyOrdinalMapping;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryKeyIndex;
+
 import java.util.Map;
 
 /**
@@ -57,16 +58,16 @@ public class HollowHistoricalState {
     }
 
     /**
-	 * To find a specific historical record which changed
-	 * in this state:  
-	 * <ul>
-	 * <li>Use the {@link HollowHistoryKeyIndex} from the {@link HollowHistory} to look up a <i>key ordinal</i> by an indexed primary key.</li>
-	 * <li>Use the retrieved <i>key ordinal</i> with the {@link HollowHistoricalStateKeyOrdinalMapping} in this state to find the record's ordinal in this state.</li>
-	 * </ul>
-	 * <p>
-	 * If a change isn't found for the key ordinal in this state, you can try walking the chain of states up to
-	 * the present using successive calls to {@link #getNextState()}
-     * 
+     * To find a specific historical record which changed
+     * in this state:
+     * <ul>
+     * <li>Use the {@link HollowHistoryKeyIndex} from the {@link HollowHistory} to look up a <i>key ordinal</i> by an indexed primary key.</li>
+     * <li>Use the retrieved <i>key ordinal</i> with the {@link HollowHistoricalStateKeyOrdinalMapping} in this state to find the record's ordinal in this state.</li>
+     * </ul>
+     * <p>
+     * If a change isn't found for the key ordinal in this state, you can try walking the chain of states up to
+     * the present using successive calls to {@link #getNextState()}
+     *
      * @return the historical state key ordinal mapping
      */
     public HollowHistoricalStateKeyOrdinalMapping getKeyOrdinalMapping() {
@@ -74,7 +75,7 @@ public class HollowHistoricalState {
     }
 
     /**
-     * @return The subsequent historical state which occurred after this one 
+     * @return The subsequent historical state which occurred after this one
      */
     public HollowHistoricalState getNextState() {
         return nextState;
@@ -94,7 +95,7 @@ public class HollowHistoricalState {
     public long getApproximateHeapFootprintInBytes() {
         long total = 0L;
         for (HollowHistoricalTypeDataAccess typeDataAccess : dataAccess.getTypeDataAccessMap().values()) {
-                total += typeDataAccess.removedRecords.getApproximateHeapFootprintInBytes();
+            total += typeDataAccess.removedRecords.getApproximateHeapFootprintInBytes();
         }
         return total;
     }

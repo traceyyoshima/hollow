@@ -22,7 +22,9 @@ import com.netflix.hollow.core.read.dataaccess.HollowListTypeDataAccess;
 import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.write.HollowListTypeWriteState;
 import com.netflix.hollow.core.write.HollowListWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -110,9 +112,9 @@ public class HollowHistoryListTest extends AbstractStateEngineTest {
     }
 
     private void assertRecord(HollowDataAccess dataAccess, int ordinal, int... expectedElements) {
-        HollowListTypeDataAccess typeDataAccess = (HollowListTypeDataAccess)dataAccess.getTypeDataAccess("TestList");
+        HollowListTypeDataAccess typeDataAccess = (HollowListTypeDataAccess) dataAccess.getTypeDataAccess("TestList");
 
-        for(int i=0;i<expectedElements.length;i++) {
+        for (int i = 0; i < expectedElements.length; i++) {
             Assert.assertEquals(expectedElements[i], typeDataAccess.getElementOrdinal(ordinal, i));
         }
     }
@@ -120,7 +122,7 @@ public class HollowHistoryListTest extends AbstractStateEngineTest {
     private void addRecord(int... elements) {
         HollowListWriteRecord rec = new HollowListWriteRecord();
 
-        for(int element : elements) {
+        for (int element : elements) {
             rec.addElement(element);
         }
 

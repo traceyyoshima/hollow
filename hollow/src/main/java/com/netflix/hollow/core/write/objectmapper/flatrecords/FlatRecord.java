@@ -25,6 +25,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
+
 import java.util.Arrays;
 
 public class FlatRecord {
@@ -45,7 +46,7 @@ public class FlatRecord {
         int end = VarInt.readVInt(recordData, currentRecordPointer);
         currentRecordPointer += VarInt.sizeOfVInt(end);
         this.dataStartByte = currentRecordPointer;
-        this.dataEndByte  = end + dataStartByte + locationOfTopRecord;
+        this.dataEndByte = end + dataStartByte + locationOfTopRecord;
 
         int topRecordSchemaId = VarInt.readVInt(recordData, dataStartByte + locationOfTopRecord);
         HollowSchema topRecordSchema = schemaIdMapper.getSchema(topRecordSchemaId);
@@ -71,7 +72,7 @@ public class FlatRecord {
                     }
                     recordPrimaryKey[i] = pkValue;
                 }
-                
+
                 this.recordPrimaryKey = new RecordPrimaryKey(topRecordSchema.getName(), recordPrimaryKey);
             } else {
                 this.recordPrimaryKey = null;
@@ -80,14 +81,14 @@ public class FlatRecord {
             this.recordPrimaryKey = null;
         }
     }
-    
+
     public byte[] toArray() {
-        byte[] arr = new byte[(int)data.length()];
-        
-        for(int i=0;i<arr.length;i++) {
+        byte[] arr = new byte[(int) data.length()];
+
+        for (int i = 0; i < arr.length; i++) {
             arr[i] = data.get(i);
         }
-        
+
         return arr;
     }
 
@@ -101,54 +102,54 @@ public class FlatRecord {
         }
 
         switch (fieldType) {
-        case BOOLEAN:
-            return data.get(location) == 1;
-        case INT:
-            return ZigZag.decodeInt(VarInt.readVInt(data, location));
-        case LONG:
-            return ZigZag.decodeLong(VarInt.readVLong(data, location));
-        case DOUBLE:
-            long longBits = data.readLongBits(location);
-            return Double.longBitsToDouble(longBits);
-        case FLOAT:
-            int intBits = data.readIntBits(location);
-            return Float.intBitsToFloat(intBits);
-        case STRING:
-            int length = VarInt.readVInt(data, location);
-            location += VarInt.sizeOfVInt(length);
+            case BOOLEAN:
+                return data.get(location) == 1;
+            case INT:
+                return ZigZag.decodeInt(VarInt.readVInt(data, location));
+            case LONG:
+                return ZigZag.decodeLong(VarInt.readVLong(data, location));
+            case DOUBLE:
+                long longBits = data.readLongBits(location);
+                return Double.longBitsToDouble(longBits);
+            case FLOAT:
+                int intBits = data.readIntBits(location);
+                return Float.intBitsToFloat(intBits);
+            case STRING:
+                int length = VarInt.readVInt(data, location);
+                location += VarInt.sizeOfVInt(length);
 
-            int endLocation = location + length;
+                int endLocation = location + length;
 
-            char[] s = new char[length];
-            int cnt = 0;
+                char[] s = new char[length];
+                int cnt = 0;
 
-            while(location < endLocation) {
-                int c = VarInt.readVInt(data, location);
-                s[cnt] = (char)c;
-                location += VarInt.sizeOfVInt(c);
-                cnt++;
-            }
+                while (location < endLocation) {
+                    int c = VarInt.readVInt(data, location);
+                    s[cnt] = (char) c;
+                    location += VarInt.sizeOfVInt(c);
+                    cnt++;
+                }
 
-            if(cnt < s.length)
-                s = Arrays.copyOf(s, cnt);
+                if (cnt < s.length)
+                    s = Arrays.copyOf(s, cnt);
 
-            return new String(s);
-        case BYTES:
-            length = VarInt.readVInt(data, location);
-            location += VarInt.sizeOfVInt(length);
-            byte[] b = new byte[length];
-            
-            for(int i=0;i<b.length;i++) {
-                b[i] = data.get(location++);
-            }
-            
-            return b;
-        case REFERENCE:
-        default:
-            throw new IllegalStateException("Should not have encoded primary key with REFERENCE type fields.");
+                return new String(s);
+            case BYTES:
+                length = VarInt.readVInt(data, location);
+                location += VarInt.sizeOfVInt(length);
+                byte[] b = new byte[length];
+
+                for (int i = 0; i < b.length; i++) {
+                    b[i] = data.get(location++);
+                }
+
+                return b;
+            case REFERENCE:
+            default:
+                throw new IllegalStateException("Should not have encoded primary key with REFERENCE type fields.");
         }
     }
-    
+
     public RecordPrimaryKey getRecordPrimaryKey() {
         return recordPrimaryKey;
     }

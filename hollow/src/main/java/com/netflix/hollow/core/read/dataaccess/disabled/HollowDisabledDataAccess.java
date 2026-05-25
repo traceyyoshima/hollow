@@ -23,11 +23,12 @@ import com.netflix.hollow.core.read.dataaccess.proxy.HollowProxyDataAccess;
 import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
+
 import java.util.Collection;
 import java.util.List;
 
 /**
- * A HollowDisabledDataAccess throws an IllegalStateException when access is attempted.  This is swapped into 
+ * A HollowDisabledDataAccess throws an IllegalStateException when access is attempted.  This is swapped into
  * a {@link HollowProxyDataAccess} if the {@link StaleHollowReferenceDetector} detects that stale references are
  * held but unused.
  */
@@ -35,7 +36,8 @@ public class HollowDisabledDataAccess implements HollowDataAccess {
 
     public static final HollowDisabledDataAccess INSTANCE = new HollowDisabledDataAccess();
 
-    private HollowDisabledDataAccess() { }
+    private HollowDisabledDataAccess() {
+    }
 
     @Override
     public HollowTypeDataAccess getTypeDataAccess(String typeName) {
@@ -78,7 +80,8 @@ public class HollowDisabledDataAccess implements HollowDataAccess {
     }
 
     @Override
-    public void resetSampling() { }
+    public void resetSampling() {
+    }
 
     @Override
     public boolean hasSampleResults() {

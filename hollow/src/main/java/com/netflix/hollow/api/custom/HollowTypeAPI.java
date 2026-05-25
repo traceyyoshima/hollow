@@ -20,14 +20,15 @@ import com.netflix.hollow.api.sampling.HollowSamplingDirector;
 import com.netflix.hollow.api.sampling.SampleResult;
 import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
+
 import java.util.Collection;
 
 /**
- *  A Hollow Type API provides methods for accessing data in Hollow records without creating
- *  wrapper objects as handles.  Instead, the ordinals can be used directly as handles to the data.
- *  <p>
- *  This can be useful in tight loops, where the excess object creation incurred by using a Generated or Generic
- *  Hollow Object API would be prohibitively expensive.
+ * A Hollow Type API provides methods for accessing data in Hollow records without creating
+ * wrapper objects as handles.  Instead, the ordinals can be used directly as handles to the data.
+ * <p>
+ * This can be useful in tight loops, where the excess object creation incurred by using a Generated or Generic
+ * Hollow Object API would be prohibitively expensive.
  */
 public abstract class HollowTypeAPI {
 
@@ -50,11 +51,11 @@ public abstract class HollowTypeAPI {
     public void setSamplingDirector(HollowSamplingDirector samplingDirector) {
         typeDataAccess.setSamplingDirector(samplingDirector);
     }
-    
+
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
         typeDataAccess.setFieldSpecificSamplingDirector(fieldSpec, director);
     }
-    
+
     public void ignoreUpdateThreadForSampling(Thread t) {
         typeDataAccess.ignoreUpdateThreadForSampling(t);
     }

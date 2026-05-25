@@ -28,6 +28,7 @@ import com.netflix.hollow.api.producer.HollowProducer.HeaderBlob;
 import com.netflix.hollow.api.producer.ProducerOptionalBlobPartConfig;
 import com.netflix.hollow.core.HollowConstants;
 import com.netflix.hollow.core.write.HollowBlobWriter;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -61,7 +62,7 @@ public class HollowFilesystemBlobStager implements BlobStager {
      * path and compression for Hollow blobs.
      *
      * @param stagingPath the path where to stage blobs
-     * @param compressor the blob compressor
+     * @param compressor  the blob compressor
      * @throws RuntimeException if errors occur when creating the specified path
      */
     public HollowFilesystemBlobStager(Path stagingPath, BlobCompressor compressor) throws RuntimeException {
@@ -86,10 +87,10 @@ public class HollowFilesystemBlobStager implements BlobStager {
      * Constructor to create a new HollowFilesystemBlobStager with specified disk
      * path and compression for Hollow blobs.
      *
-     * @param stagingPath        directory to use to write hollow blob files.
-     * @param compressor the {@link HollowProducer.BlobCompressor} to compress blob files with
-     * @deprecated Use Path instead
+     * @param stagingPath directory to use to write hollow blob files.
+     * @param compressor  the {@link HollowProducer.BlobCompressor} to compress blob files with
      * @since 2.12.0
+     * @deprecated Use Path instead
      */
     @Deprecated
     public HollowFilesystemBlobStager(File stagingPath, BlobCompressor compressor) {
@@ -184,30 +185,30 @@ public class HollowFilesystemBlobStager implements BlobStager {
             int randomExtension = new Random().nextInt() & Integer.MAX_VALUE;
 
             switch (type) {
-            case SNAPSHOT:
-                this.path = dirPath.resolve(String.format("%s-%d.%s", type.prefix, toVersion, Integer.toHexString(randomExtension)));
-                break;
-            case DELTA:
-            case REVERSE_DELTA:
-                this.path = dirPath.resolve(String.format("%s-%d-%d.%s", type.prefix, fromVersion, toVersion, Integer.toHexString(randomExtension)));
-                break;
-            default:
-                throw new IllegalStateException("unknown blob type, type=" + type);
+                case SNAPSHOT:
+                    this.path = dirPath.resolve(String.format("%s-%d.%s", type.prefix, toVersion, Integer.toHexString(randomExtension)));
+                    break;
+                case DELTA:
+                case REVERSE_DELTA:
+                    this.path = dirPath.resolve(String.format("%s-%d-%d.%s", type.prefix, fromVersion, toVersion, Integer.toHexString(randomExtension)));
+                    break;
+                default:
+                    throw new IllegalStateException("unknown blob type, type=" + type);
             }
 
             if (optionalPartConfig != null) {
                 for (String part : optionalPartConfig.getParts()) {
                     Path partPath;
                     switch (type) {
-                    case SNAPSHOT:
-                        partPath = dirPath.resolve(String.format("%s_%s-%d.%s", type.prefix, part, toVersion, Integer.toHexString(randomExtension)));
-                        break;
-                    case DELTA:
-                    case REVERSE_DELTA:
-                        partPath = dirPath.resolve(String.format("%s_%s-%d-%d.%s", type.prefix, part, fromVersion, toVersion, Integer.toHexString(randomExtension)));
-                        break;
-                    default:
-                        throw new IllegalStateException("unknown blob type, type=" + type);
+                        case SNAPSHOT:
+                            partPath = dirPath.resolve(String.format("%s_%s-%d.%s", type.prefix, part, toVersion, Integer.toHexString(randomExtension)));
+                            break;
+                        case DELTA:
+                        case REVERSE_DELTA:
+                            partPath = dirPath.resolve(String.format("%s_%s-%d-%d.%s", type.prefix, part, fromVersion, toVersion, Integer.toHexString(randomExtension)));
+                            break;
+                        default:
+                            throw new IllegalStateException("unknown blob type, type=" + type);
                     }
                     optionalPartPaths.put(part, partPath);
                 }
@@ -247,17 +248,17 @@ public class HollowFilesystemBlobStager implements BlobStager {
 
             try (OutputStream os = new BufferedOutputStream(compressor.compress(Files.newOutputStream(path)))) {
                 switch (type) {
-                case SNAPSHOT:
-                    writer.writeSnapshot(os, optionalPartStreams);
-                    break;
-                case DELTA:
-                    writer.writeDelta(os, optionalPartStreams);
-                    break;
-                case REVERSE_DELTA:
-                    writer.writeReverseDelta(os, optionalPartStreams);
-                    break;
-                default:
-                    throw new IllegalStateException("unknown type, type=" + type);
+                    case SNAPSHOT:
+                        writer.writeSnapshot(os, optionalPartStreams);
+                        break;
+                    case DELTA:
+                        writer.writeDelta(os, optionalPartStreams);
+                        break;
+                    case REVERSE_DELTA:
+                        writer.writeReverseDelta(os, optionalPartStreams);
+                        break;
+                    default:
+                        throw new IllegalStateException("unknown type, type=" + type);
                 }
             } finally {
                 if (optionalPartStreams != null)

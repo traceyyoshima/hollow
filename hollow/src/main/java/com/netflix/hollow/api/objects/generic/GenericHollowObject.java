@@ -26,21 +26,21 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.tools.stringifier.HollowRecordStringifier;
 
 /**
- * This is a generic handle to an OBJECT type record. 
- * 
+ * This is a generic handle to an OBJECT type record.
+ * <p>
  * The Generic Hollow Object API can be used to programmatically inspect a dataset (referenced by a {@link HollowDataAccess})
- * without a custom-generated API. 
+ * without a custom-generated API.
  */
 public class GenericHollowObject extends HollowObject {
 
     public GenericHollowObject(HollowDataAccess dataAccess, String typeName, int ordinal) {
-        this((HollowObjectTypeDataAccess)dataAccess.getTypeDataAccess(typeName, ordinal), ordinal);
+        this((HollowObjectTypeDataAccess) dataAccess.getTypeDataAccess(typeName, ordinal), ordinal);
     }
-    
+
     public GenericHollowObject(HollowObjectTypeDataAccess dataAccess, int ordinal) {
         this(new HollowObjectGenericDelegate(dataAccess), ordinal);
     }
-    
+
     public GenericHollowObject(HollowObjectDelegate delegate, int ordinal) {
         super(delegate, ordinal);
     }
@@ -48,43 +48,43 @@ public class GenericHollowObject extends HollowObject {
     public GenericHollowObject getObject(String fieldName) {
         return (GenericHollowObject) getReferencedGenericRecord(fieldName);
     }
-    
+
     public GenericHollowList getList(String fieldName) {
         return (GenericHollowList) getReferencedGenericRecord(fieldName);
     }
-    
+
     public GenericHollowSet getSet(String fieldName) {
         return (GenericHollowSet) getReferencedGenericRecord(fieldName);
     }
-    
+
     public GenericHollowMap getMap(String fieldName) {
         return (GenericHollowMap) getReferencedGenericRecord(fieldName);
     }
-    
+
     public final HollowRecord getReferencedGenericRecord(String fieldName) {
         String referencedType = getSchema().getReferencedType(fieldName);
 
-        if(referencedType == null) {
+        if (referencedType == null) {
             try {
-                HollowObjectSchema hollowObjectSchema = (HollowObjectSchema)getTypeDataAccess().getDataAccess().getMissingDataHandler().handleSchema(getSchema().getName());
+                HollowObjectSchema hollowObjectSchema = (HollowObjectSchema) getTypeDataAccess().getDataAccess().getMissingDataHandler().handleSchema(getSchema().getName());
                 referencedType = hollowObjectSchema.getReferencedType(fieldName);
-                if(referencedType == null)
+                if (referencedType == null)
                     return null;
-            } catch(Exception e) {
+            } catch (Exception e) {
                 return null;
             }
         }
-        
+
         int ordinal = getOrdinal(fieldName);
-        if(ordinal == -1)
+        if (ordinal == -1)
             return null;
-        
+
         return GenericHollowRecordHelper.instantiate(getTypeDataAccess().getDataAccess(), referencedType, ordinal);
     }
-    
+
     @Override
     public String toString() {
         return new HollowRecordStringifier().stringify(this);
     }
-    
+
 }

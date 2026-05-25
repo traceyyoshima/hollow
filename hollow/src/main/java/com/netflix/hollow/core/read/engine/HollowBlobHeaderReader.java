@@ -21,6 +21,7 @@ import com.netflix.hollow.core.HollowBlobOptionalPartHeader;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,9 +32,9 @@ import java.util.Map;
 
 /**
  * Contains serialization logic for the hollow blob headers.
- * 
+ *
  * @see HollowBlobHeader
- * 
+ *
  */
 public class HollowBlobHeaderReader {
 
@@ -44,7 +45,7 @@ public class HollowBlobHeaderReader {
     public HollowBlobHeader readHeader(HollowBlobInput in) throws IOException {
         HollowBlobHeader header = new HollowBlobHeader();
         int headerVersion = in.readInt();
-        if(headerVersion != HollowBlobHeader.HOLLOW_BLOB_VERSION_HEADER) {
+        if (headerVersion != HollowBlobHeader.HOLLOW_BLOB_VERSION_HEADER) {
             throw new IOException("The HollowBlob you are trying to read is incompatible. "
                     + "The expected Hollow blob version was " + HollowBlobHeader.HOLLOW_BLOB_VERSION_HEADER
                     + " but the actual version was " + headerVersion);
@@ -57,7 +58,7 @@ public class HollowBlobHeaderReader {
 
         int oldBytesToSkip = VarInt.readVInt(in); /// pre v2.2.0 envelope
 
-        if(oldBytesToSkip != 0) {
+        if (oldBytesToSkip != 0) {
             header.setSchemas(readSchemas(in));
 
             /// forwards-compatibility, new data can be added here.
@@ -76,14 +77,14 @@ public class HollowBlobHeaderReader {
 
     public HollowBlobOptionalPartHeader readPartHeader(HollowBlobInput in) throws IOException {
         int headerVersion = in.readInt();
-        if(headerVersion != HollowBlobOptionalPartHeader.HOLLOW_BLOB_PART_VERSION_HEADER) {
+        if (headerVersion != HollowBlobOptionalPartHeader.HOLLOW_BLOB_PART_VERSION_HEADER) {
             throw new IOException("The HollowBlob optional part you are trying to read is incompatible. "
                     + "The expected Hollow blob version was " + HollowBlobOptionalPartHeader.HOLLOW_BLOB_PART_VERSION_HEADER
                     + " but the actual version was " + headerVersion);
         }
 
         HollowBlobOptionalPartHeader header = new HollowBlobOptionalPartHeader(in.readUTF());
-        
+
         header.setOriginRandomizedTag(in.readLong());
         header.setDestinationRandomizedTag(in.readLong());
 
@@ -94,22 +95,22 @@ public class HollowBlobHeaderReader {
 
         return header;
     }
-    
+
     private List<HollowSchema> readSchemas(HollowBlobInput in) throws IOException {
         int numSchemas = VarInt.readVInt(in);
 
         List<HollowSchema> schemas = new ArrayList<HollowSchema>(numSchemas);
-        for(int i=0;i<numSchemas;i++)
+        for (int i = 0; i < numSchemas; i++)
             schemas.add(HollowSchema.readFrom(in));
 
         return schemas;
     }
-    
+
     private void skipForwardCompatibilityBytes(HollowBlobInput in) throws IOException, EOFException {
         int bytesToSkip = VarInt.readVInt(in);
-        while(bytesToSkip > 0) {
-            int skippedBytes = (int)in.skipBytes(bytesToSkip);
-            if(skippedBytes < 0)
+        while (bytesToSkip > 0) {
+            int skippedBytes = (int) in.skipBytes(bytesToSkip);
+            if (skippedBytes < 0)
                 throw new EOFException();
             bytesToSkip -= skippedBytes;
         }

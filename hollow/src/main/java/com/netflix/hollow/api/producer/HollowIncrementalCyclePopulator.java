@@ -28,6 +28,7 @@ import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecord;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordDumper;
 import com.netflix.hollow.tools.traverse.TransitiveSetTraverser;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
@@ -40,9 +41,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Used by HollowIncrementalProducer for Delta-Based Producer Input
+ *
+ * @see HollowProducer.Incremental#runIncrementalCycle(HollowProducer.Incremental.IncrementalPopulator)
  * @since 2.9.9
  * @deprecated see {@link HollowProducer.Incremental#runIncrementalCycle(HollowProducer.Incremental.IncrementalPopulator)}
- * @see HollowProducer.Incremental#runIncrementalCycle(HollowProducer.Incremental.IncrementalPopulator)
  */
 @Deprecated
 public class HollowIncrementalCyclePopulator implements HollowProducer.Populator {
@@ -51,7 +53,7 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
 
     private final double threadsPerCpu;
     private final Map<RecordPrimaryKey, Object> mutations;
-    
+
 
     HollowIncrementalCyclePopulator(Map<RecordPrimaryKey, Object> mutations, double threadsPerCpu) {
         this.mutations = mutations;
@@ -75,10 +77,10 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
 
     private Set<String> findTypesWithRemovedRecords(HollowProducer.ReadState readState) {
         Set<String> typesWithRemovedRecords = new HashSet<>();
-        for(RecordPrimaryKey key : mutations.keySet()) {
-            if(!typesWithRemovedRecords.contains(key.getType())) {
+        for (RecordPrimaryKey key : mutations.keySet()) {
+            if (!typesWithRemovedRecords.contains(key.getType())) {
                 HollowTypeReadState typeState = readState.getStateEngine().getTypeState(key.getType());
-                if(typeState != null) {
+                if (typeState != null) {
                     typesWithRemovedRecords.add(key.getType());
                 }
             }
@@ -90,7 +92,7 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
         HollowReadStateEngine priorStateEngine = priorState.getStateEngine();
 
         Map<String, BitSet> recordsToRemove = new HashMap<>();
-        for(String type : types) {
+        for (String type : types) {
             recordsToRemove.put(type, markTypeRecordsToRemove(priorStateEngine, type));
         }
 
@@ -104,7 +106,7 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
         HollowTypeReadState priorReadState = priorStateEngine.getTypeState(type);
         HollowSchema schema = priorReadState.getSchema();
         int populatedOrdinals = priorReadState.getPopulatedOrdinals().length();
-        if(schema.getSchemaType() == HollowSchema.SchemaType.OBJECT) {
+        if (schema.getSchemaType() == HollowSchema.SchemaType.OBJECT) {
             HollowObjectSchema objectSchema = (HollowObjectSchema) schema;
             if (objectSchema.getPrimaryKey() == null) {
                 throw new IllegalArgumentException("Type " + type + " does not have a primary key defined");
@@ -114,14 +116,14 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
 
             ThreadSafeBitSet typeRecordsToRemove = new ThreadSafeBitSet(ThreadSafeBitSet.DEFAULT_LOG2_SEGMENT_SIZE_IN_BITS, populatedOrdinals);
             SimultaneousExecutor executor = new SimultaneousExecutor(threadsPerCpu, getClass(), "mark-type-records-to-remove");
-            for(final Map.Entry<RecordPrimaryKey, Object> entry : mutations.entrySet()) {
+            for (final Map.Entry<RecordPrimaryKey, Object> entry : mutations.entrySet()) {
                 executor.execute(() -> {
-                    if(entry.getKey().getType().equals(type)) {
+                    if (entry.getKey().getType().equals(type)) {
                         int priorOrdinal = idx.getMatchingOrdinal(entry.getKey().getKey());
 
-                        if(priorOrdinal != -1) {
-                            if(entry.getValue() instanceof AddIfAbsent)
-                                ((AddIfAbsent)entry.getValue()).wasFound = true;
+                        if (priorOrdinal != -1) {
+                            if (entry.getValue() instanceof AddIfAbsent)
+                                ((AddIfAbsent) entry.getValue()).wasFound = true;
                             else
                                 typeRecordsToRemove.set(priorOrdinal);
                         }
@@ -131,7 +133,7 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
 
             try {
                 executor.awaitSuccessfulCompletion();
-            } catch(Exception e) {
+            } catch (Exception e) {
                 throw new RuntimeException(e);
             }
 
@@ -142,52 +144,52 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
     }
 
     private void removeRecordsFromNewState(HollowProducer.WriteState newState, Map<String, BitSet> recordsToRemove) {
-        for(Map.Entry<String, BitSet> removalEntry : recordsToRemove.entrySet()) {
+        for (Map.Entry<String, BitSet> removalEntry : recordsToRemove.entrySet()) {
             HollowTypeWriteState writeState = newState.getStateEngine().getTypeState(removalEntry.getKey());
             if (writeState == null) continue;
 
             BitSet typeRecordsToRemove = removalEntry.getValue();
             int ordinalToRemove = typeRecordsToRemove.nextSetBit(0);
-            while(ordinalToRemove != -1) {
+            while (ordinalToRemove != -1) {
                 writeState.removeOrdinalFromThisCycle(ordinalToRemove);
-                ordinalToRemove = typeRecordsToRemove.nextSetBit(ordinalToRemove+1);
+                ordinalToRemove = typeRecordsToRemove.nextSetBit(ordinalToRemove + 1);
             }
         }
     }
 
     private void addRecords(final HollowProducer.WriteState newState) {
         List<Map.Entry<RecordPrimaryKey, Object>> entryList = new ArrayList<>(mutations.entrySet());
-        
+
         AtomicInteger nextMutation = new AtomicInteger(0);
 
         // @@@ Use parallel stream
         SimultaneousExecutor executor = new SimultaneousExecutor(threadsPerCpu, getClass(), "add-records");
-        for(int i=0;i<executor.getCorePoolSize();i++) {
+        for (int i = 0; i < executor.getCorePoolSize(); i++) {
             executor.execute(() -> {
                 FlatRecordDumper flatRecordDumper = null;
                 int currentMutationIdx = nextMutation.getAndIncrement();
-                
-                while(currentMutationIdx < entryList.size()) {
+
+                while (currentMutationIdx < entryList.size()) {
                     Object currentMutation = entryList.get(currentMutationIdx).getValue();
 
-                    if(currentMutation instanceof AddIfAbsent) {
+                    if (currentMutation instanceof AddIfAbsent) {
                         AddIfAbsent aia = (AddIfAbsent) currentMutation;
-                        if(aia.wasFound)
+                        if (aia.wasFound)
                             currentMutation = DELETE_RECORD;
                         else
                             currentMutation = aia.obj;
                     }
 
-                    if(currentMutation != DELETE_RECORD) {
-                        if(currentMutation instanceof FlatRecord) {
-                            if(flatRecordDumper == null)
+                    if (currentMutation != DELETE_RECORD) {
+                        if (currentMutation instanceof FlatRecord) {
+                            if (flatRecordDumper == null)
                                 flatRecordDumper = new FlatRecordDumper(newState.getStateEngine());
-                            flatRecordDumper.dump((FlatRecord)currentMutation);
+                            flatRecordDumper.dump((FlatRecord) currentMutation);
                         } else {
                             newState.add(currentMutation);
                         }
                     }
-                    
+
                     currentMutationIdx = nextMutation.getAndIncrement();
                 }
 
@@ -196,7 +198,7 @@ public class HollowIncrementalCyclePopulator implements HollowProducer.Populator
 
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

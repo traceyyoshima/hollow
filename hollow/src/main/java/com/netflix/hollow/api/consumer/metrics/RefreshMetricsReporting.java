@@ -30,7 +30,6 @@ public interface RefreshMetricsReporting {
      * failed refreshes. It allows classes to implement custom metrics reporting behavior.
      *
      * @param refreshMetrics Object containing refresh metrics such as duration, consecutive failures, etc.
-     *
      * @see com.netflix.hollow.api.consumer.metrics.ConsumerRefreshMetrics
      */
     void refreshEndMetricsReporting(ConsumerRefreshMetrics refreshMetrics);

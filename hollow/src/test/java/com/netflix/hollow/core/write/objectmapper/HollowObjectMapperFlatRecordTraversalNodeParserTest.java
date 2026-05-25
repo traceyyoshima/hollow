@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
     private HollowObjectMapper mapper;
     private FlatRecordWriter flatRecordWriter;
@@ -222,7 +223,7 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
         Assert.assertEquals("value", result.subValue.value);
     }
 
-    @HollowPrimaryKey(fields={"boxedIntegerField", "stringField"})
+    @HollowPrimaryKey(fields = {"boxedIntegerField", "stringField"})
     private static class TypeWithAllSimpleTypes {
         Integer boxedIntegerField;
         Boolean boxedBooleanField;
@@ -289,8 +290,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof TypeWithAllSimpleTypes) {
-                TypeWithAllSimpleTypes other = (TypeWithAllSimpleTypes)o;
+            if (o instanceof TypeWithAllSimpleTypes) {
+                TypeWithAllSimpleTypes other = (TypeWithAllSimpleTypes) o;
                 return Objects.equals(boxedIntegerField, other.boxedIntegerField) &&
                         Objects.equals(boxedBooleanField, other.boxedBooleanField) &&
                         Objects.equals(boxedDoubleField, other.boxedDoubleField) &&
@@ -380,7 +381,7 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
         }
     }
 
-    @HollowPrimaryKey(fields={"id"})
+    @HollowPrimaryKey(fields = {"id"})
     private static class TypeWithCollections {
         int id;
         List<String> stringList;
@@ -390,13 +391,13 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
         Set<InternalTypeA> internalTypeASet;
         Map<Integer, InternalTypeA> integerInternalTypeAMap;
         Map<InternalTypeA, String> internalTypeAStringMap;
-        @HollowHashKey(fields="a2")
+        @HollowHashKey(fields = "a2")
         public Map<TypeA10, TypeC10> multiTypeMap;
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof TypeWithCollections) {
-                TypeWithCollections other = (TypeWithCollections)o;
+            if (o instanceof TypeWithCollections) {
+                TypeWithCollections other = (TypeWithCollections) o;
                 return id == other.id &&
                         Objects.equals(stringList, other.stringList) &&
                         Objects.equals(stringSet, other.stringSet) &&
@@ -436,8 +437,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof VersionedType1) {
-                VersionedType1 other = (VersionedType1)o;
+            if (o instanceof VersionedType1) {
+                VersionedType1 other = (VersionedType1) o;
                 return Objects.equals(stringField, other.stringField) &&
                         Objects.equals(boxedIntegerField, other.boxedIntegerField) &&
                         primitiveDoubleField == other.primitiveDoubleField &&
@@ -471,8 +472,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof VersionedType2) {
-                VersionedType2 other = (VersionedType2)o;
+            if (o instanceof VersionedType2) {
+                VersionedType2 other = (VersionedType2) o;
                 return Objects.equals(boxedIntegerField, other.boxedIntegerField) &&
                         primitiveDoubleField == other.primitiveDoubleField &&
                         Objects.equals(stringSet, other.stringSet) &&
@@ -514,8 +515,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof InternalTypeA) {
-                InternalTypeA other = (InternalTypeA)o;
+            if (o instanceof InternalTypeA) {
+                InternalTypeA other = (InternalTypeA) o;
                 return id.equals(other.id) && name.equals(other.name);
             }
             return false;
@@ -550,8 +551,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof InternalTypeB) {
-                InternalTypeB other = (InternalTypeB)o;
+            if (o instanceof InternalTypeB) {
+                InternalTypeB other = (InternalTypeB) o;
                 return id.equals(other.id) && name.equals(other.name);
             }
             return false;
@@ -576,8 +577,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof InternalTypeC) {
-                InternalTypeC other = (InternalTypeC)o;
+            if (o instanceof InternalTypeC) {
+                InternalTypeC other = (InternalTypeC) o;
                 return data.equals(other.data);
             }
             return false;
@@ -591,18 +592,18 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
         }
     }
 
-    @HollowTypeName(name="TypeStateA")
-    @HollowPrimaryKey(fields="id")
+    @HollowTypeName(name = "TypeStateA")
+    @HollowPrimaryKey(fields = "id")
     public static class TypeStateA1 {
         public int id;
         public SubValue subValue;
     }
 
-    @HollowTypeName(name="TypeStateA")
-    @HollowPrimaryKey(fields="id")
+    @HollowTypeName(name = "TypeStateA")
+    @HollowPrimaryKey(fields = "id")
     public static class TypeStateA2 {
         public int id;
-        @HollowTypeName(name="SubValue")
+        @HollowTypeName(name = "SubValue")
         public String subValue;
     }
 
@@ -690,8 +691,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof TypeA10) {
-                TypeA10 other = (TypeA10)o;
+            if (o instanceof TypeA10) {
+                TypeA10 other = (TypeA10) o;
                 return a1 == other.a1 && a2.equals(other.a2) && a3 == other.a3;
             }
             return false;
@@ -712,8 +713,8 @@ public class HollowObjectMapperFlatRecordTraversalNodeParserTest {
 
         @Override
         public boolean equals(Object o) {
-            if(o instanceof TypeC10) {
-                TypeC10 other = (TypeC10)o;
+            if (o instanceof TypeC10) {
+                TypeC10 other = (TypeC10) o;
                 return Arrays.equals(c1, other.c1);
             }
             return false;

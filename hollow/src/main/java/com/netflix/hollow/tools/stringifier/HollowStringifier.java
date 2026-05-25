@@ -18,6 +18,7 @@ package com.netflix.hollow.tools.stringifier;
 
 import com.netflix.hollow.api.objects.HollowRecord;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
+
 import java.io.IOException;
 import java.io.Writer;
 
@@ -54,7 +55,7 @@ public interface HollowStringifier<T extends HollowStringifier> {
     /**
      * Writes a String representation of the specified collection of {@link HollowRecord} to the provided Writer.
      *
-     * @param writer the writer
+     * @param writer  the writer
      * @param records the records
      * @throws IOException thrown if there is an error writing to the Writer
      */
@@ -66,8 +67,8 @@ public interface HollowStringifier<T extends HollowStringifier> {
      * Create a String representation of the record in the provided dataset, of the given type, with the specified ordinal.
      *
      * @param dataAccess the data access
-     * @param type the type name
-     * @param ordinal the oridinal
+     * @param type       the type name
+     * @param ordinal    the oridinal
      * @return the string representation
      */
     String stringify(HollowDataAccess dataAccess, String type, int ordinal);
@@ -75,12 +76,12 @@ public interface HollowStringifier<T extends HollowStringifier> {
     /**
      * Writes a String representation of the record in the provided dataset, of the given type, with the specified ordinal.
      *
-     * @param writer the writer
+     * @param writer     the writer
      * @param dataAccess the data access
-     * @param type the type name
-     * @param ordinal the oridinal
+     * @param type       the type name
+     * @param ordinal    the oridinal
      * @throws IOException thrown if there is an error writing to the Writer
      */
     void stringify(Writer writer, HollowDataAccess dataAccess, String type, int ordinal)
-        throws IOException;
+            throws IOException;
 }

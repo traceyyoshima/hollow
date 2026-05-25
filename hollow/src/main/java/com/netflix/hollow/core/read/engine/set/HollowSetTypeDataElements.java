@@ -24,13 +24,14 @@ import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.read.engine.HollowTypeDataElements;
+
 import java.io.IOException;
 
 /**
  * This class holds the data for a {@link HollowSetTypeReadState}.
- * 
+ * <p>
  * During a delta, the HollowSetTypeReadState will create a new HollowSetTypeDataElements and atomically swap
- * with the existing one to make sure a consistent view of the data is always available. 
+ * with the existing one to make sure a consistent view of the data is always available.
  */
 
 public class HollowSetTypeDataElements extends HollowTypeDataElements {
@@ -54,17 +55,17 @@ public class HollowSetTypeDataElements extends HollowTypeDataElements {
     }
 
     void readSnapshot(HollowBlobInput in) throws IOException {
-        readFromInput(in,false);
+        readFromInput(in, false);
     }
 
     void readDelta(HollowBlobInput in) throws IOException {
-        readFromInput(in,true);
+        readFromInput(in, true);
     }
 
     private void readFromInput(HollowBlobInput in, boolean isDelta) throws IOException {
         maxOrdinal = VarInt.readVInt(in);
 
-        if(isDelta) {
+        if (isDelta) {
             encodedRemovals = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
             encodedAdditions = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
         }
@@ -81,13 +82,13 @@ public class HollowSetTypeDataElements extends HollowTypeDataElements {
     }
 
     static void discardFromStream(HollowBlobInput in, int numShards, boolean isDelta) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             VarInt.readVInt(in); // max ordinal
 
-        for(int i=0;i<numShards;i++) {
+        for (int i = 0; i < numShards; i++) {
             VarInt.readVInt(in); // max ordinal
 
-            if(isDelta) {
+            if (isDelta) {
                 /// addition/removal ordinals
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
@@ -116,7 +117,7 @@ public class HollowSetTypeDataElements extends HollowTypeDataElements {
     }
 
     long getStartBucket(int ordinal) {
-        return ordinal == 0 ? 0 : setPointerAndSizeData.getElementValue((long)(ordinal - 1) * bitsPerFixedLengthSetPortion, bitsPerSetPointer);
+        return ordinal == 0 ? 0 : setPointerAndSizeData.getElementValue((long) (ordinal - 1) * bitsPerFixedLengthSetPortion, bitsPerSetPointer);
     }
 
     long getEndBucket(int ordinal) {
@@ -124,7 +125,7 @@ public class HollowSetTypeDataElements extends HollowTypeDataElements {
     }
 
     int getBucketValue(long absoluteBucketIndex) {
-        return (int)elementData.getElementValue(absoluteBucketIndex * bitsPerElement, bitsPerElement);
+        return (int) elementData.getElementValue(absoluteBucketIndex * bitsPerElement, bitsPerElement);
     }
 
     void copyBucketsFrom(long startBucket, HollowSetTypeDataElements src, long srcStartBucket, long srcEndBucket) {
@@ -133,9 +134,9 @@ public class HollowSetTypeDataElements extends HollowTypeDataElements {
             long numBuckets = srcEndBucket - srcStartBucket;
             elementData.copyBits(src.elementData, srcStartBucket * bitsPerElement, startBucket * bitsPerElement, numBuckets * bitsPerElement);
         } else {
-            for (long bucket=srcStartBucket;bucket<srcEndBucket;bucket++) {
+            for (long bucket = srcStartBucket; bucket < srcEndBucket; bucket++) {
                 long bucketVal = src.elementData.getElementValue(bucket * src.bitsPerElement, src.bitsPerElement);
-                if(bucketVal == src.emptyBucketValue)
+                if (bucketVal == src.emptyBucketValue)
                     bucketVal = emptyBucketValue;
                 elementData.setElementValue(startBucket * bitsPerElement, bitsPerElement, bucketVal);
                 startBucket++;

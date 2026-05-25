@@ -22,6 +22,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 
 /**
  * Intended for internal use only - used by API code generator
+ *
  * @deprecated see {@link HashIndex}
  */
 // TODO(timt): how to move to `API extends HollowAPI` without binary incompatiblity of access to the `api`
@@ -52,7 +53,7 @@ public abstract class AbstractHollowHashIndex<API> {
             if (isListenToDataRefreah) {
                 listenToDataRefresh();
             }
-        } catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             throw new ClassCastException("The HollowConsumer provided was not created with the PackageErgoTestAPI generated API class.");
         } finally {
             consumer.getRefreshLock().unlock();
@@ -108,9 +109,20 @@ public abstract class AbstractHollowHashIndex<API> {
             api = castAPI(refreshAPI);
         }
 
-        @Override public void refreshStarted(long currentVersion, long requestedVersion) { }
-        @Override public void blobLoaded(HollowConsumer.Blob transition) { }
-        @Override public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) { }
-        @Override public void refreshFailed(long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) { }
+        @Override
+        public void refreshStarted(long currentVersion, long requestedVersion) {
+        }
+
+        @Override
+        public void blobLoaded(HollowConsumer.Blob transition) {
+        }
+
+        @Override
+        public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
+        }
+
+        @Override
+        public void refreshFailed(long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) {
+        }
     }
 }

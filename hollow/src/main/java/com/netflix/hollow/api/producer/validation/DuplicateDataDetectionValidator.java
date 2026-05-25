@@ -29,6 +29,7 @@ import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
 import com.netflix.hollow.core.write.HollowTypeWriteState;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeMapper;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Objects;
@@ -57,8 +58,8 @@ public class DuplicateDataDetectionValidator implements ValidatorListener {
 
     private static final String NO_SCHEMA_FOUND_MSG_FORMAT =
             "DuplicateDataDetectionValidator defined for data type %s but schema not found."
-            + "Please check that the HollowProducer is initialized with the data type's schema "
-            + "(see initializeDataModel)";
+                    + "Please check that the HollowProducer is initialized with the data type's schema "
+                    + "(see initializeDataModel)";
     private static final String NOT_AN_OBJECT_ERROR_MSG_FORMAT =
             "DuplicateDataDetectionValidator is defined but schema type of %s "
                     + "is not Object. This validation cannot be done.";
@@ -111,7 +112,7 @@ public class DuplicateDataDetectionValidator implements ValidatorListener {
      * The validator will fail, when {@link #onValidate validating}, if a schema does not exist for the given data
      * type name or any field path is incorrectly specified.
      *
-     * @param dataTypeName the data type name
+     * @param dataTypeName   the data type name
      * @param fieldPathNames the field paths defining the primary key
      */
     public DuplicateDataDetectionValidator(String dataTypeName, String[] fieldPathNames) {

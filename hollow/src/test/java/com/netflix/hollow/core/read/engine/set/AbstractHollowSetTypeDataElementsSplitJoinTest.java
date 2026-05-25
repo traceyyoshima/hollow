@@ -11,11 +11,13 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import org.junit.Before;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -46,9 +48,9 @@ public class AbstractHollowSetTypeDataElementsSplitJoinTest extends AbstractHoll
 
     protected int[][] generateSetContents(int numRecords) {
         int[][] setContents = new int[numRecords][];
-        for (int i=0;i<numRecords;i++) {
-            setContents[i] = new int[i+1];
-            for (int j=0;j<i+1;j++) {
+        for (int i = 0; i < numRecords; i++) {
+            setContents[i] = new int[i + 1];
+            for (int j = 0; j < i + 1; j++) {
                 setContents[i][j] = j;
             }
         }
@@ -68,9 +70,9 @@ public class AbstractHollowSetTypeDataElementsSplitJoinTest extends AbstractHoll
     }
 
     protected void populateTypeStateWith(HollowWriteStateEngine writeStateEngine, int[][] setContents) {
-        for(int[] set : setContents) {
+        for (int[] set : setContents) {
             HollowSetWriteRecord rec = new HollowSetWriteRecord();
-            for(int ordinal : set) {
+            for (int ordinal : set) {
                 rec.addElement(ordinal);
             }
             writeStateEngine.add("TestSet", rec);
@@ -82,10 +84,10 @@ public class AbstractHollowSetTypeDataElementsSplitJoinTest extends AbstractHoll
         if (typeState.getListener(PopulatedOrdinalListener.class) != null) {
             assertEquals(setContents.length, typeState.getPopulatedOrdinals().cardinality());
         }
-        for(int i=0;i<numSetRecords;i++) {
+        for (int i = 0; i < numSetRecords; i++) {
             Set<Integer> expected = Arrays.stream(setContents[i]).boxed().collect(Collectors.toSet());
             boolean matched = false;
-            for (int setRecordOridnal=0; setRecordOridnal<=typeState.maxOrdinal(); setRecordOridnal++) {
+            for (int setRecordOridnal = 0; setRecordOridnal <= typeState.maxOrdinal(); setRecordOridnal++) {
                 HollowOrdinalIterator iter = typeState.ordinalIterator(setRecordOridnal);
                 Set<Integer> actual = new HashSet<>();
                 int o = iter.next();

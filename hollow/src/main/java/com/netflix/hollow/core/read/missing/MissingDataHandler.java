@@ -26,7 +26,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
  */
 public interface MissingDataHandler {
 
-    ///// OBJECT /////
+    /// // OBJECT /////
 
     public boolean handleIsNull(String type, int ordinal, String field);
 
@@ -48,7 +48,7 @@ public interface MissingDataHandler {
 
     public byte[] handleBytes(String type, int ordinal, String field);
 
-    ///// LIST /////
+    /// // LIST /////
 
     public int handleListSize(String type, int ordinal);
 
@@ -56,7 +56,7 @@ public interface MissingDataHandler {
 
     public HollowOrdinalIterator handleListIterator(String type, int ordinal);
 
-    ///// SET /////
+    /// // SET /////
 
     public int handleSetSize(String type, int ordinal);
 
@@ -65,10 +65,10 @@ public interface MissingDataHandler {
     public HollowOrdinalIterator handleSetPotentialMatchIterator(String type, int ordinal, int hashCode);
 
     public boolean handleSetContainsElement(String type, int ordinal, int elementOrdinal, int elementOrdinalHashCode);
-    
+
     public int handleSetFindElement(String type, int ordinal, Object... keys);
 
-    ///// MAP /////
+    /// // MAP /////
 
     public int handleMapSize(String type, int ordinal);
 
@@ -77,7 +77,7 @@ public interface MissingDataHandler {
     public HollowMapEntryOrdinalIterator handleMapPotentialMatchOrdinalIterator(String type, int ordinal, int keyHashCode);
 
     public int handleMapGet(String type, int ordinal, int keyOrdinal, int keyOrdinalHashCode);
-    
+
     public int handleMapFindKey(String type, int ordinal, Object... keys);
 
     public int handleMapFindValue(String type, int ordinal, Object... keys);
@@ -85,7 +85,7 @@ public interface MissingDataHandler {
     public long handleMapFindEntry(String type, int ordinal, Object... keys);
 
 
-    ///// SCHEMA /////
+    /// // SCHEMA /////
 
     public HollowSchema handleSchema(String type);
 

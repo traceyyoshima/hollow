@@ -35,9 +35,11 @@ import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.tools.diff.count.HollowFieldDiff;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -100,21 +102,21 @@ public class HollowDiffTest {
                         c(1001, true),
                         c(1002, true),
                         c(1003, true)
-                        ),
+                ),
                 dSet(
-                        d(1.001f, 1.00001d, new byte[]{ 1, 1 }),
-                        d(1.002f, 1.00002d, new byte[]{ 1, 2 })
-                        ),
+                        d(1.001f, 1.00001d, new byte[]{1, 1}),
+                        d(1.002f, 1.00002d, new byte[]{1, 2})
+                ),
                 map(
                         entry(
                                 c(1001, true),
-                                d(1.001f, 1.00001d, new byte[]{ 1, 1 })
-                                ),
+                                d(1.001f, 1.00001d, new byte[]{1, 1})
+                        ),
                         entry(
                                 c(1002, true),
-                                d(1.002f, 1.00002d, new byte[]{ 1, 2 })
-                                )
-                        ));
+                                d(1.002f, 1.00002d, new byte[]{1, 2})
+                        )
+                ));
 
         addRec(toStateEngine,
                 "recordOne", 1,
@@ -122,21 +124,21 @@ public class HollowDiffTest {
                         c(1001, false), // now false instead of true
                         c(1002, true),
                         c(1003, false)  // now false instead of true
-                        ),
+                ),
                 dSet(
-                        d(1.001f, 1.00001d, new byte[]{ 1, 9 }), /// 9 instead of 1
-                        d(1.002f, 1.00002d, new byte[]{ 1, 2 })
-                        ),
+                        d(1.001f, 1.00001d, new byte[]{1, 9}), /// 9 instead of 1
+                        d(1.002f, 1.00002d, new byte[]{1, 2})
+                ),
                 map(
                         entry(
                                 c(1001, true),
-                                d(1.001f, 1.00001d, new byte[]{ 1, 9 }) /// 9 instead of 1
-                                ),
+                                d(1.001f, 1.00001d, new byte[]{1, 9}) /// 9 instead of 1
+                        ),
                         entry(
                                 c(1002, true),
-                                d(1.002f, 1.00002d, new byte[]{ 1, 2 })
-                                )
-                        ));
+                                d(1.002f, 1.00002d, new byte[]{1, 2})
+                        )
+                ));
 
         //// SECOND OBJECT PAIR ////
         addRec(fromStateEngine,
@@ -145,21 +147,21 @@ public class HollowDiffTest {
                         c(2001, true),
                         c(2002, true),
                         c(2003, true)
-                        ),
+                ),
                 dSet(
-                        d(2.001f, 2.00001d, new byte[]{ 2, 1 }),
-                        d(2.002f, 2.00002d, new byte[]{ 2, 2 })
-                        ),
+                        d(2.001f, 2.00001d, new byte[]{2, 1}),
+                        d(2.002f, 2.00002d, new byte[]{2, 2})
+                ),
                 map(
                         entry(
                                 c(2001, true),
-                                d(2.001f, 2.00001d, new byte[]{ 2, 1 })
-                                ),
+                                d(2.001f, 2.00001d, new byte[]{2, 1})
+                        ),
                         entry(
                                 c(2002, true),
-                                d(2.002f, 2.00002d, new byte[]{ 2, 2 })
-                                )
-                        ));
+                                d(2.002f, 2.00002d, new byte[]{2, 2})
+                        )
+                ));
 
         addRec(toStateEngine,
                 "recordTwo", 2,
@@ -167,21 +169,21 @@ public class HollowDiffTest {
                         c(2001, true),
                         c(2002, false), // now false instead of true
                         c(2003, true)
-                        ),
+                ),
                 dSet(
-                        d(2.001f, 2.00001d, new byte[]{ 2, 7 }), /// 7 instead of 1
-                        d(2.002f, 2.00002d, new byte[]{ 2, 2 })
-                        ),
+                        d(2.001f, 2.00001d, new byte[]{2, 7}), /// 7 instead of 1
+                        d(2.002f, 2.00002d, new byte[]{2, 2})
+                ),
                 map(
                         entry(
                                 c(2001, true),
-                                d(2.001f, 2.00001d, new byte[]{ 2, 7 }) /// 7 instead of 1
-                                ),
+                                d(2.001f, 2.00001d, new byte[]{2, 7}) /// 7 instead of 1
+                        ),
                         entry(
                                 c(2002, true),
-                                d(2.002f, 2.00002d, new byte[]{ 2, 2 })
-                                )
-                        ));
+                                d(2.002f, 2.00002d, new byte[]{2, 2})
+                        )
+                ));
 
 
         //// UNPAIRED OBJECTS ////
@@ -253,8 +255,8 @@ public class HollowDiffTest {
             Assert.assertEquals(1, matchPathsE.size());
             Assert.assertEquals("e1", matchPathsE.get(0));
 
-            Assert.assertEquals( typeEDiff.getUnmatchedOrdinalsInFrom().size(), 0 );
-            Assert.assertEquals( typeEDiff.getUnmatchedOrdinalsInTo().size(), 1 );
+            Assert.assertEquals(typeEDiff.getUnmatchedOrdinalsInFrom().size(), 0);
+            Assert.assertEquals(typeEDiff.getUnmatchedOrdinalsInTo().size(), 1);
         }
     }
 
@@ -287,8 +289,8 @@ public class HollowDiffTest {
             List<String> matchPaths = matcher.getMatchPaths();
             Assert.assertEquals(0, matchPaths.size());
 
-            Assert.assertEquals( typeDiff.getUnmatchedOrdinalsInFrom().size(), 0 );
-            Assert.assertEquals( typeDiff.getUnmatchedOrdinalsInTo().size(), 1 );
+            Assert.assertEquals(typeDiff.getUnmatchedOrdinalsInFrom().size(), 0);
+            Assert.assertEquals(typeDiff.getUnmatchedOrdinalsInTo().size(), 1);
         }
 
         { // Single Field without Primary Key
@@ -303,14 +305,14 @@ public class HollowDiffTest {
             Assert.assertEquals(1, matchPaths.size());
             Assert.assertEquals("f1", matchPaths.get(0));
 
-            Assert.assertEquals( typeDiff.getUnmatchedOrdinalsInFrom().size(), 1 );
-            Assert.assertEquals( typeDiff.getUnmatchedOrdinalsInTo().size(), 2 );
+            Assert.assertEquals(typeDiff.getUnmatchedOrdinalsInFrom().size(), 1);
+            Assert.assertEquals(typeDiff.getUnmatchedOrdinalsInTo().size(), 2);
         }
     }
 
     private void assertContainsFieldDiff(List<HollowFieldDiff> diffs, String fieldId, int numDiffPairs, int totalDiffScores) {
-        for(HollowFieldDiff diff : diffs) {
-            if(fieldId.equals(diff.getFieldIdentifier().toString())) {
+        for (HollowFieldDiff diff : diffs) {
+            if (fieldId.equals(diff.getFieldIdentifier().toString())) {
                 Assert.assertEquals(numDiffPairs, diff.getNumDiffs());
                 Assert.assertEquals(totalDiffScores, diff.getTotalDiffScore());
                 return;
@@ -347,10 +349,10 @@ public class HollowDiffTest {
     }
 
     private int addRec(HollowWriteStateEngine stateEngine,
-            String a1, int b1,
-            TypeCRec[] typeCs,
-            TypeDRec[] typeDs,
-            MapEntry[] mapEntries) {
+                       String a1, int b1,
+                       TypeCRec[] typeCs,
+                       TypeDRec[] typeDs,
+                       MapEntry[] mapEntries) {
         int listOrdinal = addListRec(stateEngine, typeCs);
         int setOrdinal = addSetRec(stateEngine, typeDs);
         int bOrdinal = addBRec(stateEngine, b1, listOrdinal, setOrdinal);
@@ -368,7 +370,7 @@ public class HollowDiffTest {
 
     private int addMapRec(HollowWriteStateEngine stateEngine, MapEntry[] mapEntries) {
         HollowMapWriteRecord mapRec = new HollowMapWriteRecord();
-        for(MapEntry entry : mapEntries) {
+        for (MapEntry entry : mapEntries) {
             int cOrdinal = addCRec(stateEngine, entry.key);
             int dOrdinal = addDRec(stateEngine, entry.value);
             mapRec.addEntry(cOrdinal, dOrdinal);
@@ -388,7 +390,7 @@ public class HollowDiffTest {
 
     private int addListRec(HollowWriteStateEngine stateEngine, TypeCRec[] typeCs) {
         HollowListWriteRecord listRec = new HollowListWriteRecord();
-        for(TypeCRec typeC : typeCs) {
+        for (TypeCRec typeC : typeCs) {
             listRec.addElement(addCRec(stateEngine, typeC));
         }
         int listOrdinal = stateEngine.add(listOfTypeCSchema.getName(), listRec);
@@ -397,7 +399,7 @@ public class HollowDiffTest {
 
     private int addSetRec(HollowWriteStateEngine stateEngine, TypeDRec[] typeDs) {
         HollowSetWriteRecord setRec = new HollowSetWriteRecord();
-        for(TypeDRec typeD : typeDs) {
+        for (TypeDRec typeD : typeDs) {
             setRec.addElement(addDRec(stateEngine, typeD));
         }
         int setOrdinal = stateEngine.add(setOfTypeDSchema.getName(), setRec);

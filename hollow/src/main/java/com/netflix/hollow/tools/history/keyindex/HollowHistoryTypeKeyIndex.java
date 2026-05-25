@@ -30,6 +30,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.core.util.RemovedOrdinalIterator;
+
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Objects;
@@ -92,7 +93,7 @@ public class HollowHistoryTypeKeyIndex {
         if (isInitialized) return;
         HollowObjectSchema schema = initialTypeState.getSchema();
 
-        for (int i= 0; i < keyFieldNames.length; i ++) {
+        for (int i = 0; i < keyFieldNames.length; i++) {
             String[] keyFieldPart = keyFieldNames[i];
             fieldTypes[i] = addSchemaField(schema, keyFieldPart, 0);
         }
@@ -162,9 +163,9 @@ public class HollowHistoryTypeKeyIndex {
         boolean storedUniqueRecord = ordinalMapping.storeNewRecord(typeState, ordinal, assignedOrdinal);
 
         // Identical record already in memory, no need to store fields
-        if(!storedUniqueRecord)
+        if (!storedUniqueRecord)
             return;
-        maxIndexedOrdinal+=1;
+        maxIndexedOrdinal += 1;
     }
 
     public String getKeyDisplayString(int keyOrdinal) {
@@ -229,8 +230,7 @@ public class HollowHistoryTypeKeyIndex {
                 }
                 if (Objects.isNull(resultSet)) {
                     resultSet = keySet;
-                }
-                else {
+                } else {
                     resultSet.retainAll(keySet);
                 }
             } catch (NumberFormatException ignore) {
@@ -246,7 +246,8 @@ public class HollowHistoryTypeKeyIndex {
         for (int i = 0; i < primaryKey.numFields(); i++) {
             try {
                 getMatchesForField(i, query, matchingKeys);
-            } catch(NumberFormatException ignore) {}
+            } catch (NumberFormatException ignore) {
+            }
         }
         return matchingKeys;
     }

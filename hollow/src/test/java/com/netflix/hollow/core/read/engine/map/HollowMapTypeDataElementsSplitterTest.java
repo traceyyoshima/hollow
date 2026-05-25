@@ -6,7 +6,9 @@ import com.netflix.hollow.core.read.engine.set.AbstractHollowSetTypeDataElements
 import com.netflix.hollow.core.read.engine.set.HollowSetTypeDataElements;
 import com.netflix.hollow.core.read.engine.set.HollowSetTypeDataElementsSplitter;
 import com.netflix.hollow.core.read.engine.set.HollowSetTypeReadState;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -14,10 +16,10 @@ public class HollowMapTypeDataElementsSplitterTest extends AbstractHollowMapType
 
     @Test
     public void testSplit() throws IOException {
-        int[][][] maps = new int[][][] {
-                { {1, 1}, {2, 2}, {3, 3} },
-                { {1, 3}, {2, 1}, {3, 2} },
-                { {1, 2} },
+        int[][][] maps = new int[][][]{
+                {{1, 1}, {2, 2}, {3, 3}},
+                {{1, 3}, {2, 1}, {3, 2}},
+                {{1, 2}},
         };
         HollowMapTypeReadState typeReadState = populateTypeStateWith(maps);
         assertEquals(1, typeReadState.numShards());

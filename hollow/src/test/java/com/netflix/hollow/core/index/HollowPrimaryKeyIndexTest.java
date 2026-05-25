@@ -30,18 +30,20 @@ import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
 @SuppressWarnings("unused")
 public class HollowPrimaryKeyIndexTest extends AbstractStateEngineTest {
 
-    protected TestableUniqueKeyIndex createIndex(String type, String ... fieldPaths) {
+    protected TestableUniqueKeyIndex createIndex(String type, String... fieldPaths) {
         return new HollowPrimaryKeyIndex(readStateEngine, type, fieldPaths);
     }
 
-    protected TestableUniqueKeyIndex createIndex(ArraySegmentRecycler memoryRecycler, String type, String ... fieldPaths) {
+    protected TestableUniqueKeyIndex createIndex(ArraySegmentRecycler memoryRecycler, String type, String... fieldPaths) {
         return new HollowPrimaryKeyIndex(readStateEngine, memoryRecycler, type, fieldPaths);
     }
 
@@ -403,14 +405,16 @@ public class HollowPrimaryKeyIndexTest extends AbstractStateEngineTest {
         try {
             invalidPki1.getMatchingOrdinal("test");
             fail("Index on root type not bound is expected to fail hard at query time");
-        } catch (IllegalStateException e) {}
+        } catch (IllegalStateException e) {
+        }
 
         // invalid because a type in the field paths doesn't exist
         HollowPrimaryKeyIndex invalidPki2 = new HollowPrimaryKeyIndex(readEngine, "Movie", "title.value");
         try {
             invalidPki2.getMatchingOrdinal(1L);
             fail("Index on field path not bound is expected to fail hard at query time");
-        } catch (IllegalStateException e) {}
+        } catch (IllegalStateException e) {
+        }
 
         // valid index despite a non-indexed field (title) not bindable to a type (String)
         HollowPrimaryKeyIndex validPki = new HollowPrimaryKeyIndex(readEngine, "Movie", "id");
@@ -426,7 +430,8 @@ public class HollowPrimaryKeyIndexTest extends AbstractStateEngineTest {
         try {
             HollowPrimaryKeyIndex invalidPkIdx = new HollowPrimaryKeyIndex(this.readStateEngine, "TypeNullPKey", "id");
             fail("Index on type with null fields is expected to fail construction");
-        } catch (NullPointerException e) {}
+        } catch (NullPointerException e) {
+        }
     }
 
     private static void addDataForDupTesting(HollowWriteStateEngine writeStateEngine, int a1Start, double a2, int size) {
@@ -447,7 +452,7 @@ public class HollowPrimaryKeyIndexTest extends AbstractStateEngineTest {
     }
 
 
-    @HollowPrimaryKey(fields = { "a1", "a2", "ab.b1" })
+    @HollowPrimaryKey(fields = {"a1", "a2", "ab.b1"})
     private static class TypeA {
         private final int a1;
         private final double a2;
@@ -484,6 +489,7 @@ public class HollowPrimaryKeyIndexTest extends AbstractStateEngineTest {
     }
 
     @Override
-    protected void initializeTypeStates() { }
+    protected void initializeTypeStates() {
+    }
 
 }

@@ -25,6 +25,7 @@ import com.netflix.zeno.fastblob.FastBlobStateEngine;
 import com.netflix.zeno.fastblob.state.FastBlobTypeDeserializationState;
 import com.netflix.zeno.serializer.NFTypeSerializer;
 import com.netflix.zeno.serializer.SerializerFactory;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -71,7 +72,7 @@ public class HollowStateEngineCreator {
                         Object obj = state.get(i);
                         if (obj != null) {
                             int ordinal = hollowFramework.add(serializer.getName(), obj);
-                            while(ordinal >= mapping.length) {
+                            while (ordinal >= mapping.length) {
                                 int oldLength = mapping.length;
                                 mapping = Arrays.copyOf(mapping, mapping.length * 2);
                                 Arrays.fill(mapping, oldLength, mapping.length, -1);
@@ -87,7 +88,7 @@ public class HollowStateEngineCreator {
 
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

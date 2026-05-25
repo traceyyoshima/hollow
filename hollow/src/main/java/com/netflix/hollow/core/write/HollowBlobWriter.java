@@ -23,6 +23,7 @@ import com.netflix.hollow.core.HollowBlobOptionalPartHeader;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -34,7 +35,7 @@ import java.util.Map;
 
 /**
  * A {@link HollowBlobWriter} is used to serialize snapshot, delta, and reverse delta blobs based on the data state
- * contained in a {@link HollowWriteStateEngine}. 
+ * contained in a {@link HollowWriteStateEngine}.
  */
 public class HollowBlobWriter {
 
@@ -48,6 +49,7 @@ public class HollowBlobWriter {
 
     /**
      * Write the current state as a snapshot blob.
+     *
      * @param os the output stream to write the snapshot blob
      * @throws IOException if the snapshot blob could not be written
      */
@@ -63,13 +65,13 @@ public class HollowBlobWriter {
         writeHeaders(dos, partStreams, false, hollowBlobHeaderWrapper);
 
         os.flush();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreams.flush();
     }
 
     public void writeSnapshot(OutputStream os, ProducerOptionalBlobPartConfig.OptionalBlobPartOutputStreams partStreams) throws IOException {
         Map<String, DataOutputStream> partStreamsByType = Collections.emptyMap();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreamsByType = partStreams.getStreamsByType();
 
         stateEngine.prepareForWrite(true);
@@ -80,7 +82,7 @@ public class HollowBlobWriter {
 
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "write-snapshot");
 
-        for(final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+        for (final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
             executor.execute(new Runnable() {
                 public void run() {
                     typeState.calculateSnapshot();
@@ -94,9 +96,9 @@ public class HollowBlobWriter {
             throw new RuntimeException(e);
         }
 
-        for(HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+        for (HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
             DataOutputStream partStream = partStreamsByType.get(typeState.getSchema().getName());
-            if(partStream == null)
+            if (partStream == null)
                 partStream = dos;
 
             HollowSchema schema = typeState.getSchema();
@@ -108,7 +110,7 @@ public class HollowBlobWriter {
         }
 
         os.flush();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreams.flush();
     }
 
@@ -117,10 +119,10 @@ public class HollowBlobWriter {
      * to the current state as a delta blob.
      *
      * @param os the output stream to write the delta blob
-     * @throws IOException if the delta blob could not be written
+     * @throws IOException           if the delta blob could not be written
      * @throws IllegalStateException if the current state is restored from the previous state
-     * and current state contains unrestored state for one or more types.  This indicates those
-     * types have not been declared to the producer as part it's initialized data model.
+     *                               and current state contains unrestored state for one or more types.  This indicates those
+     *                               types have not been declared to the producer as part it's initialized data model.
      * @see com.netflix.hollow.api.producer.HollowProducer#initializeDataModel(Class[])
      */
     public void writeDelta(OutputStream os) throws IOException {
@@ -129,26 +131,26 @@ public class HollowBlobWriter {
 
     public void writeDelta(OutputStream os, ProducerOptionalBlobPartConfig.OptionalBlobPartOutputStreams partStreams) throws IOException {
         Map<String, DataOutputStream> partStreamsByType = Collections.emptyMap();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreamsByType = partStreams.getStreamsByType();
 
         stateEngine.prepareForWrite(true);
 
-        if(stateEngine.isRestored())
+        if (stateEngine.isRestored())
             stateEngine.ensureAllNecessaryStatesRestored();
 
         List<HollowSchema> changedTypes = changedTypes();
-        
+
         DataOutputStream dos = new DataOutputStream(os);
         HollowBlobHeaderWrapper hollowBlobHeaderWrapper = buildHeader(partStreams, changedTypes, false);
         writeHeaders(dos, partStreams, false, hollowBlobHeaderWrapper);
 
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "write-delta");
 
-        for(final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+        for (final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
             executor.execute(new Runnable() {
                 public void run() {
-                    if(typeState.hasChangedSinceLastCycle())
+                    if (typeState.hasChangedSinceLastCycle())
                         typeState.calculateDelta();
                 }
             });
@@ -160,10 +162,10 @@ public class HollowBlobWriter {
             throw new RuntimeException(e);
         }
 
-        for(HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
-            if(typeState.hasChangedSinceLastCycle()) {
+        for (HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+            if (typeState.hasChangedSinceLastCycle()) {
                 DataOutputStream partStream = partStreamsByType.get(typeState.getSchema().getName());
-                if(partStream == null)
+                if (partStream == null)
                     partStream = dos;
 
                 HollowSchema schema = typeState.getSchema();
@@ -176,7 +178,7 @@ public class HollowBlobWriter {
         }
 
         os.flush();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreams.flush();
     }
 
@@ -185,10 +187,10 @@ public class HollowBlobWriter {
      * previous state as a delta blob.
      *
      * @param os the output stream to write the reverse delta blob
-     * @throws IOException if the reverse delta blob could not be written
+     * @throws IOException           if the reverse delta blob could not be written
      * @throws IllegalStateException if the current state is restored from the previous state
-     * and current state contains unrestored state for one or more types.  This indicates those
-     * types have not been declared to the producer as part it's initialized data model.
+     *                               and current state contains unrestored state for one or more types.  This indicates those
+     *                               types have not been declared to the producer as part it's initialized data model.
      * @see com.netflix.hollow.api.producer.HollowProducer#initializeDataModel(Class[])
      */
     public void writeReverseDelta(OutputStream os) throws IOException {
@@ -197,14 +199,14 @@ public class HollowBlobWriter {
 
     public void writeReverseDelta(OutputStream os, ProducerOptionalBlobPartConfig.OptionalBlobPartOutputStreams partStreams) throws IOException {
         Map<String, DataOutputStream> partStreamsByType = Collections.emptyMap();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreamsByType = partStreams.getStreamsByType();
 
         stateEngine.prepareForWrite(true);
 
-        if(stateEngine.isRestored())
+        if (stateEngine.isRestored())
             stateEngine.ensureAllNecessaryStatesRestored();
-        
+
         List<HollowSchema> changedTypes = changedTypes();
 
         DataOutputStream dos = new DataOutputStream(os);
@@ -213,10 +215,10 @@ public class HollowBlobWriter {
 
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "write-reverse-delta");
 
-        for(final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+        for (final HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
             executor.execute(new Runnable() {
                 public void run() {
-                    if(typeState.hasChangedSinceLastCycle())
+                    if (typeState.hasChangedSinceLastCycle())
                         typeState.calculateReverseDelta();
                 }
             });
@@ -228,10 +230,10 @@ public class HollowBlobWriter {
             throw new RuntimeException(e);
         }
 
-        for(HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
-            if(typeState.hasChangedSinceLastCycle()) {
+        for (HollowTypeWriteState typeState : stateEngine.getOrderedTypeStates()) {
+            if (typeState.hasChangedSinceLastCycle()) {
                 DataOutputStream partStream = partStreamsByType.get(typeState.getSchema().getName());
-                if(partStream == null)
+                if (partStream == null)
                     partStream = dos;
 
                 HollowSchema schema = typeState.getSchema();
@@ -244,29 +246,29 @@ public class HollowBlobWriter {
         }
 
         os.flush();
-        if(partStreams != null)
+        if (partStreams != null)
             partStreams.flush();
     }
 
     private List<HollowSchema> changedTypes() {
         List<HollowSchema> changedTypes = new ArrayList<HollowSchema>();
-        
+
         List<HollowTypeWriteState> orderedTypeStates = stateEngine.getOrderedTypeStates();
-        for(int i=0;i<orderedTypeStates.size();i++) {
+        for (int i = 0; i < orderedTypeStates.size(); i++) {
             HollowTypeWriteState writeState = orderedTypeStates.get(i);
-            if(writeState.hasChangedSinceLastCycle())
+            if (writeState.hasChangedSinceLastCycle())
                 changedTypes.add(writeState.getSchema());
         }
 
         return changedTypes;
     }
-    
+
     private void writeNumShards(DataOutputStream dos, int numShards) throws IOException {
         VarInt.writeVInt(dos, 1 + VarInt.sizeOfVInt(numShards)); /// pre 2.1.0 forwards compatibility:
-                                                                 /// skip new forwards-compatibility and num shards
-        
+        /// skip new forwards-compatibility and num shards
+
         VarInt.writeVInt(dos, 0); /// 2.1.0 forwards-compatibility, can write number of bytes for older readers to skip here.
-        
+
         VarInt.writeVInt(dos, numShards);
     }
 
@@ -275,15 +277,15 @@ public class HollowBlobWriter {
         /// bucket schemas by part
         List<HollowSchema> mainSchemas = schemasToInclude;
         Map<String, List<HollowSchema>> schemasByPartName = Collections.emptyMap();
-        if(partStreams != null) {
+        if (partStreams != null) {
             mainSchemas = new ArrayList<>();
 
             Map<String, String> partNameByType = partStreams.getPartNameByType();
             schemasByPartName = new HashMap<>();
 
-            for(HollowSchema schema : schemasToInclude) {
+            for (HollowSchema schema : schemasToInclude) {
                 String partName = partNameByType.get(schema.getName());
-                if(partName == null) {
+                if (partName == null) {
                     mainSchemas.add(schema);
                 } else {
                     List<HollowSchema> partSchemas = schemasByPartName.computeIfAbsent(partName, n -> new ArrayList<>());
@@ -292,7 +294,7 @@ public class HollowBlobWriter {
             }
         }
         /// write main header
-        if(isReverseDelta) {
+        if (isReverseDelta) {
             header.setHeaderTags(stateEngine.getPreviousHeaderTags());  // header tags corresponding to destination state
             header.setOriginRandomizedTag(stateEngine.getNextStateRandomizedTag());
             header.setDestinationRandomizedTag(stateEngine.getPreviousStateRandomizedTag());
@@ -309,12 +311,12 @@ public class HollowBlobWriter {
         headerWriter.writeHeader(hollowBlobHeaderWrapper.header, os);
         VarInt.writeVInt(os, hollowBlobHeaderWrapper.header.getSchemas().size());
 
-        if(partStreams != null) {
+        if (partStreams != null) {
             /// write part headers
-            for(Map.Entry<String, ConfiguredOutputStream> entry : partStreams.getPartStreams().entrySet()) {
+            for (Map.Entry<String, ConfiguredOutputStream> entry : partStreams.getPartStreams().entrySet()) {
                 String partName = entry.getKey();
                 HollowBlobOptionalPartHeader partHeader = new HollowBlobOptionalPartHeader(partName);
-                if(isReverseDelta) {
+                if (isReverseDelta) {
                     partHeader.setOriginRandomizedTag(stateEngine.getNextStateRandomizedTag());
                     partHeader.setDestinationRandomizedTag(stateEngine.getPreviousStateRandomizedTag());
                 } else {
@@ -323,7 +325,7 @@ public class HollowBlobWriter {
                 }
 
                 List<HollowSchema> partSchemas = hollowBlobHeaderWrapper.schemasByPartName.get(partName);
-                if(partSchemas == null)
+                if (partSchemas == null)
                     partSchemas = Collections.emptyList();
 
                 partHeader.setSchemas(partSchemas);

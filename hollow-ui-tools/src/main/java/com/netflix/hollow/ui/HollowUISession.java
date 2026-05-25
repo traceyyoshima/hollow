@@ -41,7 +41,7 @@ public class HollowUISession {
     public void clearAttribute(String param) {
         sessionParams.remove(param);
     }
-    
+
     public void setAttribute(String param, Object value) {
         sessionParams.put(param, value);
     }
@@ -59,15 +59,15 @@ public class HollowUISession {
     public static HollowUISession getSession(HttpServletRequest req, HttpServletResponse resp) {
         Long sessionId = null;
 
-        if(req.getCookies() != null) {
-            for(Cookie cookie : req.getCookies()) {
-                if("hollowUISessionId".equals(cookie.getName())) {
+        if (req.getCookies() != null) {
+            for (Cookie cookie : req.getCookies()) {
+                if ("hollowUISessionId".equals(cookie.getName())) {
                     sessionId = Long.valueOf(cookie.getValue());
                 }
             }
         }
 
-        if(sessionId == null) {
+        if (sessionId == null) {
             sessionId = new Random().nextLong() & Long.MAX_VALUE;
             Cookie cookie = new Cookie("hollowUISessionId", sessionId.toString());
             cookie.setComment(HTTP_ONLY_COMMENT);
@@ -75,10 +75,10 @@ public class HollowUISession {
         }
 
         HollowUISession session = sessions.get(sessionId);
-        if(session == null) {
+        if (session == null) {
             session = new HollowUISession();
             HollowUISession existingSession = sessions.putIfAbsent(sessionId, session);
-            if(existingSession != null)
+            if (existingSession != null)
                 session = existingSession;
         }
         session.updateLastAccessed();
@@ -94,10 +94,11 @@ public class HollowUISession {
     private static void cleanupSessions() {
         while (!Thread.currentThread().isInterrupted()) {
             sessions.values()
-                    .removeIf(s-> s.lastAccessed + SESSION_ABANDONMENT_MILLIS < System.currentTimeMillis());
+                    .removeIf(s -> s.lastAccessed + SESSION_ABANDONMENT_MILLIS < System.currentTimeMillis());
             try {
                 MINUTES.sleep(1);
-            } catch (InterruptedException e) { }
+            } catch (InterruptedException e) {
+            }
         }
     }
 }

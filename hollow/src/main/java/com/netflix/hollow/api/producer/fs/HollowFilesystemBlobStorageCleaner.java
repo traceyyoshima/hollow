@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.producer.fs;
 
 import com.netflix.hollow.api.producer.HollowProducer;
+
 import java.io.File;
 import java.io.FilenameFilter;
 import java.util.Arrays;
@@ -32,7 +33,7 @@ public class HollowFilesystemBlobStorageCleaner extends HollowProducer.BlobStora
     private final File blobStoreDir;
 
     public HollowFilesystemBlobStorageCleaner(File blobStoreDir) {
-        this(blobStoreDir,5);
+        this(blobStoreDir, 5);
     }
 
     public HollowFilesystemBlobStorageCleaner(File blobStoreDir, int numOfSnapshotsToKeep) {
@@ -47,26 +48,28 @@ public class HollowFilesystemBlobStorageCleaner extends HollowProducer.BlobStora
     public void cleanSnapshots() {
         File[] files = getFilesByType(HollowProducer.Blob.Type.SNAPSHOT.prefix);
 
-        if(files == null || files.length <= numOfSnapshotsToKeep) {
+        if (files == null || files.length <= numOfSnapshotsToKeep) {
             return;
         }
 
         sortByLastModified(files);
 
-        for(int i= numOfSnapshotsToKeep; i < files.length; i++){
+        for (int i = numOfSnapshotsToKeep; i < files.length; i++) {
             File file = files[i];
             boolean deleted = file.delete();
-            if(!deleted) {
+            if (!deleted) {
                 log.warning("Could not delete snapshot " + file.getPath());
             }
         }
     }
 
     @Override
-    public void cleanDeltas() { }
+    public void cleanDeltas() {
+    }
 
     @Override
-    public void cleanReverseDeltas() { }
+    public void cleanReverseDeltas() {
+    }
 
     private void sortByLastModified(File[] files) {
         Arrays.sort(files, new Comparator<File>() {

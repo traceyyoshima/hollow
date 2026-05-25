@@ -17,7 +17,7 @@
 package com.netflix.hollow.core.read.iterator;
 
 /**
- * A {@link HollowMapEntryOrdinalIterator} allows for iteration over key/value entries in a Hollow MAP record. 
+ * A {@link HollowMapEntryOrdinalIterator} allows for iteration over key/value entries in a Hollow MAP record.
  * <p>
  * The pattern for usage is:
  * <pre>
@@ -35,6 +35,7 @@ public interface HollowMapEntryOrdinalIterator {
     public boolean next();
 
     public int getKey();
+
     public int getValue();
 
 }

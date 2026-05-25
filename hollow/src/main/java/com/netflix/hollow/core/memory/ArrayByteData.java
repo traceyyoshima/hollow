@@ -18,7 +18,7 @@ package com.netflix.hollow.core.memory;
 
 /**
  * A ByteData backed by a simple array of bytes.
- * 
+ *
  * @author dkoszewnik
  *
  */
@@ -32,7 +32,7 @@ public class ArrayByteData implements ByteData {
 
     @Override
     public byte get(long position) {
-        return data[(int)position];
+        return data[(int) position];
     }
 
     @Override

@@ -34,6 +34,7 @@ import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateKeyOrdinalMapping;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryKeyIndex;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -52,7 +53,7 @@ import java.util.concurrent.ExecutionException;
  * <p>
  * Each retained state is accessible via a {@link HollowHistoricalState}, from which a {@link HollowDataAccess} can
  * be obtained and used interchangeably with a (current) {@link HollowReadStateEngine} for many operations.
- *
+ * <p>
  * This class is not thread safe.
  *
  */
@@ -65,9 +66,9 @@ public class HollowHistory {
 
     /**
      * A list of historical states in decreasing order of version i.e. index 0 holds the highest version
-     *  {@code historicalStates} ordered like: V3 -> V2 -> V1 (as displayed to user)
-     *  however internally the states are linked like:
-     *      V1.nextState = V2; V2.nextState = V3; etc. whether building using fwd or rev deltas
+     * {@code historicalStates} ordered like: V3 -> V2 -> V1 (as displayed to user)
+     * however internally the states are linked like:
+     * V1.nextState = V2; V2.nextState = V3; etc. whether building using fwd or rev deltas
      */
     private final List<HollowHistoricalState> historicalStates;
 
@@ -91,8 +92,8 @@ public class HollowHistory {
     private boolean ignoreListOrderingOnDoubleSnapshot = false;
 
     /**
-     * @param initialHollowStateEngine The HollowReadStateEngine at an initial (earliest) state.
-     * @param initialVersion The initial version of the HollowReadStateEngine
+     * @param initialHollowStateEngine  The HollowReadStateEngine at an initial (earliest) state.
+     * @param initialVersion            The initial version of the HollowReadStateEngine
      * @param maxHistoricalStatesToKeep The number of historical states to keep in memory
      */
     public HollowHistory(HollowReadStateEngine initialHollowStateEngine, long initialVersion, int maxHistoricalStatesToKeep) {
@@ -100,10 +101,10 @@ public class HollowHistory {
     }
 
     /**
-     * @param initialHollowStateEngine The HollowReadStateEngine at an initial (earliest) state.
-     * @param initialVersion The initial version of the HollowReadStateEngine
+     * @param initialHollowStateEngine  The HollowReadStateEngine at an initial (earliest) state.
+     * @param initialVersion            The initial version of the HollowReadStateEngine
      * @param maxHistoricalStatesToKeep The number of historical states to keep in memory
-     * @param isAutoDiscoverTypeIndex true if scheme types are auto-discovered from the initiate state engine
+     * @param isAutoDiscoverTypeIndex   true if scheme types are auto-discovered from the initiate state engine
      */
     public HollowHistory(HollowReadStateEngine initialHollowStateEngine, long initialVersion, int maxHistoricalStatesToKeep, boolean isAutoDiscoverTypeIndex) {
         this(initialHollowStateEngine, null, initialVersion, VERSION_NONE, maxHistoricalStatesToKeep, isAutoDiscoverTypeIndex);
@@ -116,9 +117,9 @@ public class HollowHistory {
      *
      * @param fwdMovingHollowReadStateEngine The HollowReadStateEngine that will incur application of fwd deltas
      * @param revMovingHollowReadStateEngine The HollowReadStateEngine that will incur application of reverse deltas, or null
-     * @param fwdInitialVersion The version of {@code fwdMovingHollowReadStateEngine}
-     * @param revInitialVersion The version of {@code revMovingHollowReadStateEngine}, pass VERSION_NONE if revMovingHollowReadStateEngine is null
-     * @param maxHistoricalStatesToKeep The number of historical states to keep in memory
+     * @param fwdInitialVersion              The version of {@code fwdMovingHollowReadStateEngine}
+     * @param revInitialVersion              The version of {@code revMovingHollowReadStateEngine}, pass VERSION_NONE if revMovingHollowReadStateEngine is null
+     * @param maxHistoricalStatesToKeep      The number of historical states to keep in memory
      */
     public HollowHistory(HollowReadStateEngine fwdMovingHollowReadStateEngine,
                          HollowReadStateEngine revMovingHollowReadStateEngine,
@@ -140,10 +141,10 @@ public class HollowHistory {
      * @param revMovingHollowReadStateEngine The HollowReadStateEngine that will incur application of reverse deltas.
      *                                       This can optionally be initialized before calling this constructor, or
      *                                       anytime before applying the first reverse delta.
-     * @param fwdInitialVersion The version of {@code fwdMovingHollowReadStateEngine}
-     * @param revInitialVersion The version of {@code revMovingHollowReadStateEngine}
-     * @param maxHistoricalStatesToKeep The number of historical states to keep in memory
-     * @param isAutoDiscoverTypeIndex true if scheme types are auto-discovered from the initiate state engine
+     * @param fwdInitialVersion              The version of {@code fwdMovingHollowReadStateEngine}
+     * @param revInitialVersion              The version of {@code revMovingHollowReadStateEngine}
+     * @param maxHistoricalStatesToKeep      The number of historical states to keep in memory
+     * @param isAutoDiscoverTypeIndex        true if scheme types are auto-discovered from the initiate state engine
      */
     public HollowHistory(HollowReadStateEngine fwdMovingHollowReadStateEngine,
                          HollowReadStateEngine revMovingHollowReadStateEngine,
@@ -262,7 +263,7 @@ public class HollowHistory {
      * @return The {@link HollowHistoricalState} for the specified version, if it exists.
      */
     public HollowHistoricalState getHistoricalState(long version) {
-        if(latestVersion == version)
+        if (latestVersion == version)
             return historicalStates.get(0);
         return historicalStateLookupMap.get(version);
     }
@@ -320,7 +321,7 @@ public class HollowHistory {
                     "This can occur if the required hollow history init sequence isn't followed or if oldestHollowReadStateEngine " +
                     "was discarded after history was initialized to max old versions");
         }
-        if(historicalStates.size() >= maxHistoricalStatesToKeep) {
+        if (historicalStates.size() >= maxHistoricalStatesToKeep) {
             throw new IllegalStateException("No. of history states reached max states capacity. HollowHistory does not " +
                     "support reaching this state when building history in reverse because older states would be evicted " +
                     "and history past here wouldn't be of contiguous versions");
@@ -362,14 +363,14 @@ public class HollowHistory {
      * the transition.
      *
      * @param newHollowStateEngine the new state engine
-     * @param newVersion the new version
+     * @param newVersion           the new version
      */
     public void doubleSnapshotOccurred(HollowReadStateEngine newHollowStateEngine, long newVersion) {
         if (newVersion <= latestVersion) {
             throw new UnsupportedOperationException("Double snapshot only supports advancing the latest version");
         }
 
-        if(!keyIndex.isInitialized())
+        if (!keyIndex.isInitialized())
             keyIndex.update(latestHollowReadStateEngine, false);
 
         keyIndex.update(newHollowStateEngine, false);
@@ -389,7 +390,7 @@ public class HollowHistory {
 
         remapHistoricalStateOrdinals(remapper, remappedDataAccesses, remappedKeyOrdinalMappings);
 
-        for(int i=0;i<historicalStates.size();i++) {
+        for (int i = 0; i < historicalStates.size(); i++) {
             HollowHistoricalState historicalStateToRemap = historicalStates.get(i);
             HollowHistoricalStateDataAccess remappedDataAccess = remappedDataAccesses[i];
             HollowHistoricalStateKeyOrdinalMapping remappedKeyOrdinalMapping = remappedKeyOrdinalMappings[i];
@@ -419,10 +420,10 @@ public class HollowHistory {
         SimultaneousExecutor executor = new SimultaneousExecutor(getClass(), "remap");
         final int numThreads = executor.getCorePoolSize();
 
-        for(int i=0;i<executor.getCorePoolSize();i++) {
+        for (int i = 0; i < executor.getCorePoolSize(); i++) {
             final int threadNumber = i;
             executor.execute(() -> {
-                for(int t=threadNumber;t<historicalStates.size();t+=numThreads) {
+                for (int t = threadNumber; t < historicalStates.size(); t += numThreads) {
                     HollowHistoricalState historicalStateToRemap = historicalStates.get(t);
                     remappedDataAccesses[t] = creator.copyButRemapOrdinals(historicalStateToRemap.getDataAccess(), remapper);
                     remappedKeyOrdinalMappings[t] = historicalStateToRemap.getKeyOrdinalMapping().remap(remapper);
@@ -440,10 +441,10 @@ public class HollowHistory {
     private HollowHistoricalStateKeyOrdinalMapping createKeyOrdinalMappingFromDelta(HollowReadStateEngine readStateEngine, boolean reverse) {
         HollowHistoricalStateKeyOrdinalMapping keyOrdinalMapping = new HollowHistoricalStateKeyOrdinalMapping(keyIndex);
 
-        for(String keyType : keyIndex.getTypeKeyIndexes().keySet()) {
+        for (String keyType : keyIndex.getTypeKeyIndexes().keySet()) {
             HollowHistoricalStateTypeKeyOrdinalMapping typeMapping = keyOrdinalMapping.getTypeMapping(keyType);
             HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) readStateEngine.getTypeState(keyType);
-            if (typeState==null) {
+            if (typeState == null) {
                 // The type is present in the history's primary key index but is not present
                 // in the latest read state; ensure the mapping is initialized to the default state
                 typeMapping.prepare(0, 0);
@@ -466,13 +467,13 @@ public class HollowHistory {
             typeMapping.prepare(additionsIterator.countTotal(), removalIterator.countTotal());
 
             int removedOrdinal = removalIterator.next();
-            while(removedOrdinal != -1) {
+            while (removedOrdinal != -1) {
                 typeMapping.removed(typeState, removedOrdinal);
                 removedOrdinal = removalIterator.next();
             }
 
             int addedOrdinal = additionsIterator.next();
-            while(addedOrdinal != -1) {
+            while (addedOrdinal != -1) {
                 typeMapping.added(typeState, addedOrdinal);
                 addedOrdinal = additionsIterator.next();
             }
@@ -487,7 +488,7 @@ public class HollowHistory {
         HollowHistoricalStateKeyOrdinalMapping keyOrdinalMapping = new HollowHistoricalStateKeyOrdinalMapping(keyIndex);
         DiffEqualityMapping mapping = ordinalRemapper.getDiffEqualityMapping();
 
-        for(String keyType : keyIndex.getTypeKeyIndexes().keySet()) {
+        for (String keyType : keyIndex.getTypeKeyIndexes().keySet()) {
             HollowHistoricalStateTypeKeyOrdinalMapping typeMapping = keyOrdinalMapping.getTypeMapping(keyType);
             HollowObjectTypeReadState fromTypeState = (HollowObjectTypeReadState) latestHollowReadStateEngine.getTypeState(keyType);
             HollowObjectTypeReadState toTypeState = (HollowObjectTypeReadState) newStateEngine.getTypeState(keyType);
@@ -502,16 +503,16 @@ public class HollowHistory {
             typeMapping.prepare(addedOrdinalsCount, removedOrdinalsCount);
 
             int fromOrdinal = fromOrdinals.nextSetBit(0);
-            while(fromOrdinal != -1) {
-                if(equalOrdinalMap.getIdentityFromOrdinal(fromOrdinal) == -1)
+            while (fromOrdinal != -1) {
+                if (equalOrdinalMap.getIdentityFromOrdinal(fromOrdinal) == -1)
                     typeMapping.removed(fromTypeState, fromOrdinal, ordinalRemapper.getMappedOrdinal(keyType, fromOrdinal));
 
                 fromOrdinal = fromOrdinals.nextSetBit(fromOrdinal + 1);
             }
 
             int toOrdinal = toOrdinals.nextSetBit(0);
-            while(toOrdinal != -1) {
-                if(equalOrdinalMap.getIdentityToOrdinal(toOrdinal) == -1)
+            while (toOrdinal != -1) {
+                if (equalOrdinalMap.getIdentityToOrdinal(toOrdinal) == -1)
                     typeMapping.added(toTypeState, toOrdinal);
 
                 toOrdinal = toOrdinals.nextSetBit(toOrdinal + 1);
@@ -526,8 +527,8 @@ public class HollowHistory {
     private int countUnmatchedOrdinals(BitSet ordinals, OrdinalIdentityTranslator translator) {
         int count = 0;
         int ordinal = ordinals.nextSetBit(0);
-        while(ordinal != -1) {
-            if(translator.getIdentityOrdinal(ordinal) == -1)
+        while (ordinal != -1) {
+            if (translator.getIdentityOrdinal(ordinal) == -1)
                 count++;
             ordinal = ordinals.nextSetBit(ordinal + 1);
         }
@@ -539,7 +540,7 @@ public class HollowHistory {
     // historicalStates is ordered like: V3 -> V2 -> V1
     // however internally the states are linked like: V1.nextState = V2; V2.nextState = V3; etc.
     private void addHistoricalState(HollowHistoricalState historicalState) {
-        if(historicalStates.size() > 0) {
+        if (historicalStates.size() > 0) {
             historicalStates.get(0).getDataAccess().setNextState(historicalState.getDataAccess());
             historicalStates.get(0).setNextState(historicalState);
         }
@@ -547,7 +548,7 @@ public class HollowHistory {
         historicalStates.add(0, historicalState);
         historicalStateLookupMap.put(historicalState.getVersion(), historicalState);
 
-        if(historicalStates.size() > maxHistoricalStatesToKeep) {
+        if (historicalStates.size() > maxHistoricalStatesToKeep) {
             removeHistoricalStates(1);
         }
     }
@@ -558,8 +559,8 @@ public class HollowHistory {
     // however internally the states are linked like: V1.nextState = V2; V2.nextState = V3; etc.
     private void addReverseHistoricalState(HollowHistoricalState historicalState) {
         if (historicalStates.size() > 0) {
-            historicalState.getDataAccess().setNextState(historicalStates.get(historicalStates.size()-1).getDataAccess());
-            historicalState.setNextState(historicalStates.get(historicalStates.size()-1));
+            historicalState.getDataAccess().setNextState(historicalStates.get(historicalStates.size() - 1).getDataAccess());
+            historicalState.setNextState(historicalStates.get(historicalStates.size() - 1));
         } else { // if reverse delta occurs before any fwd deltas
             historicalState.getDataAccess().setNextState(latestHollowReadStateEngine);
         }
@@ -578,8 +579,8 @@ public class HollowHistory {
      *
      * @param n the number of historical states to remove
      * @throws IllegalArgumentException if the {@code n} is less than {@code 0} or
-     * greater than the {@link #getNumberOfHistoricalStates() number} of historical
-     * states.
+     *                                  greater than the {@link #getNumberOfHistoricalStates() number} of historical
+     *                                  states.
      */
     public void removeHistoricalStates(int n) {
         if (n < 0) {

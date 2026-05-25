@@ -57,7 +57,7 @@ public abstract class AbstractHollowProtoAdapterTask {
     public void addFieldProcessor(FieldProcessor... processors) {
         for (FieldProcessor p : processors) {
             Map<String, FieldProcessor> entityFieldProcessors = fieldProcessors.get(p.getEntityName());
-            if(entityFieldProcessors == null) {
+            if (entityFieldProcessors == null) {
                 entityFieldProcessors = new HashMap<String, FieldProcessor>();
                 fieldProcessors.put(p.getEntityName(), entityFieldProcessors);
             }
@@ -68,7 +68,7 @@ public abstract class AbstractHollowProtoAdapterTask {
 
     public FieldProcessor getFieldProcessor(String entityName, String fieldName) {
         Map<String, FieldProcessor> entityFieldProcessors = fieldProcessors.get(entityName);
-        if(entityFieldProcessors == null)
+        if (entityFieldProcessors == null)
             return null;
         return entityFieldProcessors.get(fieldName);
     }
@@ -88,8 +88,8 @@ public abstract class AbstractHollowProtoAdapterTask {
         //
         // For now, use processMessage() directly with individual Protocol Buffer Message objects.
         throw new UnsupportedOperationException(
-            "File-based Protocol Buffer processing not implemented. " +
-            "Use processMessage(Message) directly with individual parsed messages."
+                "File-based Protocol Buffer processing not implemented. " +
+                        "Use processMessage(Message) directly with individual parsed messages."
         );
     }
 

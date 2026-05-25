@@ -65,6 +65,7 @@ import com.netflix.hollow.core.write.objectmapper.HollowInline;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -132,10 +133,10 @@ public class HollowProducerTest {
                                           HollowConsumer.UpdatePlanBlobVerifier updatePlanBlobVerifier,
                                           HollowProducer.VersionMinter versionMinter,
                                           HollowObjectSchema... schemas) {
-         HollowProducer.Builder producerBuilder = HollowProducer.withPublisher(new FakeBlobPublisher())
-            .withAnnouncer(new HollowFilesystemAnnouncer(tmpFolder.toPath()))
-            .withIgnoreSoftLimits(ignoreSoftLimits);
-        if(updatePlanBlobVerifier != null) {
+        HollowProducer.Builder producerBuilder = HollowProducer.withPublisher(new FakeBlobPublisher())
+                .withAnnouncer(new HollowFilesystemAnnouncer(tmpFolder.toPath()))
+                .withIgnoreSoftLimits(ignoreSoftLimits);
+        if (updatePlanBlobVerifier != null) {
             producerBuilder = producerBuilder.withUpdatePlanVerifier(updatePlanBlobVerifier);
         }
         if (versionMinter != null) {
@@ -149,7 +150,7 @@ public class HollowProducerTest {
         return producer;
     }
 
-     // check if ByteArrayOrdinalMap.ignoreSoftLimits has been updated to the expected value.
+    // check if ByteArrayOrdinalMap.ignoreSoftLimits has been updated to the expected value.
     private void checkBaomIgnoreOrdinalSoftLimit(boolean expected, HollowProducer producer) {
         for (HollowTypeWriteState hollowTypeWriteState : producer.getWriteEngine().getOrderedTypeStates()) {
             try {
@@ -180,7 +181,8 @@ public class HollowProducerTest {
         AtomicBoolean ignoreOrdinalSoftLimits = new AtomicBoolean(false);
         Supplier<Boolean> ignoreSoftLimits = ignoreOrdinalSoftLimits::get;
         HollowProducer producer = createProducer(tmpFolder, ignoreSoftLimits, schema);
-        long v0 = producer.runCycle(ws -> {});
+        long v0 = producer.runCycle(ws -> {
+        });
         assertEquals(0, v0); // must not publish an empty snapshot
 
         producer = createProducer(tmpFolder, ignoreSoftLimits);
@@ -295,7 +297,8 @@ public class HollowProducerTest {
         try {
             producer.restore(fakeVersion, blobRetriever);
             fail();
-        } catch(Exception expected) { }
+        } catch (Exception expected) {
+        }
 
         Assert.assertNotNull(lastRestoreStatus);
         assertEquals(Status.FAIL, lastRestoreStatus.getStatus());
@@ -355,7 +358,7 @@ public class HollowProducerTest {
         System.out.println("\n\n------------ Restore and validate ------------\n");
         for (int i = 0; i < versions.size(); i++) {
             checkBaomIgnoreOrdinalSoftLimit(ignoreOrdinalSoftLimitsVal, producer);
-            if (i == 4){
+            if (i == 4) {
                 ignoreOrdinalSoftLimitsVal = !ignoreOrdinalSoftLimitsVal;
                 ignoreOrdinalSoftLimits.set(ignoreOrdinalSoftLimitsVal);
             }
@@ -536,7 +539,7 @@ public class HollowProducerTest {
         verifyRestorePartitionedOrdinalMap(true, true);
     }
 
-    private void verifyRestorePartitionedOrdinalMap( boolean datasetEnabled, boolean producerEnabled) {
+    private void verifyRestorePartitionedOrdinalMap(boolean datasetEnabled, boolean producerEnabled) {
         InMemoryBlobStore blobStore = new InMemoryBlobStore();
         HollowInMemoryBlobStager blobStager = new HollowInMemoryBlobStager();
 
@@ -841,7 +844,11 @@ public class HollowProducerTest {
                 i % 2 == 0,
                 new HashSet<>(Arrays.asList("s_" + i, "s2_" + i, "s3_" + i)),
                 Arrays.asList(i, i + 1),
-                new HashMap<Integer, String>() {{ put(i, "v_0_" + i); put(i+1, "v_1_" + i); put(i+2, "v_2_" + i);}}
+                new HashMap<Integer, String>() {{
+                    put(i, "v_0_" + i);
+                    put(i + 1, "v_1_" + i);
+                    put(i + 2, "v_2_" + i);
+                }}
         );
     }
 
@@ -855,7 +862,11 @@ public class HollowProducerTest {
                 i % 2 == 0,
                 new HashSet<>(Arrays.asList("s_" + i, "s2_" + i, "s3_" + i)),
                 Arrays.asList(i, i + 1),
-                new HashMap<Integer, String>() {{ put(i, "v_0_" + i); put(i+1, "v_1_" + i); put(i+2, "v_2_" + i);}},
+                new HashMap<Integer, String>() {{
+                    put(i, "v_0_" + i);
+                    put(i + 1, "v_1_" + i);
+                    put(i + 2, "v_2_" + i);
+                }},
                 "extra_" + i,
                 i * 1000L,
                 Arrays.asList(i * 10, i * 20)
@@ -870,16 +881,18 @@ public class HollowProducerTest {
             HollowProducer.Builder producerBuilder = HollowProducer.withPublisher(blobStore)
                     .withBlobStager(blobStager);
             if (allowResharding)
-                    producerBuilder = producerBuilder.withTypeResharding(true);
+                producerBuilder = producerBuilder.withTypeResharding(true);
             HollowProducer producer = producerBuilder.withTargetMaxTypeShardSize(32).build();
             producer.initializeDataModel(HasAllTypeStates.class);
             long v0 = producer.runCycle(ws -> {
                 // At shard size 32 results in 2 shards for Integer, 4 for ListOfInteger, etc.
-                for (int i=0;i<50;i++) {
+                for (int i = 0; i < 50; i++) {
                     final long val = new Long(i);
                     Set<String> set = new HashSet<>(Arrays.asList("e" + val));
                     List<Integer> list = Arrays.asList(i);
-                    Map<String, Long> map = new HashMap<String, Long>(){{put("k"+val, new Long(val));}};
+                    Map<String, Long> map = new HashMap<String, Long>() {{
+                        put("k" + val, new Long(val));
+                    }};
                     ws.add(new HasAllTypeStates(
                             new CustomReferenceType(val),
                             set,
@@ -899,6 +912,7 @@ public class HollowProducerTest {
                         public boolean allowDoubleSnapshot() {
                             return false;
                         }
+
                         @Override
                         public int maxDeltasBeforeDoubleSnapshot() {
                             return Integer.MAX_VALUE;
@@ -915,13 +929,15 @@ public class HollowProducerTest {
             long v1 = producer.runCycle(ws -> {
 
                 // 2x the data, causes more num shards at same shard size if resharding is enabled
-                for (int i=0;i<100;i++) {
+                for (int i = 0; i < 100; i++) {
                     final long val = new Long(i);
                     ws.add(new HasAllTypeStates(
                             new CustomReferenceType(val),
                             new HashSet<>(Arrays.asList("e" + val)),
                             Arrays.asList(i),
-                            new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                            new HashMap<String, Long>() {{
+                                put("k" + val, new Long(val));
+                            }}
                     ));
                 }
             });
@@ -954,13 +970,15 @@ public class HollowProducerTest {
 
             long v2 = producer.runCycle(ws -> {
                 // still same num shards, because ghost records are accounted for in determining num shards
-                for (int i=0;i<50;i++) {
+                for (int i = 0; i < 50; i++) {
                     final long val = new Long(i);
                     ws.add(new HasAllTypeStates(
                             new CustomReferenceType(val),
                             new HashSet<>(Arrays.asList("e" + val)),
                             Arrays.asList(i),
-                            new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                            new HashMap<String, Long>() {{
+                                put("k" + val, new Long(val));
+                            }}
                     ));
                 }
             });
@@ -993,13 +1011,15 @@ public class HollowProducerTest {
 
             long v3 = producer.runCycle(ws -> {
                 // back to original shard count
-                for (int i=0;i<49;i++) {    // one change in runCycle
+                for (int i = 0; i < 49; i++) {    // one change in runCycle
                     final long val = new Long(i);
                     ws.add(new HasAllTypeStates(
                             new CustomReferenceType(val),
                             new HashSet<>(Arrays.asList("e" + val)),
                             Arrays.asList(i),
-                            new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                            new HashMap<String, Long>() {{
+                                put("k" + val, new Long(val));
+                            }}
                     ));
                 }
             });
@@ -1035,6 +1055,7 @@ public class HollowProducerTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -1044,16 +1065,18 @@ public class HollowProducerTest {
 
         long startVersion = 0;
         Map<String, Set<Integer>> numShardsExercised = new HashMap<>();
-        for (int n = 0; n < numCycles; n ++) {
+        for (int n = 0; n < numCycles; n++) {
             int numRecords = numRecordsMin + new Random().nextInt(100);
             v = p.runCycle(state -> {
-                for (int i = 0; i < numRecords; i ++) {
+                for (int i = 0; i < numRecords; i++) {
                     final long val = new Long(i);
                     state.add(new HasAllTypeStates(
                             new CustomReferenceType(val),
                             new HashSet<>(Arrays.asList("e" + val)),
                             Arrays.asList(i),
-                            new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                            new HashMap<String, Long>() {{
+                                put("k" + val, new Long(val));
+                            }}
                     ));
 
                 }
@@ -1096,13 +1119,15 @@ public class HollowProducerTest {
                 .withTypeResharding(false).withTargetMaxTypeShardSize(32).build();
         long v1_1 = nonReshardingProducer1.runCycle(ws -> {
             // At target shard size 32, causes 2 shards for Integer, 4 for ListOfInteger, etc.
-            for (int i=0;i<50;i++) {
+            for (int i = 0; i < 50; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -1117,17 +1142,19 @@ public class HollowProducerTest {
                 throw new RuntimeException("failed population");
             });
             fail("exception expected");
-        } catch (Exception e){
+        } catch (Exception e) {
         }
 
         long v1_3 = nonReshardingProducer1.runCycle(ws -> {
-            for (int i=0;i<100;i++) {
+            for (int i = 0; i < 100; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -1161,7 +1188,7 @@ public class HollowProducerTest {
                 throw new RuntimeException("failed population");
             });
             fail("exception expected");
-        } catch (Exception e){
+        } catch (Exception e) {
         }
         // still no change in num shards
         assertEquals(2, nonReshardingProducer2.getWriteEngine().getTypeState("Long").getNumShards());
@@ -1171,13 +1198,15 @@ public class HollowProducerTest {
         assertEquals(8, nonReshardingProducer2.getWriteEngine().getTypeState("MapOfStringToLong").getNumShards());
 
         nonReshardingProducer2.runCycle(ws -> {
-            for (int i=0;i<100;i++) {
+            for (int i = 0; i < 100; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -1210,15 +1239,15 @@ public class HollowProducerTest {
         int targetSize = 16;
         p.getWriteEngine().setTargetMaxTypeShardSize(targetSize);
         long v1 = p.runCycle(state -> {
-                for (int i = 0; i <= 1; i++) {
-                    HollowObjectWriteRecord rec = new HollowObjectWriteRecord(testObjectSchema);
-                    rec.setInt("intField", i);
-                    state.getStateEngine().add("TestObject", rec);
-                }
-                HollowMapWriteRecord rec = new HollowMapWriteRecord();
-                rec.addEntry(1, 1);
-                state.getStateEngine().add("TestMap", rec);
-            });
+            for (int i = 0; i <= 1; i++) {
+                HollowObjectWriteRecord rec = new HollowObjectWriteRecord(testObjectSchema);
+                rec.setInt("intField", i);
+                state.getStateEngine().add("TestObject", rec);
+            }
+            HollowMapWriteRecord rec = new HollowMapWriteRecord();
+            rec.addEntry(1, 1);
+            state.getStateEngine().add("TestMap", rec);
+        });
 
         HollowConsumer c = HollowConsumer
                 .withBlobRetriever(blobStore)
@@ -1227,6 +1256,7 @@ public class HollowProducerTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -1239,7 +1269,7 @@ public class HollowProducerTest {
         assertEquals(1, c.getStateEngine().getTypeState("TestObject").numShards());
 
         long v2 = p.runCycle(state -> {
-            for (int i=0; i<=1001; i++) {
+            for (int i = 0; i <= 1001; i++) {
                 HollowObjectWriteRecord rec = new HollowObjectWriteRecord(testObjectSchema);
                 rec.setInt("intField", i);
                 state.getStateEngine().add("TestObject", rec);
@@ -1284,7 +1314,7 @@ public class HollowProducerTest {
                 .withFocusHoleFillInFewestShards(true)
                 .build();
         long v1 = producer.runCycle(state -> {
-            for(int i=1;i<=36;i++) {
+            for (int i = 1; i <= 36; i++) {
                 add(state, "val" + i, i);
             }
         });
@@ -1296,6 +1326,7 @@ public class HollowProducerTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -1311,8 +1342,8 @@ public class HollowProducerTest {
         /// remove 1 from S3: 24
         Set<Integer> removeSet = new HashSet<>(Arrays.asList(13, 21, 25, 29, 6, 14, 18, 26, 30, 11, 19, 24));
         long v2 = producer.runCycle(state -> {
-            for(int i=1;i<=36;i++) {
-                if(!removeSet.contains(i))
+            for (int i = 1; i <= 36; i++) {
+                if (!removeSet.contains(i))
                     add(state, "val" + i, i);
             }
 
@@ -1322,26 +1353,26 @@ public class HollowProducerTest {
         removeSet.add(5);
 
         long v3 = producer.runCycle(state -> {
-            for(int i=1;i<=36;i++) {
-                if(!removeSet.contains(i))
+            for (int i = 1; i <= 36; i++) {
+                if (!removeSet.contains(i))
                     add(state, "val" + i, i);
             }
             add(state, "newval37", 37);
-            for(int i=1000;i<1005;i++) {
-                add(state, "bigval"+i, i);
+            for (int i = 1000; i < 1005; i++) {
+                add(state, "bigval" + i, i);
             }
         });
         consumer.triggerRefreshTo(v3);
 
         /// all changes focused in shard 1
-        assertRecordOrdinal(consumer,  5, "bigval1000", 1000);
+        assertRecordOrdinal(consumer, 5, "bigval1000", 1000);
         assertRecordOrdinal(consumer, 13, "bigval1001", 1001);
         assertRecordOrdinal(consumer, 17, "bigval1002", 1002);
         assertRecordOrdinal(consumer, 25, "bigval1003", 1003);
         assertRecordOrdinal(consumer, 29, "bigval1004", 1004);
 
         assertRecordOrdinal(consumer, 32, "val33", 33); // shard1
-        assertRecordOrdinal(consumer,  9, "val10", 10); // shard2
+        assertRecordOrdinal(consumer, 9, "val10", 10); // shard2
         assertRecordOrdinal(consumer, 14, "val15", 15);
         assertRecordOrdinal(consumer, 11, "val12", 12);
 
@@ -1370,27 +1401,27 @@ public class HollowProducerTest {
 
         producer.removeListener(cycleFailingListener);
         long v4 = producer.runCycle(state -> {
-            for(int i=1;i<=36;i++) {
-                if(!removeSet.contains(i))
+            for (int i = 1; i <= 36; i++) {
+                if (!removeSet.contains(i))
                     add(state, "val" + i, i);
             }
 
             add(state, "newval37", 37);
 
-            for(int i=1000;i<1009;i++) {
-                add(state, "bigval"+i, i);
+            for (int i = 1000; i < 1009; i++) {
+                add(state, "bigval" + i, i);
             }
         });
         consumer.triggerRefreshTo(v4);
 
         /// all changes focused in shard 0
-        assertRecordOrdinal(consumer,  4, "bigval1005", 1005);
+        assertRecordOrdinal(consumer, 4, "bigval1005", 1005);
         assertRecordOrdinal(consumer, 12, "bigval1006", 1006);
         assertRecordOrdinal(consumer, 20, "bigval1007", 1007);
         assertRecordOrdinal(consumer, 28, "bigval1008", 1008);
 
         assertRecordOrdinal(consumer, 32, "val33", 33); // shard1
-        assertRecordOrdinal(consumer,  9, "val10", 10); // shard2
+        assertRecordOrdinal(consumer, 9, "val10", 10); // shard2
         assertRecordOrdinal(consumer, 14, "val15", 15);
         assertRecordOrdinal(consumer, 11, "val12", 12);
 
@@ -1404,7 +1435,7 @@ public class HollowProducerTest {
         assertEquals(v4, consumer.getCurrentVersionId());
         assertRecordOrdinal(consumer, 28, "bigval1008", 1008);
         assertRecordOrdinal(consumer, 32, "val33", 33); // shard1
-        assertRecordOrdinal(consumer,  9, "val10", 10); // shard2
+        assertRecordOrdinal(consumer, 9, "val10", 10); // shard2
         assertRecordOrdinal(consumer, 11, "val12", 12);
     }
 
@@ -1458,7 +1489,7 @@ public class HollowProducerTest {
     }
 
     private void assertRecordOrdinal(HollowConsumer consumer, int ordinal, String sVal, int iVal) {
-        HollowObjectTypeReadState typeState = (HollowObjectTypeReadState)consumer.getStateEngine().getTypeState("TestRec");
+        HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) consumer.getStateEngine().getTypeState("TestRec");
 
         Assert.assertEquals(iVal, typeState.readInt(ordinal, typeState.getSchema().getPosition("intVal")));
         Assert.assertEquals(sVal, typeState.readString(ordinal, typeState.getSchema().getPosition("strVal")));
@@ -1532,6 +1563,7 @@ public class HollowProducerTest {
 
     private static class SimpleRecord {
         int id;
+
         SimpleRecord(int id) {
             this.id = id;
         }

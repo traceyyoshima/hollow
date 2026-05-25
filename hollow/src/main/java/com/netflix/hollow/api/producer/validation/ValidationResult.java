@@ -173,9 +173,9 @@ public final class ValidationResult {
         /**
          * Sets a detail.
          *
-         * @param name the detail name
+         * @param name  the detail name
          * @param value the detail value, which will be converted to a {@code String}
-         * using {@link String#valueOf(Object)}
+         *              using {@link String#valueOf(Object)}
          * @return the validation builder
          * @throws NullPointerException if {@code name} or {@code value} are {@code null}
          */

@@ -25,6 +25,7 @@ import com.netflix.hollow.api.custom.HollowAPI;
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Arrays;
 
 /**
@@ -43,7 +44,7 @@ public class HollowUniqueKeyIndexGenerator extends HollowIndexGenerator {
     protected boolean isImplementsUniqueKeyIndex = true;
 
     public HollowUniqueKeyIndexGenerator(String packageName, String apiClassname, HollowObjectSchema schema,
-            HollowDataset dataset, CodeGeneratorConfig config) {
+                                         HollowDataset dataset, CodeGeneratorConfig config) {
         super(packageName, apiClassname, dataset, config);
 
         this.type = schema.getName();
@@ -95,7 +96,7 @@ public class HollowUniqueKeyIndexGenerator extends HollowIndexGenerator {
 
     protected void genSimpleConstructor(StringBuilder builder) {
         builder.append("    public " + className + "(HollowConsumer consumer) {\n");
-        builder.append("        this(consumer, "+ isAutoListenToDataRefresh + ");\n");
+        builder.append("        this(consumer, " + isAutoListenToDataRefresh + ");\n");
         builder.append("    }\n\n");
 
         builder.append("    public " + className + "(HollowConsumer consumer, boolean isListenToDataRefresh) {\n");
@@ -106,7 +107,7 @@ public class HollowUniqueKeyIndexGenerator extends HollowIndexGenerator {
 
     protected void genParameterizedConstructor(StringBuilder builder) {
         builder.append("    " + (isParameterizedConstructorPublic ? "public " : "private ") + className + "(HollowConsumer consumer, String... fieldPaths) {\n");
-        builder.append("        this(consumer, "+ isAutoListenToDataRefresh + ", fieldPaths);\n");
+        builder.append("        this(consumer, " + isAutoListenToDataRefresh + ", fieldPaths);\n");
         builder.append("    }\n\n");
 
         builder.append("    " + (isParameterizedConstructorPublic ? "public " : "private ") + className + "(HollowConsumer consumer, boolean isListenToDataRefresh, String... fieldPaths) {\n");

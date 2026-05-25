@@ -18,15 +18,19 @@ package com.netflix.hollow.api.codegen;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.Test;
 
 public class HollowMapAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
     private static class Weapon {
     }
+
     private static class Minion {
     }
+
     private static class Frank {
     }
+
     private static class Kevin {
     }
 

@@ -23,6 +23,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
 import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
@@ -31,8 +32,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A HollowObjectCacheProvider caches and returns Object representations (presumably {@link HollowRecord}s) of 
- * records of a specific type. 
+ * A HollowObjectCacheProvider caches and returns Object representations (presumably {@link HollowRecord}s) of
+ * records of a specific type.
  */
 public class HollowObjectCacheProvider<T> extends HollowObjectProvider<T> implements HollowTypeStateListener {
     private static final Logger log = Logger.getLogger(HollowObjectCacheProvider.class.getName());
@@ -47,7 +48,7 @@ public class HollowObjectCacheProvider<T> extends HollowObjectProvider<T> implem
     }
 
     public HollowObjectCacheProvider(HollowTypeDataAccess typeDataAccess, HollowTypeAPI typeAPI, HollowFactory<T> factory, HollowObjectCacheProvider<T> previous) {
-        if(typeDataAccess != null) {
+        if (typeDataAccess != null) {
             PopulatedOrdinalListener listener = typeDataAccess.getTypeState().getListener(PopulatedOrdinalListener.class);
             BitSet populatedOrdinals = listener.getPopulatedOrdinals();
             BitSet previousOrdinals = listener.getPreviousOrdinals();
@@ -55,24 +56,24 @@ public class HollowObjectCacheProvider<T> extends HollowObjectProvider<T> implem
             int length = Math.max(populatedOrdinals.length(), previousOrdinals.length());
             List<T> arr = new ArrayList<T>(length);
 
-            for(int ordinal = 0; ordinal < length; ordinal++) {
-                while(ordinal >= arr.size())
+            for (int ordinal = 0; ordinal < length; ordinal++) {
+                while (ordinal >= arr.size())
                     arr.add(null);
 
-                if(previous != null && previousOrdinals.get(ordinal) && populatedOrdinals.get(ordinal)) {
+                if (previous != null && previousOrdinals.get(ordinal) && populatedOrdinals.get(ordinal)) {
                     T cached = previous.getHollowObject(ordinal);
                     arr.set(ordinal, cached);
-                    if(cached instanceof HollowRecord)
-                        ((HollowCachedDelegate)((HollowRecord)cached).getDelegate()).updateTypeAPI(typeAPI);
-                } else if(populatedOrdinals.get(ordinal)){
+                    if (cached instanceof HollowRecord)
+                        ((HollowCachedDelegate) ((HollowRecord) cached).getDelegate()).updateTypeAPI(typeAPI);
+                } else if (populatedOrdinals.get(ordinal)) {
                     arr.set(ordinal, instantiateCachedObject(factory, typeDataAccess, typeAPI, ordinal));
                 }
             }
 
-            if(typeDataAccess instanceof HollowTypeReadState) {
+            if (typeDataAccess instanceof HollowTypeReadState) {
                 this.factory = factory;
                 this.typeAPI = typeAPI;
-                this.typeReadState = (HollowTypeReadState)typeDataAccess;
+                this.typeReadState = (HollowTypeReadState) typeDataAccess;
                 this.typeReadState.addListener(this);
             }
 
@@ -116,13 +117,21 @@ public class HollowObjectCacheProvider<T> extends HollowObjectProvider<T> implem
     private T instantiateCachedObject(HollowFactory<T> factory, HollowTypeDataAccess typeDataAccess, HollowTypeAPI typeAPI, int ordinal) {
         try {
             return factory.newCachedHollowObject(typeDataAccess, typeAPI, ordinal);
-        } catch(Throwable th) {
+        } catch (Throwable th) {
             log.log(Level.SEVERE, "Cached object instantiation failed", th);
             return null;
         }
     }
 
-    @Override public void beginUpdate() { }
-    @Override public void removedOrdinal(int ordinal) { }
-    @Override public void endUpdate() { }
+    @Override
+    public void beginUpdate() {
+    }
+
+    @Override
+    public void removedOrdinal(int ordinal) {
+    }
+
+    @Override
+    public void endUpdate() {
+    }
 }

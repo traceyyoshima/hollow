@@ -4,11 +4,13 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.lang.reflect.Array;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.LogManager;
+
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Measurement;
@@ -41,15 +43,15 @@ public abstract class AbstractHollowIndexBenchmark<T> {
     protected String[] matchFields;
 
     //@Param( {"1", "10", "100", "1000", "10000", "100000", "1000000"})
-    @Param( {"1000"})
+    @Param({"1000"})
     public int size;
 
     //@Param( {"1", "2", "3", "5", "8"})
-    @Param( {"1"})
+    @Param({"1"})
     public int querySize = 1;
 
     //@Param( {"false", "true"})
-    @Param( {"false"})
+    @Param({"false"})
     public boolean nested = false;
 
     @SuppressWarnings("unchecked")

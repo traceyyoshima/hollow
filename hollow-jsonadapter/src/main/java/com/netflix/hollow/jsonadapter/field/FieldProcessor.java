@@ -19,6 +19,7 @@ package com.netflix.hollow.jsonadapter.field;
 import com.fasterxml.jackson.core.JsonParser;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.IOException;
 
 public interface FieldProcessor {

@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.validation;
 
 import com.netflix.hollow.api.producer.HollowProducer.ReadState;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.util.function.Supplier;
 
 /**
@@ -53,28 +54,28 @@ public class RecordCountVarianceValidator implements ValidatorListener {
     private final Supplier<Float> allowableVariancePercentSupplier;
 
     /**
-     * @param typeName type name
+     * @param typeName                  type name
      * @param allowableVariancePercent: Used to validate if the cardinality change in current cycle is with in the
-     * allowed percent.
-     * Ex: 0% allowableVariancePercent ensures type cardinality does not vary at all for cycle to cycle.
-     * Ex: Number of state in United States.
-     * 10% allowableVariancePercent: from previous cycle any addition or removal within 10% cardinality is valid.
-     * Anything more results in failure of validation.
+     *                                  allowed percent.
+     *                                  Ex: 0% allowableVariancePercent ensures type cardinality does not vary at all for cycle to cycle.
+     *                                  Ex: Number of state in United States.
+     *                                  10% allowableVariancePercent: from previous cycle any addition or removal within 10% cardinality is valid.
+     *                                  Anything more results in failure of validation.
      */
     public RecordCountVarianceValidator(String typeName, float allowableVariancePercent) {
         this(typeName, () -> allowableVariancePercent);
     }
 
     /**
-     * @param typeName type name
+     * @param typeName                          type name
      * @param allowableVariancePercentSupplier: Used to validate if the cardinality change in current cycle is with in the
-     * allowed percent, and changes to this threshold are applied in the next invocation of validation.
-     * Ex: 0% allowableVariancePercent ensures type cardinality does not vary at all for cycle to cycle.
-     * Ex: Number of state in United States.
-     * 10% allowableVariancePercent: from previous cycle any addition or removal within 10% cardinality is valid.
-     * Anything more results in failure of validation.
+     *                                          allowed percent, and changes to this threshold are applied in the next invocation of validation.
+     *                                          Ex: 0% allowableVariancePercent ensures type cardinality does not vary at all for cycle to cycle.
+     *                                          Ex: Number of state in United States.
+     *                                          10% allowableVariancePercent: from previous cycle any addition or removal within 10% cardinality is valid.
+     *                                          Anything more results in failure of validation.
      */
-    public RecordCountVarianceValidator(String typeName, Supplier<Float> allowableVariancePercentSupplier)  {
+    public RecordCountVarianceValidator(String typeName, Supplier<Float> allowableVariancePercentSupplier) {
         this.typeName = typeName;
         this.allowableVariancePercentSupplier = allowableVariancePercentSupplier;
         Float allowableVariancePercent = allowableVariancePercentSupplier.get();

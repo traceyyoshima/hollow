@@ -21,6 +21,7 @@ import com.netflix.hollow.core.type.HFloat;
 import com.netflix.hollow.core.type.HInteger;
 import com.netflix.hollow.core.type.HLong;
 import com.netflix.hollow.core.type.HString;
+
 import java.util.Collection;
 
 public interface HollowConsumerAPI {

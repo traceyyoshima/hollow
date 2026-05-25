@@ -20,6 +20,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.jsonadapter.AbstractHollowJsonAdaptorTask;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
@@ -43,7 +44,7 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
     }
 
     public void addMapTypes(String... types) {
-        for(String type : types) {
+        for (String type : types) {
             String mapType = schemaNamer.schemaNameFromPropertyPath(type);
             mapTypes.add(mapType);
         }
@@ -89,62 +90,73 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
 
     private void discoverSchemaField(JsonParser parser, JsonToken token, String fieldName, HollowDiscoveredSchema schema) throws IOException {
 
-        if(token != JsonToken.FIELD_NAME) {
-            switch(token) {
+        if (token != JsonToken.FIELD_NAME) {
+            switch (token) {
                 case START_ARRAY:
                     String listName = schemaNamer.subCollectionName(schema.schemaName, "ArrayOf", fieldName);
                     String elementName = schemaNamer.subObjectName(schema.schemaName, "", fieldName);
-                    if (isDebug) System.out.println(String.format("\t ARR[START] token=%s schemaName=%s fieldName=%s listName=%s elementName=%s", token, schema.schemaName, fieldName, listName, elementName));
+                    if (isDebug)
+                        System.out.println(String.format("\t ARR[START] token=%s schemaName=%s fieldName=%s listName=%s elementName=%s", token, schema.schemaName, fieldName, listName, elementName));
 
                     discoveredSchema(listName, DiscoveredSchemaType.LIST, elementName);
                     schema.addField(fieldName, FieldType.REFERENCE, listName);
 
                     HollowDiscoveredSchema elementSchema = discoveredSchema(elementName, DiscoveredSchemaType.OBJECT, null);
                     discoverSubArraySchemas(parser, elementSchema);
-                    if (isDebug) System.out.println(String.format("\t ARR[END] token=%s schemaName=%s fieldName=%s listName=%s elementName=%s elementSchema=%s", token, schema.schemaName, fieldName, listName, elementName, elementSchema));
+                    if (isDebug)
+                        System.out.println(String.format("\t ARR[END] token=%s schemaName=%s fieldName=%s listName=%s elementName=%s elementSchema=%s", token, schema.schemaName, fieldName, listName, elementName, elementSchema));
 
                     break;
                 case START_OBJECT:
                     String subObjectName = schemaNamer.subObjectName(schema.schemaName, "", fieldName);
                     //if (isDebug) System.out.println("\t\t [MAP CHECK] subObjectName=" + subObjectName + "\t" + mapTypes.contains(subObjectName) + "\t" + mapTypes);
-                    if(mapTypes.contains(subObjectName)) {
+                    if (mapTypes.contains(subObjectName)) {
                         String subMapName = schemaNamer.subCollectionName(schema.schemaName, "MapOf", fieldName);
-                        if (isDebug) System.out.println(String.format("\t MAP[START] token=%s schemaName=%s fieldName=%s subMapName=%s subObjectName=%s", token, schema.schemaName, fieldName, subMapName, subObjectName));
+                        if (isDebug)
+                            System.out.println(String.format("\t MAP[START] token=%s schemaName=%s fieldName=%s subMapName=%s subObjectName=%s", token, schema.schemaName, fieldName, subMapName, subObjectName));
 
                         discoveredSchema(subMapName, DiscoveredSchemaType.MAP, subObjectName);
                         schema.addField(fieldName, FieldType.REFERENCE, subMapName);
 
                         HollowDiscoveredSchema valueSchema = discoveredSchema(subObjectName, DiscoveredSchemaType.OBJECT, null);
                         discoverSubMapSchemas(parser, valueSchema);
-                        if (isDebug) System.out.println(String.format("\t MAP[END] token=%s schemaName=%s fieldName=%s subMapName=%s subObjectName=%s valueSchema=%s", token, schema.schemaName, fieldName, subMapName, subObjectName, valueSchema));
+                        if (isDebug)
+                            System.out.println(String.format("\t MAP[END] token=%s schemaName=%s fieldName=%s subMapName=%s subObjectName=%s valueSchema=%s", token, schema.schemaName, fieldName, subMapName, subObjectName, valueSchema));
                     } else {
-                        if (isDebug) System.out.println(String.format("\t OBJ[START] token=%s schemaName=%s fieldName=%s subObjectName=%s", token, schema.schemaName, fieldName, subObjectName));
+                        if (isDebug)
+                            System.out.println(String.format("\t OBJ[START] token=%s schemaName=%s fieldName=%s subObjectName=%s", token, schema.schemaName, fieldName, subObjectName));
                         HollowDiscoveredSchema subObjectSchema = discoveredSchema(subObjectName, DiscoveredSchemaType.OBJECT, null);
                         if (fieldName != null) schema.addField(fieldName, FieldType.REFERENCE, subObjectName);
 
                         discoverSchemas(parser, subObjectSchema);
-                        if (isDebug) System.out.println(String.format("\t OBJ[END] token=%s schemaName=%s fieldName=%s subObjectName=%s subObjectSchema=%s", token, schema.schemaName, fieldName, subObjectName, subObjectSchema));
+                        if (isDebug)
+                            System.out.println(String.format("\t OBJ[END] token=%s schemaName=%s fieldName=%s subObjectName=%s subObjectSchema=%s", token, schema.schemaName, fieldName, subObjectName, subObjectSchema));
                     }
 
                     break;
                 case VALUE_NUMBER_INT:
-                    if (isDebug) System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getLongValue()));
+                    if (isDebug)
+                        System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getLongValue()));
                     schema.addField(fieldName, FieldType.LONG);
                     break;
                 case VALUE_NUMBER_FLOAT:
-                    if (isDebug) System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getDoubleValue()));
+                    if (isDebug)
+                        System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getDoubleValue()));
                     schema.addField(fieldName, FieldType.DOUBLE);
                     break;
                 case VALUE_NULL:
-                    if (isDebug) System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s", token, schema.schemaName, fieldName));
+                    if (isDebug)
+                        System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s", token, schema.schemaName, fieldName));
                     break;
                 case VALUE_STRING:
-                    if (isDebug) System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getValueAsString()));
+                    if (isDebug)
+                        System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getValueAsString()));
                     schema.addField(fieldName, FieldType.STRING);
                     break;
                 case VALUE_FALSE:
                 case VALUE_TRUE:
-                    if (isDebug) System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getBooleanValue()));
+                    if (isDebug)
+                        System.out.println(String.format("\t FIELD token=%s schemaName=%s fieldName=%s value=%s", token, schema.schemaName, fieldName, parser.getBooleanValue()));
                     schema.addField(fieldName, FieldType.BOOLEAN);
                     break;
                 default:
@@ -155,8 +167,8 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
     private void discoverSubArraySchemas(JsonParser parser, HollowDiscoveredSchema objectSchema) throws IOException {
         JsonToken token = parser.nextToken();
 
-        while(token != JsonToken.END_ARRAY) {
-            if(token == JsonToken.START_OBJECT) {
+        while (token != JsonToken.END_ARRAY) {
+            if (token == JsonToken.START_OBJECT) {
                 discoverSchemas(parser, objectSchema);
             } else {
                 discoverSchemaField(parser, token, "value", objectSchema);
@@ -167,16 +179,20 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
 
     private void discoverSubMapSchemas(JsonParser parser, HollowDiscoveredSchema objectSchema) throws IOException {
         JsonToken token = parser.nextToken();
-        if (isDebug) System.out.println("discoverSubMapSchemas[START]: token=" + token + ", fieldname=" + parser.getCurrentName());
+        if (isDebug)
+            System.out.println("discoverSubMapSchemas[START]: token=" + token + ", fieldname=" + parser.getCurrentName());
 
-        while(token != JsonToken.END_OBJECT) {
-            if (isDebug) System.out.println("discoverSubMapSchemas[LOOP]: token=" + token + ", fieldname=" + parser.getCurrentName());
-            if(token != JsonToken.FIELD_NAME) {
-                if(token == JsonToken.START_OBJECT) {
-                    if (isDebug) System.out.println("discoverSubMapSchemas[LOOP] discoverSchemas: token=" + token + ", fieldname=" + parser.getCurrentName());
+        while (token != JsonToken.END_OBJECT) {
+            if (isDebug)
+                System.out.println("discoverSubMapSchemas[LOOP]: token=" + token + ", fieldname=" + parser.getCurrentName());
+            if (token != JsonToken.FIELD_NAME) {
+                if (token == JsonToken.START_OBJECT) {
+                    if (isDebug)
+                        System.out.println("discoverSubMapSchemas[LOOP] discoverSchemas: token=" + token + ", fieldname=" + parser.getCurrentName());
                     discoverSchemas(parser, objectSchema);
                 } else {
-                    if (isDebug) System.out.println("discoverSubMapSchemas[LOOP] discoverSchemaField: token=" + token + ", fieldname=" + parser.getCurrentName());
+                    if (isDebug)
+                        System.out.println("discoverSubMapSchemas[LOOP] discoverSchemaField: token=" + token + ", fieldname=" + parser.getCurrentName());
                     discoverSchemaField(parser, token, "value", objectSchema);
                 }
             }
@@ -188,7 +204,7 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
 
     private HollowDiscoveredSchema discoveredSchema(String schemaName, DiscoveredSchemaType type, String listSubType) {
         HollowDiscoveredSchema schema = discoveredSchemas.get(schemaName);
-        if(schema == null) {
+        if (schema == null) {
             synchronized (discoveredSchemas) {
                 schema = discoveredSchemas.get(schemaName);
                 if (schema == null) {
@@ -198,7 +214,7 @@ public class HollowJsonAdapterSchemaDiscoverer extends AbstractHollowJsonAdaptor
             }
         }
 
-        if(schema.type != type)
+        if (schema.type != type)
             throw new RuntimeException(schemaName + ": Expected schema of type " + type + " but was " + schema.type);
 
         return schema;

@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
@@ -118,7 +119,7 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendStringify(Writer writer, HollowDataAccess dataAccess, String type, int ordinal,
-            int indentation) throws IOException {
+                                 int indentation) throws IOException {
         if (excludeObjectTypes.contains(type)) {
             writer.append("null");
             return;
@@ -126,32 +127,32 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
 
         HollowTypeDataAccess typeDataAccess = dataAccess.getTypeDataAccess(type);
 
-        if(typeDataAccess == null) {
+        if (typeDataAccess == null) {
             writer.append("[missing type " + type + "]");
         } else if (ordinal == -1) {
             writer.append("null");
         } else {
-            if(typeDataAccess instanceof HollowObjectTypeDataAccess) {
-                appendObjectStringify(writer, dataAccess, (HollowObjectTypeDataAccess)typeDataAccess, ordinal, indentation);
-            } else if(typeDataAccess instanceof HollowListTypeDataAccess) {
-                appendListStringify(writer, dataAccess, (HollowListTypeDataAccess)typeDataAccess, ordinal, indentation);
-            } else if(typeDataAccess instanceof HollowSetTypeDataAccess) {
-                appendSetStringify(writer, dataAccess, (HollowSetTypeDataAccess)typeDataAccess, ordinal, indentation);
-            } else if(typeDataAccess instanceof HollowMapTypeDataAccess) {
-                appendMapStringify(writer, dataAccess, (HollowMapTypeDataAccess)typeDataAccess, ordinal, indentation);
+            if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
+                appendObjectStringify(writer, dataAccess, (HollowObjectTypeDataAccess) typeDataAccess, ordinal, indentation);
+            } else if (typeDataAccess instanceof HollowListTypeDataAccess) {
+                appendListStringify(writer, dataAccess, (HollowListTypeDataAccess) typeDataAccess, ordinal, indentation);
+            } else if (typeDataAccess instanceof HollowSetTypeDataAccess) {
+                appendSetStringify(writer, dataAccess, (HollowSetTypeDataAccess) typeDataAccess, ordinal, indentation);
+            } else if (typeDataAccess instanceof HollowMapTypeDataAccess) {
+                appendMapStringify(writer, dataAccess, (HollowMapTypeDataAccess) typeDataAccess, ordinal, indentation);
             }
         }
 
     }
 
     private void appendMapStringify(Writer writer, HollowDataAccess dataAccess,
-            HollowMapTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
+                                    HollowMapTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
         HollowMapSchema schema = typeDataAccess.getSchema();
 
-        if(showTypes)
+        if (showTypes)
             writer.append("(").append(schema.getName()).append(")");
 
-        if(showOrdinals)
+        if (showOrdinals)
             writer.append(" (ordinal ").append(Integer.toString(ordinal)).append(")");
 
         indentation++;
@@ -161,7 +162,7 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
 
         HollowMapEntryOrdinalIterator iter = typeDataAccess.ordinalIterator(ordinal);
 
-        while(iter.next()) {
+        while (iter.next()) {
             writer.append(NEWLINE);
 
             appendIndentation(writer, indentation);
@@ -176,12 +177,12 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendSetStringify(Writer writer, HollowDataAccess dataAccess,
-            HollowSetTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
+                                    HollowSetTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
         HollowSetSchema schema = typeDataAccess.getSchema();
-        if(showTypes)
+        if (showTypes)
             writer.append("(").append(schema.getName()).append(")");
 
-        if(showOrdinals)
+        if (showOrdinals)
             writer.append(" (ordinal ").append(Integer.toString(ordinal)).append(")");
 
         indentation++;
@@ -193,7 +194,7 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
         int elementOrdinal = iter.next();
 
         List<Integer> elementOrdinals = new java.util.ArrayList<>();
-        while(elementOrdinal != NO_MORE_ORDINALS) {
+        while (elementOrdinal != NO_MORE_ORDINALS) {
             elementOrdinals.add(elementOrdinal);
             elementOrdinal = iter.next();
         }
@@ -218,12 +219,12 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendListStringify(Writer writer, HollowDataAccess dataAccess,
-            HollowListTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
+                                     HollowListTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
         HollowListSchema schema = typeDataAccess.getSchema();
-        if(showTypes)
+        if (showTypes)
             writer.append("(").append(schema.getName()).append(")");
 
-        if(showOrdinals)
+        if (showOrdinals)
             writer.append(" (ordinal ").append(Integer.toString(ordinal)).append(")");
 
         indentation++;
@@ -232,7 +233,7 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
 
         String elementType = schema.getElementType();
 
-        for(int i=0;i<size;i++) {
+        for (int i = 0; i < size; i++) {
             writer.append(NEWLINE);
 
             int elementOrdinal = typeDataAccess.getElementOrdinal(ordinal, i);
@@ -245,23 +246,23 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendObjectStringify(Writer writer, HollowDataAccess dataAccess,
-            HollowObjectTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
+                                       HollowObjectTypeDataAccess typeDataAccess, int ordinal, int indentation) throws IOException {
         HollowObjectSchema schema = typeDataAccess.getSchema();
 
         GenericHollowObject obj = new GenericHollowObject(typeDataAccess, ordinal);
 
-        if(collapseSingleFieldObjects && typeDataAccess.getSchema().numFields() == 1) {
+        if (collapseSingleFieldObjects && typeDataAccess.getSchema().numFields() == 1) {
             appendFieldStringify(writer, dataAccess, indentation, schema, obj, 0, schema.getFieldName(0));
         } else {
-            if(showTypes)
+            if (showTypes)
                 writer.append("(").append(schema.getName()).append(")");
 
-            if(showOrdinals)
+            if (showOrdinals)
                 writer.append(" (ordinal ").append(Integer.toString(ordinal)).append(")");
 
             indentation++;
 
-            for(int i=0;i<schema.numFields();i++) {
+            for (int i = 0; i < schema.numFields(); i++) {
                 writer.append(NEWLINE);
 
                 String fieldName = schema.getFieldName(i);
@@ -275,11 +276,11 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendFieldStringify(Writer writer, HollowDataAccess dataAccess, int indentation,
-            HollowObjectSchema schema, GenericHollowObject obj, int i, String fieldName) throws IOException {
-        if(obj.isNull(fieldName)) {
+                                      HollowObjectSchema schema, GenericHollowObject obj, int i, String fieldName) throws IOException {
+        if (obj.isNull(fieldName)) {
             writer.append("null");
         } else {
-            switch(schema.getFieldType(i)) {
+            switch (schema.getFieldType(i)) {
                 case BOOLEAN:
                     writer.append(Boolean.toString(obj.getBoolean(fieldName)));
                     break;
@@ -310,7 +311,7 @@ public class HollowRecordStringifier implements HollowStringifier<HollowRecordSt
     }
 
     private void appendIndentation(Writer writer, int indentation) throws IOException {
-        for(int i=0;i<indentation;i++) {
+        for (int i = 0; i < indentation; i++) {
             writer.append(INDENT);
         }
     }

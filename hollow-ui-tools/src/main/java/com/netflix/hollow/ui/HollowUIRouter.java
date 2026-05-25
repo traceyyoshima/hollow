@@ -23,6 +23,7 @@ import java.io.StringWriter;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.apache.commons.io.IOUtils;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.runtime.RuntimeConstants;
@@ -48,9 +49,9 @@ public abstract class HollowUIRouter extends HttpServlet {
     public abstract boolean handle(String target, HttpServletRequest req, HttpServletResponse resp) throws IOException;
 
     public HollowUIRouter(String baseUrlPath) {
-        if(!baseUrlPath.startsWith("/"))
+        if (!baseUrlPath.startsWith("/"))
             baseUrlPath = "/" + baseUrlPath;
-        if(baseUrlPath.endsWith("/"))
+        if (baseUrlPath.endsWith("/"))
             baseUrlPath = baseUrlPath.substring(0, baseUrlPath.length() - 1);
 
         this.baseUrlPath = baseUrlPath;
@@ -68,7 +69,7 @@ public abstract class HollowUIRouter extends HttpServlet {
     protected String getTargetRootPath(String target) {
         int baseLength = baseUrlPath.length() + 1;
 
-        if(target.length() < baseLength)
+        if (target.length() < baseLength)
             return "";
 
         if (target == null) {
@@ -77,7 +78,7 @@ public abstract class HollowUIRouter extends HttpServlet {
         }
         int secondSlashIndex = target.indexOf('/', baseLength);
 
-        if(secondSlashIndex == -1)
+        if (secondSlashIndex == -1)
             return target.substring(baseLength);
 
         return target.substring(baseLength, secondSlashIndex);
@@ -88,7 +89,7 @@ public abstract class HollowUIRouter extends HttpServlet {
             int baseLength = baseUrlPath.length() + 1;
 
             int secondSlashIndex = target.indexOf('/', baseLength);
-            if(secondSlashIndex == -1) {
+            if (secondSlashIndex == -1) {
                 // a diff hosted at path ""
                 secondSlashIndex = target.indexOf('/');
                 if (secondSlashIndex == -1) {
@@ -105,7 +106,7 @@ public abstract class HollowUIRouter extends HttpServlet {
         int baseLength = baseUrlPath.length() + 1;
 
         int secondSlashIndex = target.indexOf('/', baseLength);
-        if(secondSlashIndex == -1) {
+        if (secondSlashIndex == -1) {
             return "";
         }
         return target.substring(secondSlashIndex + 1);
@@ -113,11 +114,11 @@ public abstract class HollowUIRouter extends HttpServlet {
 
     protected boolean serveResource(HttpServletRequest req, HttpServletResponse resp, String resourceName) {
         try {
-            if(resourceName.endsWith(".css")) {
+            if (resourceName.endsWith(".css")) {
                 resp.setContentType("text/css");
-            } else if(resourceName.endsWith(".js")) {
+            } else if (resourceName.endsWith(".js")) {
                 resp.setContentType("text/javascript");
-            } else if(resourceName.endsWith(".png")) {
+            } else if (resourceName.endsWith(".png")) {
                 resp.setContentType("image/png");
             }
 
@@ -125,7 +126,7 @@ public abstract class HollowUIRouter extends HttpServlet {
 
             IOUtils.copy(is, resp.getOutputStream());
             return true;
-        } catch(Exception e){
+        } catch (Exception e) {
             return false;
         }
     }

@@ -17,6 +17,7 @@
 package com.netflix.hollow.core;
 
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,21 +25,21 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Represents the header of a serialized blob.  A blob header contains the following elements:  
- * 
+ * Represents the header of a serialized blob.  A blob header contains the following elements:
+ *
  * <dl>
  *      <dt>Header Tags</dt>
  *      <dd>A set of user-specified key-value pairs -- typically used to communicate overall context about the blob's data.</dd>
- *      
+ *
  *      <dt>Randomized Tags</dt>
- *      <dd>A single randomized 64-bit value is randomly generated per data state.  This tag is tracked at the client 
+ *      <dd>A single randomized 64-bit value is randomly generated per data state.  This tag is tracked at the client
  *          as a safety mechanism to ensure that delta transitions are never applied to an incorrect state.</dd>
- *          
+ *
  *      <dt>Blob Format Version</dt>
  *      <dd>A 32-bit value used to identify the format of the hollow blob.</dd>
- *      
+ *
  * </dl>
- * 
+ *
  */
 public class HollowBlobHeader {
 
@@ -53,11 +54,11 @@ public class HollowBlobHeader {
     public Map<String, String> getHeaderTags() {
         return headerTags;
     }
-    
+
     public void setSchemas(List<HollowSchema> schemas) {
         this.schemas = schemas;
     }
-    
+
     public List<HollowSchema> getSchemas() {
         return schemas;
     }
@@ -92,8 +93,8 @@ public class HollowBlobHeader {
 
     @Override
     public boolean equals(Object other) {
-        if(other instanceof HollowBlobHeader) {
-            HollowBlobHeader oh = (HollowBlobHeader)other;
+        if (other instanceof HollowBlobHeader) {
+            HollowBlobHeader oh = (HollowBlobHeader) other;
             return blobFormatVersion == oh.blobFormatVersion
                     && headerTags.equals(oh.getHeaderTags())
                     && originRandomizedTag == oh.originRandomizedTag

@@ -3,6 +3,7 @@ package com.netflix.hollow.core.read.engine.set;
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -11,7 +12,7 @@ public class HollowSetTypeDataElementsSplitterTest extends AbstractHollowSetType
     @Test
     public void testSplit() throws IOException {
 
-        int[][] setContents = new int[][] {
+        int[][] setContents = new int[][]{
                 {1, 2, 3},
                 {2, 3},
                 {0, 4}

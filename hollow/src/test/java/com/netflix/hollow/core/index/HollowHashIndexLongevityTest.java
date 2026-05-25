@@ -27,10 +27,12 @@ import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.test.HollowWriteStateEngineBuilder;
 import com.netflix.hollow.test.consumer.TestBlobRetriever;
 import com.netflix.hollow.test.consumer.TestHollowConsumer;
+
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Set;
 import java.util.stream.IntStream;
+
 import org.assertj.core.api.Condition;
 import org.junit.Test;
 
@@ -126,7 +128,7 @@ public class HollowHashIndexLongevityTest {
     }
 
     private static Set<Integer> toOrdinals(HollowHashIndexResult result) {
-        if(result != null) {
+        if (result != null) {
             return result.stream().boxed().collect(toSet());
         } else {
             return Collections.emptySet();
@@ -138,12 +140,12 @@ public class HollowHashIndexLongevityTest {
         return new Condition<HollowHashIndexResult>("HollowHashIndexResult must have 1 result and it must NOT be " + expectedOrdinal) {
             @Override
             public boolean matches(HollowHashIndexResult matches) {
-                if(matches.numResults()!=1) {
+                if (matches.numResults() != 1) {
                     describedAs("HollowHashIndexResult has " + matches.numResults() + " results. Expected only 1.");
                     return false;
                 }
                 int actualOrdinal = matches.iterator().next();
-                if(actualOrdinal == expectedOrdinal) {
+                if (actualOrdinal == expectedOrdinal) {
                     describedAs("HollowHashIndexResult returned ordinal " + actualOrdinal + ". Returned ordinal must be any other value.");
                     return false;
                 }
@@ -156,12 +158,12 @@ public class HollowHashIndexLongevityTest {
         return new Condition<HollowHashIndexResult>("HollowHashIndexResult must have 1 result and it must be " + expectedOrdinal) {
             @Override
             public boolean matches(HollowHashIndexResult matches) {
-                if(matches.numResults()!=1) {
+                if (matches.numResults() != 1) {
                     describedAs("HollowHashIndexResult has " + matches.numResults() + " results. Expected only 1.");
                     return false;
                 }
                 int actualOrdinal = matches.iterator().next();
-                if(actualOrdinal != expectedOrdinal) {
+                if (actualOrdinal != expectedOrdinal) {
                     describedAs("HollowHashIndexResult returned ordinal " + actualOrdinal + ". Expected ordinal " + expectedOrdinal + ".");
                     return false;
                 }
@@ -174,7 +176,7 @@ public class HollowHashIndexLongevityTest {
         return new Condition<HollowHashIndexResult>("HollowHashIndexResult must have at least one result.") {
             @Override
             public boolean matches(HollowHashIndexResult matches) {
-                if(matches.numResults()==0) {
+                if (matches.numResults() == 0) {
                     describedAs("HollowHashIndexResult has " + matches.numResults() + " results. Expected at least one.");
                     return false;
                 }

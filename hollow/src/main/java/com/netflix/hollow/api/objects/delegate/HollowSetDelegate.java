@@ -24,7 +24,7 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 
 /**
  * This is the extension of the {@link HollowRecordDelegate} interface for SET type records.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public interface HollowSetDelegate<T> extends HollowRecordDelegate {
@@ -32,7 +32,7 @@ public interface HollowSetDelegate<T> extends HollowRecordDelegate {
     public int size(int ordinal);
 
     public boolean contains(HollowSet<T> set, int ordinal, Object o);
-    
+
     public T findElement(HollowSet<T> set, int ordinal, Object... keys);
 
     public HollowOrdinalIterator iterator(int ordinal);

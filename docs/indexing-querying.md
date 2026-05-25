@@ -1,6 +1,9 @@
 # Indexing/Querying
-Hollow supports indexing of your dataset for quick retrieval. This guide demonstrates on usages of different indexes available and how they could be used to query for faster retrieval.
-However, indexes by default do not recalculate their state when the consumer refreshes to a new data state. As such, results for queries may become stale or corrupt if the consumer is refreshed.
+
+Hollow supports indexing of your dataset for quick retrieval. This guide demonstrates on usages of different indexes
+available and how they could be used to query for faster retrieval.
+However, indexes by default do not recalculate their state when the consumer refreshes to a new data state. As such,
+results for queries may become stale or corrupt if the consumer is refreshed.
 Refer to [Keeping an index up-to-date](diving-deeper.md#keeping-an-index-up-to-date) for more details.
 
 ## A Data Model
@@ -38,11 +41,14 @@ enum CountryCode {
 
 ## Primary Key Indexes
 
-When we [generate a client API](getting-started.md#consumer-api-generation), each type in our data model gets a custom index class called `<typename>PrimaryKeyIndex`.  We can use these classes to look up records based on _primary key_ values.
+When we [generate a client API](getting-started.md#consumer-api-generation), each type in our data model gets a custom
+index class called `<typename>PrimaryKeyIndex`. We can use these classes to look up records based on _primary key_
+values.
 
 ### Default Primary Keys
 
-Once we have loaded a dataset into a `HollowConsumer`, we can use the `Movie` index to retrieve data by the default primary key `id`:
+Once we have loaded a dataset into a `HollowConsumer`, we can use the `Movie` index to retrieve data by the default
+primary key `id`:
 
 ```java
 
@@ -59,11 +65,13 @@ Movie movie = idx.findMatch(knownMovieId);
 Note that keeping the primary key index up-to-date with the `HollowConsumer` data state changes is optional.
 
 !!! hint "Share Indexes"
-    Queries to indexes are thread-safe.  We should create each of the indexes we need only once, and share them everywhere they are needed.
+Queries to indexes are thread-safe. We should create each of the indexes we need only once, and share them everywhere
+they are needed.
 
 ### Consumer-specified Primary Keys
 
-In the prior example, our primary key index was using the default primary key defined in the data model.  A primary key index is not restricted to just default primary keys.  For example, we could _also_ index movies by their title:
+In the prior example, our primary key index was using the default primary key defined in the data model. A primary key
+index is not restricted to just default primary keys. For example, we could _also_ index movies by their title:
 
 ```java
 MoviePrimaryKeyIndex idx = new MoviePrimaryKeyIndex(consumer, "title", true); // param isListenToDataRefresh set to true to enable listening to data refresh
@@ -75,11 +83,13 @@ Movie movie = idx.findMatch(knownMovieTitle);
 ```
 
 !!! note "Primary Keys"
-    A primary key index should be used when there is a one-to-one mapping between records and key values.  A primary key can only return one record per key, and if multiple records exist for a given key, then an arbitrary match will be returned.
+A primary key index should be used when there is a one-to-one mapping between records and key values. A primary key can
+only return one record per key, and if multiple records exist for a given key, then an arbitrary match will be returned.
 
 ### Compound Primary Keys
 
-A primary key index may also be specified over multiple fields.  For example, we can define a primary key index for the `ActorRole` type above:
+A primary key index may also be specified over multiple fields. For example, we can define a primary key index for the
+`ActorRole` type above:
 
 ```java
 ActorRolePrimaryKeyIndex idx = new ActorRolePrimaryKeyIndex(consumer, "actor.id", "movieId");
@@ -90,11 +100,19 @@ int knownMovieId = ...;
 ActorRole actorRoleInMovie = idx.findMatch(knownActorId, knownMovieId);
 ```
 
-In the above example, we are looking for the actor role which matches _both_ the actor ID and the movie ID.  Note that the actor id was specified with dot-notation as `actor.id`.  This is a _field path_, and indicates that the actual value we're indexing belongs to a _referenced_ record.  Note that for a primary key index, we can only traverse through referenced `Object` records, not `List`, `Set`, or `Map` records.  We'll cover more about field paths [a bit further down](#field-paths).
+In the above example, we are looking for the actor role which matches _both_ the actor ID and the movie ID. Note that
+the actor id was specified with dot-notation as `actor.id`. This is a _field path_, and indicates that the actual value
+we're indexing belongs to a _referenced_ record. Note that for a primary key index, we can only traverse through
+referenced `Object` records, not `List`, `Set`, or `Map` records. We'll cover more about field
+paths [a bit further down](#field-paths).
 
 ## Hash Indexes
 
-If we want to find records based on keys for which there is not a one-to-one mapping between records and key values, we want a _hash index_.  With our generated client API, we have a single class `<API classname>HashIndex`.  We can use instances of this class to specify hash indexes.  A hash index must specify each of a _query type_, a _select field_, and one or more _match fields_.  If we want to _select_ the same type we are using to search, we should specify our _select field_ as and empty String `""`.
+If we want to find records based on keys for which there is not a one-to-one mapping between records and key values, we
+want a _hash index_. With our generated client API, we have a single class `<API classname>HashIndex`. We can use
+instances of this class to specify hash indexes. A hash index must specify each of a _query type_, a _select field_, and
+one or more _match fields_. If we want to _select_ the same type we are using to search, we should specify our _select
+field_ as and empty String `""`.
 
 For example, if we want to match `Movie` records which had characters with some name, we can use the following:
 
@@ -109,7 +127,9 @@ for(Movie movie : idx.findMovieMatches(knownCharacterName)) {
 }
 ```
 
-Above, we are _selecting_ the same type from which our query is derived.  However, if we wanted to find `Actor` records which starred in `Movie` records that have a specific title, we need to formulate our query at the `Movie` level, but we are _selecting_ a different node:
+Above, we are _selecting_ the same type from which our query is derived. However, if we wanted to find `Actor` records
+which starred in `Movie` records that have a specific title, we need to formulate our query at the `Movie` level, but we
+are _selecting_ a different node:
 
 ```java
 MovieAPIHashIndex idx = new MovieAPIHashIndex("Movie", "cast.element.actor", "title.value");
@@ -122,7 +142,8 @@ for(Actor actor : idx.findActorMatches(knownMovieTitle)) {
 }
 ```
 
-We can also match at multiple places in a type hierarchy.  For example, if we want to find the `ActorRole` by actor id and movie title, we can use the following:
+We can also match at multiple places in a type hierarchy. For example, if we want to find the `ActorRole` by actor id
+and movie title, we can use the following:
 
 ```java
 MovieAPIHashIndex idx = new MovieAPIHashIndex("Movie", "cast.element",
@@ -138,20 +159,33 @@ for(ActorRole role : idx.findActorRoleMatches(knownActorId, knownMovieTitle)) {
 }
 
 ```
-Similarly, if we want to include an enum type like releaseCountry in the fields, then its field path in the index construction can be specified as `releaseCountry._name`. Note, in field paths, an enum type is treated slightly differently from a String reference type which is expanded using `.value`.
+
+Similarly, if we want to include an enum type like releaseCountry in the fields, then its field path in the index
+construction can be specified as `releaseCountry._name`. Note, in field paths, an enum type is treated slightly
+differently from a String reference type which is expanded using `.value`.
 
 ## Field Paths
 
-A field path indicates how to traverse through a type hierarchy. It contains multiple parts delimited by `.`, and we need one part per type through which we're traversing. Each part corresponding to an `OBJECT` type should be equal to the name of a field in that type.
+A field path indicates how to traverse through a type hierarchy. It contains multiple parts delimited by `.`, and we
+need one part per type through which we're traversing. Each part corresponding to an `OBJECT` type should be equal to
+the name of a field in that type.
 
 ### Primary and hash keys
 
-Primary key and hash key field paths may only span through `OBJECT` types.  These field paths will be automatically expanded if they end in a `REFERENCE` field which points to a type that has only a single field, or a type which has a primary key with only a single field defined.  If auto-expansion is not desired, the field path should terminate with a `!` character.  For example, in our data model example above, the following field paths for the type `Movie` are equivalent: `title`, `title.value`.  If we actually want the field path to terminate at the `REFERENCE` field `title`, we can specify the field path as `title!`.
+Primary key and hash key field paths may only span through `OBJECT` types. These field paths will be automatically
+expanded if they end in a `REFERENCE` field which points to a type that has only a single field, or a type which has a
+primary key with only a single field defined. If auto-expansion is not desired, the field path should terminate with a
+`!` character. For example, in our data model example above, the following field paths for the type `Movie` are
+equivalent: `title`, `title.value`. If we actually want the field path to terminate at the `REFERENCE` field `title`, we
+can specify the field path as `title!`.
 
 ### Hash indexes
 
-Hash index field paths may span through any type.  Each part corresponding to a `LIST` or `SET` type should be specified as `element`. Similarly, each part corresponding to a `MAP` type should be specified as either `key` or `value`.  Hash index field paths are never auto-expanded.
+Hash index field paths may span through any type. Each part corresponding to a `LIST` or `SET` type should be specified
+as `element`. Similarly, each part corresponding to a `MAP` type should be specified as either `key` or `value`. Hash
+index field paths are never auto-expanded.
 When providing an enum type in the field path, use enum field name followed by `._name`. For example,
+
 ```
 HashIndex hashIndex = HashIndex
 .from(consumer, Movie.class)
@@ -160,7 +194,10 @@ HashIndex hashIndex = HashIndex
 
 ## Hash Keys
 
-Notice that in the POJOs of our data model defined at the beginning of this topic, we annotated the `Set<ActorRole>` in the `Movie` type with `@HollowHashKey(fields="actor.actorId")`.  This means that for each of these sets, the data will be hashed by the actor ID in the contained record.  In our generated API, we can easily find any record by actor ID using the `findElement()` method.  For example:
+Notice that in the POJOs of our data model defined at the beginning of this topic, we annotated the `Set<ActorRole>` in
+the `Movie` type with `@HollowHashKey(fields="actor.actorId")`. This means that for each of these sets, the data will be
+hashed by the actor ID in the contained record. In our generated API, we can easily find any record by actor ID using
+the `findElement()` method. For example:
 
 ```java
 Movie movie = ...;
@@ -169,28 +206,39 @@ int knownActorId = ...;
 ActorRole role = movie.getCast().findElement(knownActorId);
 ```
 
-In this way, each of our set records can be indexed by any field, or combination of fields, for O(1) retrieval of contained records.  The rules for defining a hash key are similar to the rules for defining a primary key:
+In this way, each of our set records can be indexed by any field, or combination of fields, for O(1) retrieval of
+contained records. The rules for defining a hash key are similar to the rules for defining a primary key:
 
 * Compound hash keys may be defined by specifying multiple fields.
 * Field paths may only span through `OBJECT` types.
 * Field paths will be auto-expanded if they terminate in a `REFERENCE` field.
-* Should be used when there is a one-to-one mapping between records and keys _per set_.  If duplicates exist, an arbitrary valid match will be returned.
+* Should be used when there is a one-to-one mapping between records and keys _per set_. If duplicates exist, an
+  arbitrary valid match will be returned.
 
 If defined on a __set__ type, hash key field paths should be defined starting from the element type.
 
-Hash keys may also be defined on __map__ record types.  When defined on a __map__ record, the field paths should be defined starting from the key type.  The methods `findKey()`, `findValue()`, and `findElement()` are available on __map__ types in the generated API for consumers to look up records by hash key values.  
+Hash keys may also be defined on __map__ record types. When defined on a __map__ record, the field paths should be
+defined starting from the key type. The methods `findKey()`, `findValue()`, and `findElement()` are available on __map__
+types in the generated API for consumers to look up records by hash key values.
 
-If using the `HollowObjectMapper`, unspecified hash keys will be automatically selected if an element or key type contain a single non-reference field.  Addionally, if a `Set` or `Map` references `Object` elements with a defined _primary key_, then the _hash key_ will default to the _primary key_ of the element type.  Alternatively, _hash keys_ can be explicitly defined using the `@HollowHashKey` annotation in POJOs for `Set` schemas by specifying one or more fields from the element type, or for `Map` schemas by specifying one or more fields from the key type.  See our [data model example](#a-data-model) at the beginning of this section for an example.
-
-
-
+If using the `HollowObjectMapper`, unspecified hash keys will be automatically selected if an element or key type
+contain a single non-reference field. Addionally, if a `Set` or `Map` references `Object` elements with a defined
+_primary key_, then the _hash key_ will default to the _primary key_ of the element type. Alternatively, _hash keys_ can
+be explicitly defined using the `@HollowHashKey` annotation in POJOs for `Set` schemas by specifying one or more fields
+from the element type, or for `Map` schemas by specifying one or more fields from the key type. See
+our [data model example](#a-data-model) at the beginning of this section for an example.
 
 ## Field Match Scan Queries
 
-Each of the examples above pre-index your dataset to achieve O(1) lookup times.  These are very efficient, but require pre-knowledge of what you're searching for. Given that all of hollow datasets exist in memory, for some use cases it is reasonable to scan through the entire dataset looking for matches.
+Each of the examples above pre-index your dataset to achieve O(1) lookup times. These are very efficient, but require
+pre-knowledge of what you're searching for. Given that all of hollow datasets exist in memory, for some use cases it is
+reasonable to scan through the entire dataset looking for matches.
 
-The `HollowFieldMatchQuery` can be used to accommodate these use cases.  The Hollow Explorer UI, for example, uses this mechanism to provide a powerful "search-for-anything" capability with reasonable response times for low-volume query traffic.
+The `HollowFieldMatchQuery` can be used to accommodate these use cases. The Hollow Explorer UI, for example, uses this
+mechanism to provide a powerful "search-for-anything" capability with reasonable response times for low-volume query
+traffic.
 
 ## Diving Deeper
 
-Lower-level interfaces are available to index data in the absence of a generated API.  See [Diving Deeper: Indexing Data for Retrieval](diving-deeper.md#indexing-data-for-retrieval) for a detailed look.
+Lower-level interfaces are available to index data in the absence of a generated API.
+See [Diving Deeper: Indexing Data for Retrieval](diving-deeper.md#indexing-data-for-retrieval) for a detailed look.

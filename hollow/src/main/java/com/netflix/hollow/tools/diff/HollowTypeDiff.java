@@ -25,6 +25,7 @@ import com.netflix.hollow.tools.diff.count.HollowDiffObjectCountingNode;
 import com.netflix.hollow.tools.diff.count.HollowFieldDiff;
 import com.netflix.hollow.tools.diff.exact.DiffEqualOrdinalMap;
 import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,7 +57,7 @@ public class HollowTypeDiff {
         this.shortcutTypes = new HashSet<>();
 
         // Allow Basic diffing of Type that do not have PrimaryKey/MatchPaths
-        if (matchPaths!=null && matchPaths.length>0) {
+        if (matchPaths != null && matchPaths.length > 0) {
             for (String matchPath : matchPaths) {
                 addMatchPath(matchPath);
             }
@@ -72,6 +73,7 @@ public class HollowTypeDiff {
 
     /**
      * Indicate whether Match Paths are defined
+     *
      * @return true to indicate there is
      */
     public boolean hasMatchPaths() {
@@ -80,6 +82,7 @@ public class HollowTypeDiff {
 
     /**
      * Add a field path to a component of the primary key
+     *
      * @param path the field path
      */
     public void addMatchPath(String path) {
@@ -139,7 +142,7 @@ public class HollowTypeDiff {
      */
     public long getTotalDiffScore() {
         long totalDiffScore = 0;
-        for(HollowFieldDiff diff : calculatedFieldDiffs) {
+        for (HollowFieldDiff diff : calculatedFieldDiffs) {
             totalDiffScore += diff.getTotalDiffScore();
         }
         return totalDiffScore;
@@ -189,9 +192,9 @@ public class HollowTypeDiff {
 
         final int numThreads = executor.getCorePoolSize();
 
-        final List<HollowFieldDiff>results[] = new List[numThreads];
+        final List<HollowFieldDiff> results[] = new List[numThreads];
 
-        for(int i=0;i<numThreads;i++) {
+        for (int i = 0; i < numThreads; i++) {
             final int threadId = i;
 
             executor.execute(new Runnable() {
@@ -204,15 +207,15 @@ public class HollowTypeDiff {
                     boolean requiresMissingFieldTraversal = equalityMapping.requiresMissingFieldTraversal(type);
 
                     LongList matches = matcher.getMatchedOrdinals();
-                    for(int i=threadId;i<matches.size();i+=numThreads) {
-                        int fromOrdinal = (int)(matches.get(i) >> 32);
-                        int toOrdinal = (int)matches.get(i);
+                    for (int i = threadId; i < matches.size(); i += numThreads) {
+                        int fromOrdinal = (int) (matches.get(i) >> 32);
+                        int toOrdinal = (int) matches.get(i);
 
-                        if(rootNodeOrdinalMap.getIdentityFromOrdinal(fromOrdinal) == -1
+                        if (rootNodeOrdinalMap.getIdentityFromOrdinal(fromOrdinal) == -1
                                 || rootNodeOrdinalMap.getIdentityFromOrdinal(fromOrdinal) != rootNodeOrdinalMap.getIdentityToOrdinal(toOrdinal)) {
                             rootNode.prepare(fromOrdinal, toOrdinal);
                             rootNode.traverseDiffs(fromIntList(fromOrdinal), toIntList(toOrdinal));
-                        } else if(requiresMissingFieldTraversal) {
+                        } else if (requiresMissingFieldTraversal) {
                             rootNode.prepare(fromOrdinal, toOrdinal);
                             rootNode.traverseMissingFields(fromIntList(fromOrdinal), toIntList(toOrdinal));
                         }
@@ -250,10 +253,10 @@ public class HollowTypeDiff {
     private List<HollowFieldDiff> combineResults(List<HollowFieldDiff> shardedResults[]) {
         Map<HollowDiffNodeIdentifier, HollowFieldDiff> combinedResultsMap = new HashMap<HollowDiffNodeIdentifier, HollowFieldDiff>();
 
-        for(List<HollowFieldDiff> shardResult : shardedResults) {
-            for(HollowFieldDiff fieldDiff : shardResult) {
+        for (List<HollowFieldDiff> shardResult : shardedResults) {
+            for (HollowFieldDiff fieldDiff : shardResult) {
                 HollowFieldDiff combinedResult = combinedResultsMap.get(fieldDiff.getFieldIdentifier());
-                if(combinedResult != null)
+                if (combinedResult != null)
                     combinedResult.addResults(fieldDiff);
                 else
                     combinedResultsMap.put(fieldDiff.getFieldIdentifier(), fieldDiff);

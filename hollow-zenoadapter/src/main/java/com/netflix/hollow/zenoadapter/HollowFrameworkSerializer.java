@@ -28,13 +28,14 @@ import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.zeno.fastblob.record.schema.TypedFieldDefinition;
 import com.netflix.zeno.serializer.FrameworkSerializer;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSerializationRecord>{
+public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSerializationRecord> {
 
     final HollowObjectHashCodeFinder hasher;
 
@@ -60,7 +61,7 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
             serializePrimitive(rec, fieldName, ((Boolean) value).booleanValue());
         } else if (value instanceof String) {
             serializeString(rec, fieldName, (String) value);
-        } else if (value instanceof byte[]){
+        } else if (value instanceof byte[]) {
             serializeBytes(rec, fieldName, (byte[]) value);
         } else {
             throw new RuntimeException("Primitive type " + value.getClass().getSimpleName() + " not supported!");
@@ -69,54 +70,54 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     @Override
     public void serializePrimitive(HollowSerializationRecord rec, String fieldName, int value) {
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setInt(fieldName, value);
     }
 
     @Override
     public void serializePrimitive(HollowSerializationRecord rec, String fieldName, long value) {
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setLong(fieldName, value);
     }
 
     @Override
     public void serializePrimitive(HollowSerializationRecord rec, String fieldName, float value) {
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setFloat(fieldName, value);
     }
 
     @Override
     public void serializePrimitive(HollowSerializationRecord rec, String fieldName, double value) {
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setDouble(fieldName, value);
     }
 
     @Override
     public void serializePrimitive(HollowSerializationRecord rec, String fieldName, boolean value) {
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setBoolean(fieldName, value);
     }
 
     @Override
     public void serializeBytes(HollowSerializationRecord rec, String fieldName, byte[] value) {
-        if(value == null)
+        if (value == null)
             return;
 
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setBytes(fieldName, value);
     }
 
     public void serializeString(HollowSerializationRecord rec, String fieldName, String value) {
-        if(value == null)
+        if (value == null)
             return;
 
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         writeRec.setString(fieldName, value);
     }
@@ -129,13 +130,13 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     @Override
     public void serializeObject(HollowSerializationRecord rec, String fieldName, Object obj) {
-        if(obj == null)
+        if (obj == null)
             return;
 
-        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord)rec.getHollowWriteRecord();
+        HollowObjectWriteRecord writeRec = (HollowObjectWriteRecord) rec.getHollowWriteRecord();
 
         int position = rec.getSchema().getPosition(fieldName);
-        TypedFieldDefinition fieldDef = (TypedFieldDefinition)rec.getSchema().getFieldDefinition(position);
+        TypedFieldDefinition fieldDef = (TypedFieldDefinition) rec.getSchema().getFieldDefinition(position);
 
         int ordinal = getFramework().add(fieldDef.getSubType(), obj);
 
@@ -144,21 +145,21 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     @Override
     public <T> void serializeList(HollowSerializationRecord rec, String fieldName, String typeName, Collection<T> obj) {
-        if(obj == null)
+        if (obj == null)
             return;
 
         String subType = getSubType(rec.getSchema().getName(), fieldName);
         HollowSerializationRecord subRec = getRec(subType);
         int ordinal = serializeList(subRec, typeName, obj);
-        ((HollowObjectWriteRecord)rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
+        ((HollowObjectWriteRecord) rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
     }
 
     <T> int serializeList(HollowSerializationRecord rec, String typeName, Collection<T> obj) {
-        HollowListWriteRecord listRec = (HollowListWriteRecord)rec.getHollowWriteRecord();
+        HollowListWriteRecord listRec = (HollowListWriteRecord) rec.getHollowWriteRecord();
         listRec.reset();
 
-        for(T t : obj) {
-            if(t != null)
+        for (T t : obj) {
+            if (t != null)
                 listRec.addElement(getFramework().add(typeName, t));
         }
 
@@ -167,21 +168,21 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     @Override
     public <T> void serializeSet(HollowSerializationRecord rec, String fieldName, String typeName, Set<T> obj) {
-        if(obj == null)
+        if (obj == null)
             return;
 
         String subType = getSubType(rec.getSchema().getName(), fieldName);
         HollowSerializationRecord subRec = getRec(subType);
         int ordinal = serializeSet(subRec, typeName, obj);
-        ((HollowObjectWriteRecord)rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
+        ((HollowObjectWriteRecord) rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
     }
 
     <T> int serializeSet(HollowSerializationRecord rec, String typeName, Set<T> obj) {
-        HollowSetWriteRecord setRec = (HollowSetWriteRecord)rec.getHollowWriteRecord();
+        HollowSetWriteRecord setRec = (HollowSetWriteRecord) rec.getHollowWriteRecord();
         setRec.reset();
 
-        for(T t : obj) {
-            if(t != null) {
+        for (T t : obj) {
+            if (t != null) {
                 int ordinal = getFramework().add(typeName, t);
                 int hashCode = hasher.hashCode(typeName, ordinal, t);
                 setRec.addElement(ordinal, hashCode);
@@ -193,21 +194,21 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     @Override
     public <K, V> void serializeMap(HollowSerializationRecord rec, String fieldName, String keyTypeName, String valueTypeName, Map<K, V> obj) {
-        if(obj == null)
+        if (obj == null)
             return;
 
         String subType = getSubType(rec.getSchema().getName(), fieldName);
         HollowSerializationRecord subRec = getRec(subType);
         int ordinal = serializeMap(subRec, keyTypeName, valueTypeName, obj);
-        ((HollowObjectWriteRecord)rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
+        ((HollowObjectWriteRecord) rec.getHollowWriteRecord()).setReference(fieldName, ordinal);
     }
 
     <K, V> int serializeMap(HollowSerializationRecord rec, String keyTypeName, String valueTypeName, Map<K, V> obj) {
-        HollowMapWriteRecord mapRec = (HollowMapWriteRecord)rec.getHollowWriteRecord();
+        HollowMapWriteRecord mapRec = (HollowMapWriteRecord) rec.getHollowWriteRecord();
         mapRec.reset();
 
-        for(Map.Entry<K, V> entry : obj.entrySet()) {
-            if(entry.getKey() != null && entry.getValue() != null) {
+        for (Map.Entry<K, V> entry : obj.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null) {
                 int keyOrdinal = getFramework().add(keyTypeName, entry.getKey());
                 int valueOrdinal = getFramework().add(valueTypeName, entry.getValue());
                 int hashCode = hasher.hashCode(keyTypeName, keyOrdinal, entry.getKey());
@@ -222,13 +223,13 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     public HollowSerializationRecord getRec(String type) {
         Map<String, HollowSerializationRecord> map = serializationRecordHandle.get();
-        if(map == null) {
+        if (map == null) {
             map = new HashMap<String, HollowSerializationRecord>();
             serializationRecordHandle.set(map);
         }
 
         HollowSerializationRecord rec = map.get(type);
-        if(rec == null) {
+        if (rec == null) {
             rec = createRec(type);
             map.put(type, rec);
         }
@@ -237,23 +238,23 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
     }
 
     private HollowSerializationRecord createRec(String type) {
-        HollowSchema schema = ((HollowSerializationFramework)framework).getHollowSchema(type);
+        HollowSchema schema = ((HollowSerializationFramework) framework).getHollowSchema(type);
 
-        if(schema instanceof HollowListSchema) {
+        if (schema instanceof HollowListSchema) {
             return new HollowSerializationRecord(new HollowListWriteRecord(), type);
-        } else if(schema instanceof HollowSetSchema) {
+        } else if (schema instanceof HollowSetSchema) {
             return new HollowSerializationRecord(new HollowSetWriteRecord(), type);
-        } else if(schema instanceof HollowMapSchema) {
+        } else if (schema instanceof HollowMapSchema) {
             return new HollowSerializationRecord(new HollowMapWriteRecord(), type);
         }
 
-        HollowSerializationRecord rec = new HollowSerializationRecord(new HollowObjectWriteRecord((HollowObjectSchema)schema), type);
+        HollowSerializationRecord rec = new HollowSerializationRecord(new HollowObjectWriteRecord((HollowObjectSchema) schema), type);
         rec.setSchema(framework.getSerializer(type).getFastBlobSchema());
         return rec;
     }
 
     private HollowSerializationFramework getFramework() {
-        return (HollowSerializationFramework)framework;
+        return (HollowSerializationFramework) framework;
     }
 
 
@@ -261,13 +262,13 @@ public class HollowFrameworkSerializer extends FrameworkSerializer<HollowSeriali
 
     private String getSubType(String typeName, String fieldName) {
         Map<String, String> map = subTypeMap.get(typeName);
-        if(map == null) {
+        if (map == null) {
             map = new ConcurrentHashMap<String, String>();
             subTypeMap.put(typeName, map);
         }
 
         String subtype = map.get(fieldName);
-        if(subtype == null) {
+        if (subtype == null) {
             subtype = typeName + "_" + fieldName;
             map.put(fieldName, subtype);
         }

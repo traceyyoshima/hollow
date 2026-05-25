@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.listener;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.Status;
+
 import java.time.Duration;
 
 /**
@@ -44,17 +45,20 @@ public interface AnnouncementListener extends HollowProducerEventListener {
      * @param readState the read state
      *
      */
-    default void onAnnouncementStart(HollowProducer.ReadState readState) { };
+    default void onAnnouncementStart(HollowProducer.ReadState readState) {
+    }
+
+    ;
 
     /**
      * Called after the announcement stage finishes normally or abnormally. A {@code SUCCESS} status indicates
      * that the {@code HollowBlob} published this cycle has been announced to consumers.
      *
-     * @param status CycleStatus of the announcement stage. {@link Status#getType()} will return {@code SUCCESS}
-     * when the announce was successful; @{code FAIL} otherwise.
+     * @param status    CycleStatus of the announcement stage. {@link Status#getType()} will return {@code SUCCESS}
+     *                  when the announce was successful; @{code FAIL} otherwise.
      * @param readState the read state
-     * @param version of {@code HollowBlob} that was announced.
-     * @param elapsed duration of the announcement stage in {@code unit} units
+     * @param version   of {@code HollowBlob} that was announced.
+     * @param elapsed   duration of the announcement stage in {@code unit} units
      */
     void onAnnouncementComplete(Status status, HollowProducer.ReadState readState, long version, Duration elapsed);
 }

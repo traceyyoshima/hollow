@@ -18,6 +18,7 @@ package com.netflix.hollow.history.ui.model;
 
 import com.netflix.hollow.history.ui.naming.HollowHistoryRecordNamer;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,7 +33,7 @@ public class RecordDiffTreeNode {
     private final String groupName;
     private final Map<Object, RecordDiffTreeNode> childNodes;
     private final List<RecordDiff> recordDiffs;
-    
+
     public RecordDiffTreeNode(String parentHierarchicalFieldName, Object groupIdentifier, String groupName, HollowHistoricalState historicalState, HollowHistoryRecordNamer recordNamer) {
         this.hierarchicalFieldName = parentHierarchicalFieldName + "." + String.valueOf(groupIdentifier);
         this.historicalState = historicalState;
@@ -41,52 +42,52 @@ public class RecordDiffTreeNode {
         this.childNodes = new HashMap<Object, RecordDiffTreeNode>();
         this.recordDiffs = new ArrayList<RecordDiff>();
     }
-    
+
     public String getHierarchicalFieldName() {
         return hierarchicalFieldName;
     }
-    
+
     public String getGroupName() {
         return groupName;
     }
-    
+
     public boolean hasSubGroups() {
         return !childNodes.isEmpty();
     }
-    
+
     public RecordDiffTreeNode getChildNode(Object value, int keyFieldIdx) {
         RecordDiffTreeNode child = childNodes.get(value);
-        if(child == null) {
+        if (child == null) {
             child = new RecordDiffTreeNode(hierarchicalFieldName, value, recordNamer.getKeyFieldName(historicalState, value, keyFieldIdx), historicalState, recordNamer);
             childNodes.put(value, child);
         }
         return child;
     }
-    
+
     public void addRecordDiff(RecordDiff diff) {
         recordDiffs.add(diff);
     }
-    
+
     public List<RecordDiff> getRecordDiffs() {
         return recordDiffs;
     }
-    
+
     public boolean isEmpty() {
         return recordDiffs.isEmpty() && childNodes.isEmpty();
     }
-    
+
     public int getDiffCount() {
         int totalCount = 0;
-        
-        for(Map.Entry<Object, RecordDiffTreeNode> entry : childNodes.entrySet()) {
+
+        for (Map.Entry<Object, RecordDiffTreeNode> entry : childNodes.entrySet()) {
             totalCount += entry.getValue().getDiffCount();
         }
-        
+
         totalCount += recordDiffs.size();
-        
+
         return totalCount;
     }
-    
+
     public Collection<RecordDiffTreeNode> getSubGroups() {
         return childNodes.values();
     }

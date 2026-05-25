@@ -35,6 +35,7 @@ import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.util.Arrays;
 
 /**
@@ -49,7 +50,7 @@ public class HollowFactoryJavaGenerator extends HollowConsumerJavaFileGenerator 
     private final HollowSchema schema;
 
     public HollowFactoryJavaGenerator(String packageName, HollowSchema schema, HollowDataset dataset,
-            CodeGeneratorConfig config) {
+                                      CodeGeneratorConfig config) {
         super(packageName, SUB_PACKAGE_NAME, dataset, config);
         this.objectClassName = hollowImplClassname(schema.getName());
         this.className = hollowFactoryClassname(schema.getName());
@@ -65,11 +66,11 @@ public class HollowFactoryJavaGenerator extends HollowConsumerJavaFileGenerator 
         builder.append("import " + HollowTypeDataAccess.class.getName() + ";\n");
         builder.append("import " + HollowTypeAPI.class.getName() + ";\n");
 
-        if(schema instanceof HollowListSchema)
+        if (schema instanceof HollowListSchema)
             builder.append("import " + HollowListCachedDelegate.class.getName() + ";\n");
-        if(schema instanceof HollowSetSchema)
+        if (schema instanceof HollowSetSchema)
             builder.append("import " + HollowSetCachedDelegate.class.getName() + ";\n");
-        if(schema instanceof HollowMapSchema)
+        if (schema instanceof HollowMapSchema)
             builder.append("import " + HollowMapCachedDelegate.class.getName() + ";\n");
 
         appendGeneratedAnnotation(builder);

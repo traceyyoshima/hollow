@@ -10,7 +10,9 @@ import com.netflix.hollow.core.read.engine.HollowBlobReader;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -47,14 +49,14 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
 
     @Test
     public void testJoinDifferentFieldWidths() throws IOException {
-        HollowObjectTypeReadState typeReadStateSmall = populateTypeStateWith(new int[] {1});
+        HollowObjectTypeReadState typeReadStateSmall = populateTypeStateWith(new int[]{1});
         assertEquals(1, typeReadStateSmall.numShards());
         HollowObjectTypeDataElements dataElementsSmall = typeReadStateSmall.currentDataElements()[0];
         int intFieldPosSmall = dataElementsSmall.schema.getPosition("intField");
         int widthSmall = dataElementsSmall.bitsPerField[intFieldPosSmall];
         long valSmall = dataElementsSmall.fixedLengthData.getElementValue(dataElementsSmall.bitOffsetPerField[intFieldPosSmall], widthSmall);
 
-        HollowObjectTypeReadState typeReadStateBig = populateTypeStateWith(new int[] {2});
+        HollowObjectTypeReadState typeReadStateBig = populateTypeStateWith(new int[]{2});
         assertEquals(1, typeReadStateBig.numShards());
         HollowObjectTypeDataElements dataElementsBig = typeReadStateBig.currentDataElements()[0];
         int intFieldPosBig = dataElementsBig.schema.getPosition("intField");
@@ -89,7 +91,7 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         p.initializeDataModel(schema);
         int targetSize = 64;
         p.getWriteEngine().setTargetMaxTypeShardSize(targetSize);
-        long v1 = oneRunCycle(p, new int[] {0, 1, 2, 3, 4, 5, 6, 7});
+        long v1 = oneRunCycle(p, new int[]{0, 1, 2, 3, 4, 5, 6, 7});
 
         HollowConsumer c = HollowConsumer
                 .withBlobRetriever(blobStore)
@@ -111,7 +113,7 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
         assertEquals(true, c.getStateEngine().isSkipTypeShardUpdateWithNoAdditions());
 
-        long v2 = oneRunCycle(p, new int[] {0, 1, 2, 3, 5, 7});
+        long v2 = oneRunCycle(p, new int[]{0, 1, 2, 3, 5, 7});
         c.triggerRefreshTo(v2);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
 
@@ -121,18 +123,18 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         reader.readSnapshot(blobStore.retrieveSnapshotBlob(v2).getInputStream());
         assertEquals(2, testSnapshot.getTypeState("TestObject").numShards());
 
-        long v3 = oneRunCycle(p, new int[] { 0, 1, 3, 5}); // drop to 1 ordinal per shard, skipTypeShardWithNoAdds will make it so that maxOrdinal is adjusted
+        long v3 = oneRunCycle(p, new int[]{0, 1, 3, 5}); // drop to 1 ordinal per shard, skipTypeShardWithNoAdds will make it so that maxOrdinal is adjusted
         c.triggerRefreshTo(v3);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
 
-        long v4 = oneRunCycle(p, new int[] { 0, 1, 2, 3}); // now add another ordinal to one shard, maxOrdinals will be lopsided
+        long v4 = oneRunCycle(p, new int[]{0, 1, 2, 3}); // now add another ordinal to one shard, maxOrdinals will be lopsided
         c.triggerRefreshTo(v4);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
 
         readStateEngine = c.getStateEngine();
         assertDataUnchanged(3);
 
-        long v5 = oneRunCycle(p, new int[] {0, 1});
+        long v5 = oneRunCycle(p, new int[]{0, 1});
 
         // assert lopsided shards before join
         assertEquals(2, ((HollowObjectTypeReadState) c.getStateEngine().getTypeState("TestObject")).shardsVolatile.shards[0].dataElements.maxOrdinal);
@@ -142,15 +144,15 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         readStateEngine = c.getStateEngine();
         assertDataUnchanged(2);
 
-        long v6 = oneRunCycle(p, new int[] {0, 1, 2, 3, 4, 5 });
+        long v6 = oneRunCycle(p, new int[]{0, 1, 2, 3, 4, 5});
         c.triggerRefreshTo(v6);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards()); // split to 2 shards
 
-        long v7 = oneRunCycle(p, new int[] {8, 9});
+        long v7 = oneRunCycle(p, new int[]{8, 9});
         c.triggerRefreshTo(v7);
         assertEquals(4, c.getStateEngine().getTypeState("TestObject").numShards()); // still 2 shards
 
-        long v8 = oneRunCycle(p, new int[] {8});
+        long v8 = oneRunCycle(p, new int[]{8});
         c.triggerRefreshTo(v8);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards()); // down to 1 shard
 
@@ -173,7 +175,7 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         p.initializeDataModel(schema);
         int targetSize = 64;
         p.getWriteEngine().setTargetMaxTypeShardSize(targetSize);
-        long v1 = oneRunCycle(p, new int[] {0, 1, 4, 5, 6, 7});
+        long v1 = oneRunCycle(p, new int[]{0, 1, 4, 5, 6, 7});
 
         HollowConsumer c = HollowConsumer
                 .withBlobRetriever(blobStore)
@@ -200,7 +202,7 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         assertEquals(4, dataElements1.bitsPerField[0]); // shards have equal bitsPerField
 
 
-        long v2 = oneRunCycle(p, new int[] {0, 1, 5, 7, 8});
+        long v2 = oneRunCycle(p, new int[]{0, 1, 5, 7, 8});
         c.triggerRefreshTo(v2);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
         dataElements0 = (HollowObjectTypeDataElements) c.getStateEngine().getTypeState("TestObject").getShardsVolatile().getShards()[0].getDataElements();
@@ -208,23 +210,23 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
         assertEquals(5, dataElements0.bitsPerField[0]);
         assertEquals(4, dataElements1.bitsPerField[0]);  // shards have non-equal bitsPerField
 
-        long v3 = oneRunCycle(p, new int[] {8});
+        long v3 = oneRunCycle(p, new int[]{8});
         c.triggerRefreshTo(v3);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
 
-        long v4 = oneRunCycle(p, new int[] {0});
+        long v4 = oneRunCycle(p, new int[]{0});
         c.triggerRefreshTo(v4);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards());
         readStateEngine = c.getStateEngine();
         assertDataUnchanged(0);
 
-        long v5 = oneRunCycle(p, new int[] {0, 1});
+        long v5 = oneRunCycle(p, new int[]{0, 1});
         c.triggerRefreshTo(v5);
         assertEquals(1, c.getStateEngine().getTypeState("TestObject").numShards()); // joined to 1 shard
         readStateEngine = c.getStateEngine();
         assertDataUnchanged(1);
 
-        long v6 = oneRunCycle(p, new int[] {0, 1, 8, 1024});
+        long v6 = oneRunCycle(p, new int[]{0, 1, 8, 1024});
         c.triggerRefreshTo(v6);
         assertEquals(2, c.getStateEngine().getTypeState("TestObject").numShards()); // split to 2 shards
         c.triggerRefreshTo(v6);
@@ -238,7 +240,7 @@ public class HollowObjectTypeDataElementsJoinerTest extends AbstractHollowObject
     private long oneRunCycle(HollowProducer p, int recordIds[]) {
         return p.runCycle(state -> {
             HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
-            for(int recordId : recordIds) {
+            for (int recordId : recordIds) {
                 rec.reset();
                 rec.setLong("longField", recordId);
                 rec.setString("stringField", "Value" + recordId);

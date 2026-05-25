@@ -23,7 +23,9 @@ import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -111,15 +113,15 @@ public class HollowHistorySetTest extends AbstractStateEngineTest {
     }
 
     private void assertRecord(HollowDataAccess dataAccess, int ordinal, int... expectedElements) {
-        HollowSetTypeDataAccess typeDataAccess = (HollowSetTypeDataAccess)dataAccess.getTypeDataAccess("TestSet");
+        HollowSetTypeDataAccess typeDataAccess = (HollowSetTypeDataAccess) dataAccess.getTypeDataAccess("TestSet");
 
         test:
-        for(int expected : expectedElements) {
+        for (int expected : expectedElements) {
             HollowOrdinalIterator iter = typeDataAccess.potentialMatchOrdinalIterator(ordinal, expected);
 
             int actual = iter.next();
-            while(actual != HollowOrdinalIterator.NO_MORE_ORDINALS) {
-                if(actual == expected)
+            while (actual != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+                if (actual == expected)
                     continue test;
                 actual = iter.next();
             }
@@ -131,7 +133,7 @@ public class HollowHistorySetTest extends AbstractStateEngineTest {
     private void addRecord(int... elements) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
 
-        for(int element : elements) {
+        for (int element : elements) {
             rec.addElement(element);
         }
 

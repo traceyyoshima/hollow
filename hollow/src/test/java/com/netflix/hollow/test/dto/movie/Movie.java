@@ -11,21 +11,21 @@ import java.util.Set;
 
 @HollowPrimaryKey(fields = {"id"})
 public class Movie {
-  public int id;
+    public int id;
 
-  @HollowTypeName(name = "MovieTitle")
-  public String title;
-  public int releaseYear;
-  @HollowTypeName(name = "MovieGenre")
-  public String primaryGenre;
-  public MaturityRating maturityRating;
+    @HollowTypeName(name = "MovieTitle")
+    public String title;
+    public int releaseYear;
+    @HollowTypeName(name = "MovieGenre")
+    public String primaryGenre;
+    public MaturityRating maturityRating;
 
-  public Set<Country> countries;
-  @HollowHashKey(fields = {"value"})
-  public Map<Tag, TagValue> tags;
+    public Set<Country> countries;
+    @HollowHashKey(fields = {"value"})
+    public Map<Tag, TagValue> tags;
 
-  @HollowHashKey(fields = {"id"})
-  public Set<CastMember> cast;
+    @HollowHashKey(fields = {"id"})
+    public Set<CastMember> cast;
 
-  public List<Award> awardsReceived;
+    public List<Award> awardsReceived;
 }

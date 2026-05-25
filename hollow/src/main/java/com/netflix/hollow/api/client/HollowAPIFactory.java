@@ -19,6 +19,7 @@ package com.netflix.hollow.api.client;
 import com.netflix.hollow.api.codegen.HollowAPIClassJavaGenerator;
 import com.netflix.hollow.api.custom.HollowAPI;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
+
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
 import java.util.Collections;
@@ -28,10 +29,10 @@ import java.util.Set;
 
 /**
  * An interface which can be implemented and passed to a {@link HollowClient} to inject the {@link HollowAPI} creation behavior.
- * 
+ * <p>
  * This is used to cause the HollowClient to create a specific api which has been generated (via the {@link HollowAPIClassJavaGenerator})
- * to conform to a specific data model. 
- * 
+ * to conform to a specific data model.
+ * <p>
  * A default implementation, which will create a default {@link HollowAPI} is available at {@link HollowAPIFactory#DEFAULT_FACTORY}.
  *
  */
@@ -55,22 +56,22 @@ public interface HollowAPIFactory {
         }
 
     };
-    
+
     public static class ForGeneratedAPI<T extends HollowAPI> implements HollowAPIFactory {
 
         private final Class<T> generatedAPIClass;
         private final Set<String> cachedTypes;
-        
+
         public ForGeneratedAPI(Class<T> generatedAPIClass) {
             this(generatedAPIClass, new String[0]);
         }
-        
+
         public ForGeneratedAPI(Class<T> generatedAPIClass, String... cachedTypes) {
             this.generatedAPIClass = generatedAPIClass;
             this.cachedTypes = new HashSet<String>(Arrays.asList(cachedTypes));
         }
 
-        
+
         @Override
         public T createAPI(HollowDataAccess dataAccess) {
             try {
@@ -80,7 +81,7 @@ public interface HollowAPIFactory {
                 try {
                     Constructor<T> constructor = generatedAPIClass.getConstructor(HollowDataAccess.class);
                     return constructor.newInstance(dataAccess);
-                } catch(Exception e2) {
+                } catch (Exception e2) {
                     throw new RuntimeException(e2);
                 }
             }
@@ -91,11 +92,11 @@ public interface HollowAPIFactory {
             try {
                 Constructor<T> constructor = generatedAPIClass.getConstructor(HollowDataAccess.class, Set.class, Map.class, generatedAPIClass);
                 return constructor.newInstance(dataAccess, cachedTypes, Collections.emptyMap(), previousCycleAPI);
-            } catch(Exception e) {
+            } catch (Exception e) {
                 try {
                     Constructor<T> constructor = generatedAPIClass.getConstructor(HollowDataAccess.class);
                     return constructor.newInstance(dataAccess);
-                } catch(Exception e2) {
+                } catch (Exception e2) {
                     throw new RuntimeException(e2);
                 }
             }

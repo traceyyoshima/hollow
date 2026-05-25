@@ -24,6 +24,7 @@ import com.netflix.hollow.api.producer.listener.IntegrityCheckListener;
 import com.netflix.hollow.api.producer.listener.PopulateListener;
 import com.netflix.hollow.api.producer.listener.PublishListener;
 import com.netflix.hollow.api.producer.listener.RestoreListener;
+
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
@@ -46,10 +47,10 @@ public interface HollowProducerListener extends
 
     ///////////////////////////
     // DataModelInitializationListener
-    ///////////////////////////
+
+    /// ////////////////////////
 
     // Called when HollowProducer.initializeDataModel is called
-
     @Override
     default void onProducerInit(Duration elapsed) {
         onProducerInit(elapsed.toMillis(), TimeUnit.MILLISECONDS);
@@ -57,8 +58,9 @@ public interface HollowProducerListener extends
 
     /**
      * Called after the {@code HollowProducer} has initialized its data model.
+     *
      * @param elapsed the elapsed duration
-     * @param unit the units of duration
+     * @param unit    the units of duration
      */
     void onProducerInit(long elapsed, TimeUnit unit);
 
@@ -86,20 +88,20 @@ public interface HollowProducerListener extends
      * Called after the {@code HollowProducer} has restored its data state to the indicated version.
      * If previous state is not available to restore from, then this callback will not be called.
      *
-     * @param status of the restore. {@link RestoreStatus#getStatus()} will return {@code SUCCESS} when
-     * the desired version was reached during restore, otheriwse {@code FAIL} will be returned.
+     * @param status  of the restore. {@link RestoreStatus#getStatus()} will return {@code SUCCESS} when
+     *                the desired version was reached during restore, otheriwse {@code FAIL} will be returned.
      * @param elapsed duration of the restore in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onProducerRestoreComplete(RestoreStatus status, long elapsed, TimeUnit unit);
 
 
     ///////////////////////////
     // CycleListener
-    ///////////////////////////
+
+    /// ////////////////////////
 
     // See also HollowProducerListenerV2.onCycleSkip
-
     @Override
     default void onCycleSkip(CycleSkipReason reason) {
     }
@@ -135,11 +137,11 @@ public interface HollowProducerListener extends
      * Called after {@code HollowProducer} has completed a cycle normally or abnormally. A {@code SUCCESS} status indicates that the
      * entire cycle was successful and the producer is available to begin another cycle.
      *
-     * @param status ProducerStatus of this cycle. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
-     * when the a new data state has been announced to consumers or when there were no changes to the data; it will return @{code FAIL}
-     * when any stage failed or any other failure occured during the cycle.
+     * @param status  ProducerStatus of this cycle. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
+     *                when the a new data state has been announced to consumers or when there were no changes to the data; it will return @{code FAIL}
+     *                when any stage failed or any other failure occured during the cycle.
      * @param elapsed duration of the cycle in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onCycleComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 
@@ -165,9 +167,9 @@ public interface HollowProducerListener extends
     /**
      * Called once populating task stage has finished successfully or failed. Use {@code ProducerStatus#getStatus()} to get status of the task.
      *
-     * @param status A value of {@code Success} indicates that all data was successfully populated. {@code Fail} status indicates populating hollow with data failed.
+     * @param status  A value of {@code Success} indicates that all data was successfully populated. {@code Fail} status indicates populating hollow with data failed.
      * @param elapsed Time taken to populate hollow.
-     * @param unit unit of {@code elapsed} duration.
+     * @param unit    unit of {@code elapsed} duration.
      */
     void onPopulateComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 
@@ -211,8 +213,8 @@ public interface HollowProducerListener extends
      * This method is called for every {@link com.netflix.hollow.api.producer.HollowProducer.Blob.Type} that was published.
      *
      * @param publishStatus Status of publishing. {@link PublishStatus#getStatus()} returns {@code SUCCESS} or {@code FAIL}.
-     * @param elapsed time taken to publish the blob
-     * @param unit unit of elapsed.
+     * @param elapsed       time taken to publish the blob
+     * @param unit          unit of elapsed.
      */
     // TODO(hollow3): "artifact" as a term is redundant with "blob", probably don't need both. #onBlobPublish(...)?
     void onArtifactPublish(PublishStatus publishStatus, long elapsed, TimeUnit unit);
@@ -226,10 +228,10 @@ public interface HollowProducerListener extends
      * Called after the publish stage finishes normally or abnormally. A {@code SUCCESS} status indicates that
      * the {@code HollowBlob}s produced this cycle has been published to the blob store.
      *
-     * @param status CycleStatus of the publish stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
-     * when the publish was successful; @{code FAIL} otherwise.
+     * @param status  CycleStatus of the publish stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
+     *                when the publish was successful; @{code FAIL} otherwise.
      * @param elapsed duration of the publish stage in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onPublishComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 
@@ -259,10 +261,10 @@ public interface HollowProducerListener extends
      * Called after the integrity check stage finishes normally or abnormally. A {@code SUCCESS} status indicates that
      * the previous snapshot, current snapshot, delta, and reverse-delta {@code HollowBlob}s are all internally consistent.
      *
-     * @param status CycleStatus of the integrity check stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
-     * when the blobs are internally consistent; @{code FAIL} otherwise.
+     * @param status  CycleStatus of the integrity check stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
+     *                when the blobs are internally consistent; @{code FAIL} otherwise.
      * @param elapsed duration of the integrity check stage in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onIntegrityCheckComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 
@@ -286,10 +288,10 @@ public interface HollowProducerListener extends
      * Called after the validation stage finishes normally or abnormally. A {@code SUCCESS} status indicates that
      * the newly published data state is considered valid.
      *
-     * @param status CycleStatus of the publish stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
-     * when the publish was successful; @{code FAIL} otherwise.
+     * @param status  CycleStatus of the publish stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
+     *                when the publish was successful; @{code FAIL} otherwise.
      * @param elapsed duration of the validation stage in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onValidationComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 
@@ -318,10 +320,10 @@ public interface HollowProducerListener extends
      * Called after the announcement stage finishes normally or abnormally. A {@code SUCCESS} status indicates
      * that the {@code HollowBlob} published this cycle has been announced to consumers.
      *
-     * @param status CycleStatus of the announcement stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
-     * when the announce was successful; @{code FAIL} otherwise.
+     * @param status  CycleStatus of the announcement stage. {@link ProducerStatus#getStatus()} will return {@code SUCCESS}
+     *                when the announce was successful; @{code FAIL} otherwise.
      * @param elapsed duration of the announcement stage in {@code unit} units
-     * @param unit units of the {@code elapsed} duration
+     * @param unit    units of the {@code elapsed} duration
      */
     void onAnnouncementComplete(ProducerStatus status, long elapsed, TimeUnit unit);
 

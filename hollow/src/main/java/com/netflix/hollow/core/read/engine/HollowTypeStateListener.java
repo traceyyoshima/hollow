@@ -18,7 +18,7 @@ package com.netflix.hollow.core.read.engine;
 
 
 /**
- * A HollowTypeStateListener is registered with a specific {@link HollowTypeReadState} 
+ * A HollowTypeStateListener is registered with a specific {@link HollowTypeReadState}
  * to receive callback notifications when deltas are applied to a {@link HollowReadStateEngine}
  */
 public interface HollowTypeStateListener {
@@ -30,12 +30,14 @@ public interface HollowTypeStateListener {
 
     /**
      * Called once for each record which is added to the registered type.
+     *
      * @param ordinal the ordinal of an object that was added
      */
     void addedOrdinal(int ordinal);
 
     /**
      * Called once for each record which is removed from the registered type.
+     *
      * @param ordinal the ordinal of an object that was removed
      */
     void removedOrdinal(int ordinal);

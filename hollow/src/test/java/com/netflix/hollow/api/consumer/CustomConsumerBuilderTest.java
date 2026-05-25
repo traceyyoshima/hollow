@@ -10,6 +10,7 @@ import com.netflix.hollow.core.memory.MemoryMode;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.read.filter.TypeFilter;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
+
 import java.util.List;
 import java.util.concurrent.Executor;
 
@@ -66,7 +67,7 @@ public class CustomConsumerBuilderTest {
                     .withAugmentation()
                     .withFilterConfig(new HollowFilterConfig(true))
                     .withTypeFilter(TypeFilter.newTypeFilter().build())
-            .build();
+                    .build();
             fail();
         } catch (IllegalStateException ex) {
             assertThat(ex.getMessage()).startsWith("Only one of typeFilter");
@@ -77,6 +78,7 @@ public class CustomConsumerBuilderTest {
         enum Augmentation {
             none, deprecatedConstructor, builderConstructor;
         }
+
         private Augmentation augmentation = Augmentation.none;
 
         AugmentedBuilder withDeprecatedAugmentation() {

@@ -25,7 +25,7 @@ public class MoviePrimaryKeyIndex extends AbstractHollowUniqueKeyIndex<AwardsAPI
     }
 
     public MoviePrimaryKeyIndex(HollowConsumer consumer, boolean isListenToDataRefresh) {
-        this(consumer, isListenToDataRefresh, ((HollowObjectSchema)consumer.getStateEngine().getNonNullSchema("Movie")).getPrimaryKey().getFieldPaths());
+        this(consumer, isListenToDataRefresh, ((HollowObjectSchema) consumer.getStateEngine().getNonNullSchema("Movie")).getPrimaryKey().getFieldPaths());
     }
 
     public MoviePrimaryKeyIndex(HollowConsumer consumer, String... fieldPaths) {
@@ -39,7 +39,7 @@ public class MoviePrimaryKeyIndex extends AbstractHollowUniqueKeyIndex<AwardsAPI
     @Override
     public Movie findMatch(Object... keys) {
         int ordinal = idx.getMatchingOrdinal(keys);
-        if(ordinal == -1)
+        if (ordinal == -1)
             return null;
         return api.getMovie(ordinal);
     }

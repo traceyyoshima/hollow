@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowListSchema;
 
 /**
  * A {@link HollowTypeProxyDataAccess} for a LIST type.
- * 
+ *
  * @see HollowProxyDataAccess
  */
 public class HollowListProxyDataAccess extends HollowTypeProxyDataAccess implements HollowListTypeDataAccess {
@@ -53,6 +53,6 @@ public class HollowListProxyDataAccess extends HollowTypeProxyDataAccess impleme
     }
 
     private HollowListTypeDataAccess currentDataAccess() {
-        return (HollowListTypeDataAccess)currentDataAccess;
+        return (HollowListTypeDataAccess) currentDataAccess;
     }
 }

@@ -20,6 +20,7 @@ import static java.util.stream.Collectors.toList;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.core.HollowConstants;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -47,13 +48,13 @@ public class HollowUpdatePlan implements Iterable<HollowConsumer.Blob> {
     }
 
     public HollowConsumer.Blob getSnapshotTransition() {
-        if(!isSnapshotPlan())
+        if (!isSnapshotPlan())
             return null;
         return transitions.get(0);
     }
 
     public List<HollowConsumer.Blob> getDeltaTransitions() {
-        if(!isSnapshotPlan())
+        if (!isSnapshotPlan())
             return transitions;
         return transitions.subList(1, transitions.size());
     }
@@ -79,7 +80,7 @@ public class HollowUpdatePlan implements Iterable<HollowConsumer.Blob> {
 
     public long destinationVersion() {
         return transitions.isEmpty() ? HollowConstants.VERSION_NONE
-            : transitions.get(transitions.size() - 1).getToVersion();
+                : transitions.get(transitions.size() - 1).getToVersion();
     }
 
     public int numTransitions() {
@@ -102,11 +103,11 @@ public class HollowUpdatePlan implements Iterable<HollowConsumer.Blob> {
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
-        if (transitions!= null) {
-            for (int i=0; i<transitions.size(); i++) {
+        if (transitions != null) {
+            for (int i = 0; i < transitions.size(); i++) {
                 HollowConsumer.Blob blob = transitions.get(i);
                 result.append(blob.getBlobType()).append(" to ").append(blob.getToVersion());
-                if (i < transitions.size()-1) {
+                if (i < transitions.size() - 1) {
                     result.append(", ");
                 }
             }

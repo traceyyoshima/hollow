@@ -18,7 +18,7 @@ package com.netflix.hollow.core.write.objectmapper;
 
 /**
  * Object model representing an indirect or nested circular reference:
- *
+ * <p>
  * E depends on F, F depends on G, and G depends back on E
  */
 @SuppressWarnings("unused")
@@ -31,6 +31,7 @@ public class IndirectCircularReference {
             this.f = f;
         }
     }
+
     class TypeF {
         private final TypeG g;
 
@@ -38,6 +39,7 @@ public class IndirectCircularReference {
             this.g = g;
         }
     }
+
     class TypeG {
         private final TypeE e;
 

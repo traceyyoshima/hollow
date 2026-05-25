@@ -26,7 +26,7 @@ import com.netflix.hollow.tools.history.HollowHistory;
  * This can listener can be attached to either (a) a single consumer that always transitions in the forward direction of
  * increasing versions (v1, v2, v3, etc.), or (b) to two consumers that start at the same version but one always transitions
  * in the forward direction and the other always transitions in the reverse direction.
- *
+ * <p>
  * This class synchronizes modifications to HollowHistory to prevent the two consumers (if applicable) from concurrently
  * invoking modifications on the underlying HollowHistory object.
  */
@@ -39,22 +39,33 @@ public class HollowHistoryRefreshListener extends HollowConsumer.AbstractRefresh
     }
 
     @Override
-	public synchronized void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
-		history.doubleSnapshotOccurred(stateEngine, version);
-	}
-	
-	@Override
-	public synchronized void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
-		if (stateEngine == history.getOldestState()) {
-			history.reverseDeltaOccurred(version);
-		} else {
-			history.deltaOccurred(version);
-		}
-	}
-	
-	@Override public void refreshStarted(long currentVersion, long requestedVersion) { }
-	@Override public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) { }
-	@Override public void refreshFailed(long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) { }
-	@Override public void blobLoaded(Blob transition) { }
-	
+    public synchronized void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
+        history.doubleSnapshotOccurred(stateEngine, version);
+    }
+
+    @Override
+    public synchronized void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) throws Exception {
+        if (stateEngine == history.getOldestState()) {
+            history.reverseDeltaOccurred(version);
+        } else {
+            history.deltaOccurred(version);
+        }
+    }
+
+    @Override
+    public void refreshStarted(long currentVersion, long requestedVersion) {
+    }
+
+    @Override
+    public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
+    }
+
+    @Override
+    public void refreshFailed(long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) {
+    }
+
+    @Override
+    public void blobLoaded(Blob transition) {
+    }
+
 }

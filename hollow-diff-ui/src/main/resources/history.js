@@ -18,35 +18,35 @@
 var total = 0;
 
 function handleAjax(state) {
-  var added = 0;
-  var modified = 0;
-  var removed = 0;
+    var added = 0;
+    var modified = 0;
+    var removed = 0;
 
-  // Calculate the total number of changes
-  for(var i = 0; i < state.objectTypes.length; i++) {
-    var stats = state.objectTypes[i];
-    added += stats.additions;
-    modified += stats.modifications;
-    removed += stats.removals;
-  }
+    // Calculate the total number of changes
+    for (var i = 0; i < state.objectTypes.length; i++) {
+        var stats = state.objectTypes[i];
+        added += stats.additions;
+        modified += stats.modifications;
+        removed += stats.removals;
+    }
 
-  total = added + modified + removed;
+    total = added + modified + removed;
 
-  // First calculate the % of additions, modifications and removals 
-  var addedWidth = (added / total) * $('#total-stats').width();
-  var modifiedWidth = (modified / total) * $('#total-stats').width();
-  var removedWidth = (removed / total) * $('#total-stats').width();
+    // First calculate the % of additions, modifications and removals
+    var addedWidth = (added / total) * $('#total-stats').width();
+    var modifiedWidth = (modified / total) * $('#total-stats').width();
+    var removedWidth = (removed / total) * $('#total-stats').width();
 
-  if(added >0)
-    $('#total-additions').text(added);
-  if(modified > 0)
-    $('#total-modifications').text(modified);
-  if(removed > 0)
-    $('#total-removals').text(removed);
+    if (added > 0)
+        $('#total-additions').text(added);
+    if (modified > 0)
+        $('#total-modifications').text(modified);
+    if (removed > 0)
+        $('#total-removals').text(removed);
 
-  $('#total-additions').animate({'width': Math.floor(addedWidth)}, 1000);
-  $('#total-modifications').animate({'width': Math.floor(modifiedWidth)}, 1000);
-  $('#total-removals').animate({'width': Math.floor(removedWidth)}, 1000);
+    $('#total-additions').animate({'width': Math.floor(addedWidth)}, 1000);
+    $('#total-modifications').animate({'width': Math.floor(modifiedWidth)}, 1000);
+    $('#total-removals').animate({'width': Math.floor(removedWidth)}, 1000);
 
 
 }

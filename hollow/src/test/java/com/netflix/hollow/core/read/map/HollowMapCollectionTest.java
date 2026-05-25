@@ -27,6 +27,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.IntStream;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -61,7 +63,8 @@ public class HollowMapCollectionTest {
         Assert.assertEquals(Arrays.asList(1, 2, 3), keys);
 
         Iterator<Map.Entry<HollowRecord, HollowRecord>> iterator = m.entrySet().iterator();
-        iterator.forEachRemaining(e -> {});
+        iterator.forEachRemaining(e -> {
+        });
         Assert.assertFalse(iterator.hasNext());
         try {
             iterator.next();

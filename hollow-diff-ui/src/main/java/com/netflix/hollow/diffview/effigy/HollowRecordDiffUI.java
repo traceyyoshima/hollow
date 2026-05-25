@@ -18,14 +18,15 @@ package com.netflix.hollow.diffview.effigy;
 
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.diffview.effigy.pairer.exact.ExactRecordMatcher;
+
 import java.util.Map;
 
 
 public interface HollowRecordDiffUI {
 
     public Map<String, PrimaryKey> getMatchHints();
-    
+
     public CustomHollowEffigyFactory getCustomHollowEffigyFactory(String typeName);
-    
+
     public ExactRecordMatcher getExactRecordMatcher();
 }

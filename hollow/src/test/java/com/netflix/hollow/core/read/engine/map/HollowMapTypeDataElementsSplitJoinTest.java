@@ -3,8 +3,10 @@ package com.netflix.hollow.core.read.engine.map;
 import static org.junit.Assert.assertEquals;
 
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.BitSet;
+
 import org.junit.Test;
 
 public class HollowMapTypeDataElementsSplitJoinTest extends AbstractHollowMapTypeDataElementsSplitJoinTest {
@@ -14,12 +16,12 @@ public class HollowMapTypeDataElementsSplitJoinTest extends AbstractHollowMapTyp
         int maxNumMapRecords = 100;
 
         // 1->2->1, 1->4->1, ...
-        for (int numRecords=0;numRecords<maxNumMapRecords;numRecords++) {
+        for (int numRecords = 0; numRecords < maxNumMapRecords; numRecords++) {
             int[][][] maps = generateMapContents(numRecords);
             HollowMapTypeReadState typeReadState = populateTypeStateWith(maps);
             assertEquals(1, typeReadState.numShards());
             assertEquals(maps.length, typeReadState.getPopulatedOrdinals().cardinality());
-            assertDataUnchanged(typeReadState,maps);
+            assertDataUnchanged(typeReadState, maps);
 
             for (int numSplits : new int[]{2}) {  // 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024
                 HollowMapTypeDataElementsSplitter splitter = new HollowMapTypeDataElementsSplitter(typeReadState.currentDataElements()[0], numSplits);
@@ -37,8 +39,8 @@ public class HollowMapTypeDataElementsSplitJoinTest extends AbstractHollowMapTyp
 
     @Test
     public void testSplitThenJoinWithEmptyJoin() throws IOException {
-        int[][][] maps = new int[][][] {
-                { {1, 1} }
+        int[][][] maps = new int[][][]{
+                {{1, 1}}
         };
         HollowMapTypeReadState typeReadState = populateTypeStateWith(maps);
         assertEquals(1, typeReadState.numShards());
@@ -58,11 +60,11 @@ public class HollowMapTypeDataElementsSplitJoinTest extends AbstractHollowMapTyp
         HollowChecksum origCksum = new HollowChecksum();
         HollowChecksum newCksum = new HollowChecksum();
 
-        for(int i=0;i<origTypeState.numShards();i++) {
+        for (int i = 0; i < origTypeState.numShards(); i++) {
             origTypeState.shardsVolatile.shards[i].applyShardToChecksum(origCksum, populatedOrdinals, i, origTypeState.numShards());
         }
 
-        for(int i=0;i<newTypeState.numShards();i++) {
+        for (int i = 0; i < newTypeState.numShards(); i++) {
             newTypeState.shardsVolatile.shards[i].applyShardToChecksum(newCksum, populatedOrdinals, i, newTypeState.numShards());
         }
 

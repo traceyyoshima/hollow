@@ -19,6 +19,7 @@ package com.netflix.hollow.core.schema;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -62,21 +63,21 @@ public abstract class HollowSchema {
     public abstract SchemaType getSchemaType();
 
     public abstract void writeTo(OutputStream os) throws IOException;
-    
+
     public static HollowSchema withoutKeys(HollowSchema schema) {
-        switch(schema.getSchemaType()) {
-        case SET:
-            HollowSetSchema setSchema = (HollowSetSchema)schema;
-            if(setSchema.getHashKey() != null)
-                setSchema = new HollowSetSchema(setSchema.getName(), setSchema.getElementType());
-            return setSchema;
-        case MAP:
-            HollowMapSchema mapSchema = (HollowMapSchema)schema;
-            if(mapSchema.getHashKey() != null)
-                mapSchema = new HollowMapSchema(mapSchema.getName(), mapSchema.getKeyType(), mapSchema.getValueType());
-            return mapSchema;
-        default:
-            return schema;
+        switch (schema.getSchemaType()) {
+            case SET:
+                HollowSetSchema setSchema = (HollowSetSchema) schema;
+                if (setSchema.getHashKey() != null)
+                    setSchema = new HollowSetSchema(setSchema.getName(), setSchema.getElementType());
+                return setSchema;
+            case MAP:
+                HollowMapSchema mapSchema = (HollowMapSchema) schema;
+                if (mapSchema.getHashKey() != null)
+                    mapSchema = new HollowMapSchema(mapSchema.getName(), mapSchema.getKeyType(), mapSchema.getValueType());
+                return mapSchema;
+            default:
+                return schema;
         }
     }
 
@@ -90,7 +91,7 @@ public abstract class HollowSchema {
 
         String schemaName = in.readUTF();
 
-        switch(SchemaType.fromTypeId(schemaTypeId)) {
+        switch (SchemaType.fromTypeId(schemaTypeId)) {
             case OBJECT:
                 return readObjectSchemaFrom(in, schemaName, SchemaType.hasKey(schemaTypeId));
             case LIST:
@@ -109,7 +110,7 @@ public abstract class HollowSchema {
         if (hasPrimaryKey) {
             int numFields = VarInt.readVInt(in);
             keyFieldPaths = new String[numFields];
-            for(int i=0;i<numFields;i++) {
+            for (int i = 0; i < numFields; i++) {
                 keyFieldPaths[i] = in.readUTF();
             }
         }
@@ -117,7 +118,7 @@ public abstract class HollowSchema {
         int numFields = in.readShort();
         HollowObjectSchema schema = new HollowObjectSchema(schemaName, numFields, keyFieldPaths);
 
-        for(int i=0;i<numFields;i++) {
+        for (int i = 0; i < numFields; i++) {
             String fieldName = in.readUTF();
             FieldType fieldType = FieldType.valueOf(in.readUTF());
             String referencedType = fieldType == FieldType.REFERENCE ? in.readUTF() : null;
@@ -132,10 +133,10 @@ public abstract class HollowSchema {
 
         String hashKeyFields[] = null;
 
-        if(hasHashKey) {
+        if (hasHashKey) {
             int numFields = VarInt.readVInt(in);
             hashKeyFields = new String[numFields];
-            for(int i=0;i<numFields;i++) {
+            for (int i = 0; i < numFields; i++) {
                 hashKeyFields[i] = in.readUTF();
             }
         }
@@ -155,10 +156,10 @@ public abstract class HollowSchema {
 
         String hashKeyFields[] = null;
 
-        if(hasHashKey) {
+        if (hasHashKey) {
             int numFields = VarInt.readVInt(in);
             hashKeyFields = new String[numFields];
-            for(int i=0;i<numFields;i++) {
+            for (int i = 0; i < numFields; i++) {
                 hashKeyFields[i] = in.readUTF();
             }
         }
@@ -167,9 +168,9 @@ public abstract class HollowSchema {
     }
 
     protected static <T> boolean isNullableObjectEquals(T o1, T o2) {
-        if (o1==o2) return true;
-        if (o1==null && o2==null) return true;
-        if (o1!=null && o1.equals(o2)) return true;
+        if (o1 == o2) return true;
+        if (o1 == null && o2 == null) return true;
+        if (o1 != null && o1.equals(o2)) return true;
         return false;
     }
 
@@ -196,7 +197,7 @@ public abstract class HollowSchema {
         }
 
         public static SchemaType fromTypeId(int id) {
-            switch(id) {
+            switch (id) {
                 case 0:
                 case 6:
                     return OBJECT;

@@ -18,25 +18,26 @@ package com.netflix.hollow.core.memory;
 
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Arrays;
+
 import sun.misc.Unsafe;
 
 /**
  * A segmented byte array backs the {@link ByteData} interface with array segments, which potentially come from a pool of reusable memory.<p>
- * 
+ * <p>
  * This ByteData can grow without allocating successively larger blocks and copying memory.<p>
- *
+ * <p>
  * Segment length is always a power of two so that the location of a given index can be found with mask and shift operations.<p>
- *
+ * <p>
  * Conceptually this can be thought of as a single byte array of undefined length.  The currently allocated buffer will always be
  * a multiple of the size of the segments.  The buffer will grow automatically when a byte is written to an index greater than the
  * currently allocated buffer.
  *
- * @see ArraySegmentRecycler
- *
  * @author dkoszewnik
+ * @see ArraySegmentRecycler
  *
  */
 @SuppressWarnings("restriction")
@@ -58,28 +59,30 @@ public class SegmentedByteArray implements VariableLengthData {
 
     /**
      * Set the byte at the given index to the specified value
+     *
      * @param index the index
      * @param value the byte value
      */
     public void set(long index, byte value) {
-        int segmentIndex = (int)(index >> log2OfSegmentSize);
+        int segmentIndex = (int) (index >> log2OfSegmentSize);
         ensureCapacity(segmentIndex);
-        segments[segmentIndex][(int)(index & bitmask)] = value;
+        segments[segmentIndex][(int) (index & bitmask)] = value;
     }
 
     /**
      * Get the value of the byte at the specified index.
+     *
      * @param index the index
      * @return the byte value
      */
     @Override
     public byte get(long index) {
-        return segments[(int)(index >>> log2OfSegmentSize)][(int)(index & bitmask)];
+        return segments[(int) (index >>> log2OfSegmentSize)][(int) (index & bitmask)];
     }
 
     @Override
     public void copy(ByteData src, long srcPos, long destPos, long length) {
-        for(long i=0;i<length;i++) {
+        for (long i = 0; i < length; i++) {
             set(destPos++, src.get(srcPos++));
         }
     }
@@ -87,18 +90,18 @@ public class SegmentedByteArray implements VariableLengthData {
     /**
      * For a SegmentedByteArray, this is a faster copy implementation.
      *
-     * @param src the source data
-     * @param srcPos the position to begin copying from the source data
+     * @param src     the source data
+     * @param srcPos  the position to begin copying from the source data
      * @param destPos the position to begin writing in this array
-     * @param length the length of the data to copy
+     * @param length  the length of the data to copy
      */
     public void copy(SegmentedByteArray src, long srcPos, long destPos, long length) {
         int segmentLength = 1 << log2OfSegmentSize;
-        int currentSegment = (int)(destPos >>> log2OfSegmentSize);
-        int segmentStartPos = (int)(destPos & bitmask);
+        int currentSegment = (int) (destPos >>> log2OfSegmentSize);
+        int segmentStartPos = (int) (destPos & bitmask);
         int remainingBytesInSegment = segmentLength - segmentStartPos;
 
-        while(length > 0) {
+        while (length > 0) {
             int bytesToCopyFromSegment = (int) Math.min(remainingBytesInSegment, length);
             ensureCapacity(currentSegment);
             int copiedBytes = src.copy(srcPos, segments[currentSegment], segmentStartPos, bytesToCopyFromSegment);
@@ -114,57 +117,57 @@ public class SegmentedByteArray implements VariableLengthData {
     /**
      * copies exactly data.length bytes from this SegmentedByteArray into the provided byte array
      *
-     * @param srcPos the position to begin copying from the source data
-     * @param data the source data
+     * @param srcPos  the position to begin copying from the source data
+     * @param data    the source data
      * @param destPos the position to begin writing in this array
-     * @param length the length of the data to copy
+     * @param length  the length of the data to copy
      * @return the number of bytes copied
      */
     public int copy(long srcPos, byte[] data, int destPos, int length) {
         int segmentSize = 1 << log2OfSegmentSize;
-        int remainingBytesInSegment = (int)(segmentSize - (srcPos & bitmask));
+        int remainingBytesInSegment = (int) (segmentSize - (srcPos & bitmask));
         int dataPosition = destPos;
 
-        while(length > 0) {
-            byte[] segment = segments[(int)(srcPos >>> log2OfSegmentSize)];
+        while (length > 0) {
+            byte[] segment = segments[(int) (srcPos >>> log2OfSegmentSize)];
 
             int bytesToCopyFromSegment = Math.min(remainingBytesInSegment, length);
 
-            System.arraycopy(segment, (int)(srcPos & bitmask), data, dataPosition, bytesToCopyFromSegment);
+            System.arraycopy(segment, (int) (srcPos & bitmask), data, dataPosition, bytesToCopyFromSegment);
 
             dataPosition += bytesToCopyFromSegment;
             srcPos += bytesToCopyFromSegment;
-            remainingBytesInSegment = segmentSize - (int)(srcPos & bitmask);
+            remainingBytesInSegment = segmentSize - (int) (srcPos & bitmask);
             length -= bytesToCopyFromSegment;
         }
 
         return dataPosition - destPos;
     }
-    
+
     /**
      * checks equality for a specified range of bytes in two arrays
-     * 
+     *
      * @param rangeStart the start position of the comparison range in this array
-     * @param compareTo the other array to compare
-     * @param cmpStart the start position of the comparison range in the other array
-     * @param length the length of the comparison range
+     * @param compareTo  the other array to compare
+     * @param cmpStart   the start position of the comparison range in the other array
+     * @param length     the length of the comparison range
      * @return
      */
     public boolean rangeEquals(long rangeStart, SegmentedByteArray compareTo, long cmpStart, int length) {
-    	for(int i=0;i<length;i++)
-    		if(get(rangeStart + i) != compareTo.get(cmpStart + i))
-    			return false;
-    	return true;
+        for (int i = 0; i < length; i++)
+            if (get(rangeStart + i) != compareTo.get(cmpStart + i))
+                return false;
+        return true;
     }
 
     @Override
     public void orderedCopy(VariableLengthData src, long srcPos, long destPos, long length) {
         int segmentLength = 1 << log2OfSegmentSize;
-        int currentSegment = (int)(destPos >>> log2OfSegmentSize);
-        int segmentStartPos = (int)(destPos & bitmask);
+        int currentSegment = (int) (destPos >>> log2OfSegmentSize);
+        int segmentStartPos = (int) (destPos & bitmask);
         int remainingBytesInSegment = segmentLength - segmentStartPos;
 
-        while(length > 0) {
+        while (length > 0) {
             int bytesToCopyFromSegment = (int) Math.min(remainingBytesInSegment, length);
             ensureCapacity(currentSegment);
             int copiedBytes = ((SegmentedByteArray) src).orderedCopy(srcPos, segments[currentSegment], segmentStartPos, bytesToCopyFromSegment);
@@ -182,27 +185,27 @@ public class SegmentedByteArray implements VariableLengthData {
      * guaranteeing that if the update is seen by another thread, then all other writes prior to
      * this call are also visible to that thread.
      *
-     * @param srcPos the position to begin copying from the source data
-     * @param data the source data
+     * @param srcPos  the position to begin copying from the source data
+     * @param data    the source data
      * @param destPos the position to begin writing in this array
-     * @param length the length of the data to copy
+     * @param length  the length of the data to copy
      * @return the number of bytes copied
      */
     private int orderedCopy(long srcPos, byte[] data, int destPos, int length) {
         int segmentSize = 1 << log2OfSegmentSize;
-        int remainingBytesInSegment = (int)(segmentSize - (srcPos & bitmask));
+        int remainingBytesInSegment = (int) (segmentSize - (srcPos & bitmask));
         int dataPosition = destPos;
 
-        while(length > 0) {
-            byte[] segment = segments[(int)(srcPos >>> log2OfSegmentSize)];
+        while (length > 0) {
+            byte[] segment = segments[(int) (srcPos >>> log2OfSegmentSize)];
 
             int bytesToCopyFromSegment = Math.min(remainingBytesInSegment, length);
 
-            orderedCopy(segment, (int)(srcPos & bitmask), data, dataPosition, bytesToCopyFromSegment);
+            orderedCopy(segment, (int) (srcPos & bitmask), data, dataPosition, bytesToCopyFromSegment);
 
             dataPosition += bytesToCopyFromSegment;
             srcPos += bytesToCopyFromSegment;
-            remainingBytesInSegment = segmentSize - (int)(srcPos & bitmask);
+            remainingBytesInSegment = segmentSize - (int) (srcPos & bitmask);
             length -= bytesToCopyFromSegment;
         }
 
@@ -216,14 +219,14 @@ public class SegmentedByteArray implements VariableLengthData {
 
         byte scratch[] = new byte[segmentSize];
 
-        while(length > 0) {
+        while (length > 0) {
             ensureCapacity(segment);
             long bytesToCopy = Math.min(segmentSize, length);
             long bytesCopied = 0;
-            while(bytesCopied < bytesToCopy) {
-                bytesCopied += is.read(scratch, (int)bytesCopied, (int)(bytesToCopy - bytesCopied));
+            while (bytesCopied < bytesToCopy) {
+                bytesCopied += is.read(scratch, (int) bytesCopied, (int) (bytesToCopy - bytesCopied));
             }
-            orderedCopy(scratch, 0, segments[segment++], 0, (int)bytesCopied);
+            orderedCopy(scratch, 0, segments[segment++], 0, (int) bytesCopied);
             length -= bytesCopied;
         }
     }
@@ -231,23 +234,23 @@ public class SegmentedByteArray implements VariableLengthData {
     /**
      * Write a portion of this data to an OutputStream.
      *
-     * @param os the output stream to write to
+     * @param os            the output stream to write to
      * @param startPosition the position to begin copying from this array
-     * @param len the length of the data to copy
+     * @param len           the length of the data to copy
      * @throws IOException if the write to the output stream could not be performed
      */
     public void writeTo(OutputStream os, long startPosition, long len) throws IOException {
         int segmentSize = 1 << log2OfSegmentSize;
-        int remainingBytesInSegment = segmentSize - (int)(startPosition & bitmask);
+        int remainingBytesInSegment = segmentSize - (int) (startPosition & bitmask);
         long remainingBytesInCopy = len;
 
-        while(remainingBytesInCopy > 0) {
+        while (remainingBytesInCopy > 0) {
             long bytesToCopyFromSegment = Math.min(remainingBytesInSegment, remainingBytesInCopy);
 
-            os.write(segments[(int)(startPosition >>> log2OfSegmentSize)], (int)(startPosition & bitmask), (int)bytesToCopyFromSegment);
+            os.write(segments[(int) (startPosition >>> log2OfSegmentSize)], (int) (startPosition & bitmask), (int) bytesToCopyFromSegment);
 
             startPosition += bytesToCopyFromSegment;
-            remainingBytesInSegment = segmentSize - (int)(startPosition & bitmask);
+            remainingBytesInSegment = segmentSize - (int) (startPosition & bitmask);
             remainingBytesInCopy -= bytesToCopyFromSegment;
         }
     }
@@ -256,7 +259,7 @@ public class SegmentedByteArray implements VariableLengthData {
         int endSrcPos = srcPos + length;
         destPos += Unsafe.ARRAY_BYTE_BASE_OFFSET;
 
-        while(srcPos < endSrcPos) {
+        while (srcPos < endSrcPos) {
             unsafe.putByteVolatile(dest, destPos++, src[srcPos++]);
         }
     }
@@ -267,18 +270,18 @@ public class SegmentedByteArray implements VariableLengthData {
      * @param segmentIndex the segment index
      */
     private void ensureCapacity(int segmentIndex) {
-        while(segmentIndex >= segments.length) {
+        while (segmentIndex >= segments.length) {
             segments = Arrays.copyOf(segments, segments.length * 3 / 2);
         }
 
-        if(segments[segmentIndex] == null) {
+        if (segments[segmentIndex] == null) {
             segments[segmentIndex] = memoryRecycler.getByteArray();
         }
     }
 
     public void destroy() {
-        for(int i=0;i<segments.length;i++) {
-            if(segments[i] != null)
+        for (int i = 0; i < segments.length; i++) {
+            if (segments[i] != null)
                 memoryRecycler.recycleByteArray(segments[i]);
         }
     }
@@ -286,8 +289,8 @@ public class SegmentedByteArray implements VariableLengthData {
     @Override
     public long size() {
         long size = 0;
-        for(int i=0;i<segments.length;i++) {
-            if(segments[i] != null)
+        for (int i = 0; i < segments.length; i++) {
+            if (segments[i] != null)
                 size += segments[i].length;
         }
 

@@ -18,6 +18,7 @@ package com.netflix.hollow.api.codegen;
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
@@ -57,10 +58,10 @@ public abstract class AbstractHollowAPIGeneratorBuilder<B extends AbstractHollow
         return getBuilder();
     }
 
-    public B withDataModel(Class<?> ... classes) {
+    public B withDataModel(Class<?>... classes) {
         HollowWriteStateEngine writeEngine = new HollowWriteStateEngine();
         HollowObjectMapper mapper = new HollowObjectMapper(writeEngine);
-        for(Class<?> clazz : classes) {
+        for (Class<?> clazz : classes) {
             mapper.initializeTypeState(clazz);
         }
 
@@ -114,6 +115,7 @@ public abstract class AbstractHollowAPIGeneratorBuilder<B extends AbstractHollow
 
     /**
      * NOTE: Have to be enabled with withErgonomicShortcuts
+     *
      * @return this builder
      */
     public B withRestrictApiToFieldType() {
@@ -142,6 +144,7 @@ public abstract class AbstractHollowAPIGeneratorBuilder<B extends AbstractHollow
 
     /**
      * Enable meta info (e.g. schema doc) and specify the path where it is to be generated.
+     *
      * @param metaInfoPath location for meta info
      * @return this builder
      */
@@ -156,6 +159,7 @@ public abstract class AbstractHollowAPIGeneratorBuilder<B extends AbstractHollow
 
     /**
      * Enable @Generated annotation in the generated API
+     *
      * @return
      */
     public B withGeneratedAnnotation() {
@@ -171,7 +175,7 @@ public abstract class AbstractHollowAPIGeneratorBuilder<B extends AbstractHollow
         if (dataset == null)
             throw new IllegalStateException("Please specify a data model (.withDataModel()) before calling .build()");
 
-        if(config.isRestrictApiToFieldType() && !useErgonomicShortcuts) {
+        if (config.isRestrictApiToFieldType() && !useErgonomicShortcuts) {
             throw new IllegalStateException(" restrictApiToFieldType requires withErgonomicShortcuts");
         }
 

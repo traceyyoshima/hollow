@@ -24,7 +24,7 @@ import com.netflix.hollow.core.read.iterator.HollowMapEntryOrdinalIterator;
 
 /**
  * This is a {@link HollowMapEntryOrdinalIterator} which only will iterate over the potential matches for a specific hash code.
- * 
+ * <p>
  * Once this iterator encounters an empty bucket, the iteration ends.
  */
 public class PotentialMatchHollowMapEntryOrdinalIteratorImpl implements HollowMapEntryOrdinalIterator {
@@ -58,12 +58,12 @@ public class PotentialMatchHollowMapEntryOrdinalIteratorImpl implements HollowMa
     public boolean next() {
         long currentBucketValue = dataAccess.relativeBucket(mapOrdinal, currentBucket);
 
-        int currentBucketKey = (int)(currentBucketValue >>> 32);
-        if(currentBucketKey == ORDINAL_NONE)
+        int currentBucketKey = (int) (currentBucketValue >>> 32);
+        if (currentBucketKey == ORDINAL_NONE)
             return false;
 
         key = currentBucketKey;
-        value = (int)currentBucketValue;
+        value = (int) currentBucketValue;
 
         currentBucket++;
         currentBucket &= numBuckets - 1;

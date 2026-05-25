@@ -2,6 +2,7 @@ package com.netflix.hollow.api.consumer;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -199,11 +200,13 @@ public class FailedTransitionTest {
 
 
     static class NoDoubleSnapshotConfig implements HollowConsumer.DoubleSnapshotConfig {
-        @Override public boolean allowDoubleSnapshot() {
+        @Override
+        public boolean allowDoubleSnapshot() {
             return false;
         }
 
-        @Override public int maxDeltasBeforeDoubleSnapshot() {
+        @Override
+        public int maxDeltasBeforeDoubleSnapshot() {
             return 32;
         }
     }
@@ -232,10 +235,12 @@ public class FailedTransitionTest {
             };
         }
 
-        @Override public HollowConsumer.Blob retrieveSnapshotBlob(long desiredVersion) {
+        @Override
+        public HollowConsumer.Blob retrieveSnapshotBlob(long desiredVersion) {
             HollowConsumer.Blob blob = br.retrieveSnapshotBlob(desiredVersion);
             return new HollowConsumer.Blob(desiredVersion) {
-                @Override public InputStream getInputStream() throws IOException {
+                @Override
+                public InputStream getInputStream() throws IOException {
                     if (failer.getAsBoolean()) {
                         throw new IOException("FAILED");
                     }
@@ -244,10 +249,12 @@ public class FailedTransitionTest {
             };
         }
 
-        @Override public HollowConsumer.Blob retrieveDeltaBlob(long currentVersion) {
+        @Override
+        public HollowConsumer.Blob retrieveDeltaBlob(long currentVersion) {
             HollowConsumer.Blob blob = br.retrieveDeltaBlob(currentVersion);
             return new HollowConsumer.Blob(blob.getFromVersion(), blob.getToVersion()) {
-                @Override public InputStream getInputStream() throws IOException {
+                @Override
+                public InputStream getInputStream() throws IOException {
                     if (failer.getAsBoolean()) {
                         throw new IOException("FAILED");
                     }
@@ -256,10 +263,12 @@ public class FailedTransitionTest {
             };
         }
 
-        @Override public HollowConsumer.Blob retrieveReverseDeltaBlob(long currentVersion) {
+        @Override
+        public HollowConsumer.Blob retrieveReverseDeltaBlob(long currentVersion) {
             HollowConsumer.Blob blob = br.retrieveReverseDeltaBlob(currentVersion);
             return new HollowConsumer.Blob(blob.getFromVersion(), blob.getToVersion()) {
-                @Override public InputStream getInputStream() throws IOException {
+                @Override
+                public InputStream getInputStream() throws IOException {
                     if (failer.getAsBoolean()) {
                         throw new IOException("FAILED");
                     }

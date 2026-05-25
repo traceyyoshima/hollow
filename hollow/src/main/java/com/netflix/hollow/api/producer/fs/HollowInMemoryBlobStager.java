@@ -22,6 +22,7 @@ import com.netflix.hollow.api.producer.HollowProducer.HeaderBlob;
 import com.netflix.hollow.api.producer.ProducerOptionalBlobPartConfig;
 import com.netflix.hollow.core.HollowConstants;
 import com.netflix.hollow.core.write.HollowBlobWriter;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -90,7 +91,7 @@ public class HollowInMemoryBlobStager implements HollowProducer.BlobStager {
 
         private byte[] data;
         private Map<String, byte[]> optionalParts;
-        
+
         protected InMemoryBlob(long fromVersion, long toVersion, Type type) {
             super(fromVersion, toVersion, type);
         }
@@ -105,33 +106,33 @@ public class HollowInMemoryBlobStager implements HollowProducer.BlobStager {
 
             ProducerOptionalBlobPartConfig.OptionalBlobPartOutputStreams optionalPartStreams = null;
             Map<String, ByteArrayOutputStream> optionalPartData = null;
-            if(optionalPartConfig != null) {
+            if (optionalPartConfig != null) {
                 optionalPartStreams = optionalPartConfig.newStreams();
                 optionalPartData = new HashMap<>();
-                for(String part : optionalPartConfig.getParts()) {
+                for (String part : optionalPartConfig.getParts()) {
                     ByteArrayOutputStream partBaos = new ByteArrayOutputStream();
                     optionalPartStreams.addOutputStream(part, partBaos);
                     optionalPartData.put(part, partBaos);
                 }
             }
 
-            switch(type) {
-            case SNAPSHOT:
-                writer.writeSnapshot(baos, optionalPartStreams);
-                break;
-            case DELTA:
-                writer.writeDelta(baos, optionalPartStreams);
-                break;
-            case REVERSE_DELTA:
-                writer.writeReverseDelta(baos, optionalPartStreams);
-                break;
+            switch (type) {
+                case SNAPSHOT:
+                    writer.writeSnapshot(baos, optionalPartStreams);
+                    break;
+                case DELTA:
+                    writer.writeDelta(baos, optionalPartStreams);
+                    break;
+                case REVERSE_DELTA:
+                    writer.writeReverseDelta(baos, optionalPartStreams);
+                    break;
             }
 
             data = baos.toByteArray();
 
-            if(optionalPartConfig != null) {
+            if (optionalPartConfig != null) {
                 optionalParts = new HashMap<>();
-                for(Map.Entry<String, ByteArrayOutputStream> partEntry : optionalPartData.entrySet()) {
+                for (Map.Entry<String, ByteArrayOutputStream> partEntry : optionalPartData.entrySet()) {
                     optionalParts.put(partEntry.getKey(), partEntry.getValue().toByteArray());
                 }
             }
@@ -153,7 +154,8 @@ public class HollowInMemoryBlobStager implements HollowProducer.BlobStager {
         }
 
         @Override
-        public void cleanup() { }
+        public void cleanup() {
+        }
 
     }
 

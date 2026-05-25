@@ -24,13 +24,14 @@ import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.tools.diff.exact.DiffEqualOrdinalFilter;
+
 import java.util.List;
 
 /**
  * Counting nodes are used by the HollowDiff to count and aggregate changes for specific record types in a data model.
- * 
+ * <p>
  * This type of counting node is applicable to collection types.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowDiffCollectionCountingNode extends HollowDiffCountingNode {
@@ -75,15 +76,15 @@ public class HollowDiffCollectionCountingNode extends HollowDiffCountingNode {
         fillTraversalLists(fromOrdinals, toOrdinals);
 
         referenceFilter.filter(traversalFromOrdinals, traversalToOrdinals);
-        
+
         int score = 0;
 
-        if(referenceFilter.getUnmatchedFromOrdinals().size() != 0 || referenceFilter.getUnmatchedToOrdinals().size() != 0)
+        if (referenceFilter.getUnmatchedFromOrdinals().size() != 0 || referenceFilter.getUnmatchedToOrdinals().size() != 0)
             score += elementNode.traverseDiffs(referenceFilter.getUnmatchedFromOrdinals(), referenceFilter.getUnmatchedToOrdinals());
-        if(requiresTraversalForMissingFields)
-            if(referenceFilter.getMatchedFromOrdinals().size() != 0 || referenceFilter.getMatchedToOrdinals().size() != 0)
+        if (requiresTraversalForMissingFields)
+            if (referenceFilter.getMatchedFromOrdinals().size() != 0 || referenceFilter.getMatchedToOrdinals().size() != 0)
                 score += elementNode.traverseMissingFields(referenceFilter.getMatchedFromOrdinals(), referenceFilter.getMatchedToOrdinals());
-        
+
         return score;
     }
 
@@ -97,14 +98,14 @@ public class HollowDiffCollectionCountingNode extends HollowDiffCountingNode {
         traversalFromOrdinals.clear();
         traversalToOrdinals.clear();
 
-        if(fromState != null) {
-            for(int i=0;i<fromOrdinals.size();i++) {
+        if (fromState != null) {
+            for (int i = 0; i < fromOrdinals.size(); i++) {
                 fillListWithReferencedOrdinals(fromState, fromOrdinals.get(i), traversalFromOrdinals);
             }
         }
 
-        if(toState != null) {
-            for(int i=0;i<toOrdinals.size();i++) {
+        if (toState != null) {
+            for (int i = 0; i < toOrdinals.size(); i++) {
                 fillListWithReferencedOrdinals(toState, toOrdinals.get(i), traversalToOrdinals);
             }
         }
@@ -114,7 +115,7 @@ public class HollowDiffCollectionCountingNode extends HollowDiffCountingNode {
     private void fillListWithReferencedOrdinals(HollowCollectionTypeReadState typeState, int ordinal, IntList fillList) {
         HollowOrdinalIterator iter = typeState.ordinalIterator(ordinal);
         int refOrdinal = iter.next();
-        while(refOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+        while (refOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
             fillList.add(refOrdinal);
             refOrdinal = iter.next();
         }

@@ -25,7 +25,7 @@ import com.netflix.hollow.core.read.engine.HollowTypeReadState;
  * Inclusions are specified based on record primary keys.
  * <p>
  * This is one of the most useful implementations of a {@link HollowCombinerCopyDirector}.
- * 
+ *
  */
 public class HollowCombinerIncludePrimaryKeysCopyDirector implements HollowCombinerCopyDirector {
 
@@ -41,8 +41,8 @@ public class HollowCombinerIncludePrimaryKeysCopyDirector implements HollowCombi
 
     /**
      * Include the record which matches the specified key.
-     * 
-     * @param idx the index in which to query for the key 
+     *
+     * @param idx the index in which to query for the key
      * @param key the key
      */
     public void includeKey(HollowPrimaryKeyIndex idx, Object... key) {

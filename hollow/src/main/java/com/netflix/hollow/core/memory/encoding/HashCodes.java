@@ -30,16 +30,16 @@ public class HashCodes {
     }
 
     public static int hashCode(final String data) {
-        if(data == null)
+        if (data == null)
             return -1;
-        
+
         int arrayLen = calculateByteArrayLength(data);
-        
-        if(arrayLen == data.length()) {
+
+        if (arrayLen == data.length()) {
             return hashCode(new ByteData() {
                 @Override
                 public byte get(long position) {
-                    return (byte)(data.charAt((int)position) & 0x7F);
+                    return (byte) (data.charAt((int) position) & 0x7F);
                 }
             }, 0, data.length());
         } else {
@@ -48,15 +48,15 @@ public class HashCodes {
             return hashCode(array);
         }
     }
-    
+
     public static int hashCode(byte[] data) {
         return hashCode(new ArrayByteData(data), 0, data.length);
     }
 
     private static int calculateByteArrayLength(String data) {
         int length = data.length();
-        for(int i=0;i<data.length();i++) {
-            if(data.charAt(i) > 0x7F)
+        for (int i = 0; i < data.length(); i++) {
+            if (data.charAt(i) > 0x7F)
                 length += VarInt.sizeOfVInt(data.charAt(i)) - 1;
         }
         return length;
@@ -66,37 +66,37 @@ public class HashCodes {
         byte array[] = new byte[arrayLen];
 
         int pos = 0;
-        for(int i=0;i<data.length();i++) {
+        for (int i = 0; i < data.length(); i++) {
             pos = VarInt.writeVInt(array, pos, data.charAt(i));
         }
         return array;
     }
-    
+
     /**
      * MurmurHash3.  Adapted from:<p>
-     *
+     * <p>
      * https://github.com/yonik/java_util/blob/master/src/util/hash/MurmurHash3.java<p>
-     *
+     * <p>
      * On 11/19/2013 the license for this file read:<p>
+     * <p>
+     * The MurmurHash3 algorithm was created by Austin Appleby.  This java port was authored by
+     * Yonik Seeley and is placed into the public domain.  The author hereby disclaims copyright
+     * to this source code.
+     * <p>
+     * This produces exactly the same hash values as the final C++
+     * version of MurmurHash3 and is thus suitable for producing the same hash values across
+     * platforms.
+     * <p>
+     * The 32 bit x86 version of this hash should be the fastest variant for relatively short keys like ids.
+     * <p>
+     * Note - The x86 and x64 versions do _not_ produce the same results, as the
+     * algorithms are optimized for their respective platforms.
+     * <p>
+     * See http://github.com/yonik/java_util for future updates to this file.
      *
-     *  The MurmurHash3 algorithm was created by Austin Appleby.  This java port was authored by
-     *  Yonik Seeley and is placed into the public domain.  The author hereby disclaims copyright
-     *  to this source code.
-     *  <p>
-     *  This produces exactly the same hash values as the final C++
-     *  version of MurmurHash3 and is thus suitable for producing the same hash values across
-     *  platforms.
-     *  <p>
-     *  The 32 bit x86 version of this hash should be the fastest variant for relatively short keys like ids.
-     *  <p>
-     *  Note - The x86 and x64 versions do _not_ produce the same results, as the
-     *  algorithms are optimized for their respective platforms.
-     *  <p>
-     *  See http://github.com/yonik/java_util for future updates to this file.
-     *
-     * @param data the data to hash
+     * @param data   the data to hash
      * @param offset the offset
-     * @param len the length
+     * @param len    the length
      * @return the hash code
      */
     public static int hashCode(ByteData data, long offset, int len) {
@@ -106,7 +106,7 @@ public class HashCodes {
 
         int h1 = MURMURHASH_SEED;
         long roundedEnd = offset + (len & 0xfffffffffffffffcL); // round down to
-                                                                // 4 byte block
+        // 4 byte block
 
         for (long i = offset; i < roundedEnd; i += 4) {
             // little endian load order
@@ -124,18 +124,18 @@ public class HashCodes {
         int k1 = 0;
 
         switch (len & 0x03) {
-        case 3:
-            k1 = (data.get(roundedEnd + 2) & 0xff) << 16;
-            // fallthrough
-        case 2:
-            k1 |= (data.get(roundedEnd + 1) & 0xff) << 8;
-            // fallthrough
-        case 1:
-            k1 |= (data.get(roundedEnd) & 0xff);
-            k1 *= c1;
-            k1 = (k1 << 15) | (k1 >>> 17); // ROTL32(k1,15);
-            k1 *= c2;
-            h1 ^= k1;
+            case 3:
+                k1 = (data.get(roundedEnd + 2) & 0xff) << 16;
+                // fallthrough
+            case 2:
+                k1 |= (data.get(roundedEnd + 1) & 0xff) << 8;
+                // fallthrough
+            case 1:
+                k1 |= (data.get(roundedEnd) & 0xff);
+                k1 *= c1;
+                k1 = (k1 << 15) | (k1 >>> 17); // ROTL32(k1,15);
+                k1 *= c2;
+                h1 ^= k1;
         }
 
         // finalization
@@ -182,9 +182,9 @@ public class HashCodes {
      */
     public static int hashTableSize(int numElements) throws IllegalArgumentException {
         if (numElements < 0) {
-            throw new IllegalArgumentException("cannot be negative; numElements="+numElements);
+            throw new IllegalArgumentException("cannot be negative; numElements=" + numElements);
         } else if (numElements > HASH_TABLE_MAX_SIZE) {
-            throw new IllegalArgumentException("exceeds maximum number of buckets; numElements="+numElements);
+            throw new IllegalArgumentException("exceeds maximum number of buckets; numElements=" + numElements);
         }
 
         if (numElements == 0)
@@ -194,7 +194,7 @@ public class HashCodes {
 
         // Apply load factor to number of elements and determine next
         // largest power of 2 that fits in an int
-        int sizeAfterLoadFactor = (int)((long)numElements * 10 / 7);
+        int sizeAfterLoadFactor = (int) ((long) numElements * 10 / 7);
         int bits = 32 - Integer.numberOfLeadingZeros(sizeAfterLoadFactor - 1);
         return 1 << bits;
     }

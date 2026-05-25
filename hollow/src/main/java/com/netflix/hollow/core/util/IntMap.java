@@ -68,13 +68,13 @@ public class IntMap {
     }
 
     private int hashKey(int key) {
-      key = ~key + (key << 15);
-      key = key ^ (key >>> 12);
-      key = key + (key << 2);
-      key = key ^ (key >>> 4);
-      key = key * 2057;
-      key = key ^ (key >>> 16);
-      return key & Integer.MAX_VALUE;
+        key = ~key + (key << 15);
+        key = key ^ (key >>> 12);
+        key = key + (key << 2);
+        key = key ^ (key >>> 4);
+        key = key * 2057;
+        key = key ^ (key >>> 16);
+        return key & Integer.MAX_VALUE;
     }
 
     public IntMapEntryIterator iterator() {
@@ -85,8 +85,8 @@ public class IntMap {
         private int currentEntry = -1;
 
         public boolean next() {
-            while(++currentEntry < keys.length) {
-                if(keys[currentEntry] != -1)
+            while (++currentEntry < keys.length) {
+                if (keys[currentEntry] != -1)
                     return true;
             }
             return false;

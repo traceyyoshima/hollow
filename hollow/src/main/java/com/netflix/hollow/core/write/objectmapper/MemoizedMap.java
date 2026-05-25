@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * A MemoizedMap is a java.util.HashMap which is expected to be memoized during a producer cycle.
- * 
+ * <p>
  * When a HollowObjectMapper adds a MemoizedMap to the HollowWriteStateEngine, it will tag it with the ordinal
  * which the corresponding record is assigned.  If the same MemoizedMap instance is encountered during the same cycle,
  * then it will short-circuit the process of serializing the map -- returning the previously memoized ordinal.
@@ -37,7 +37,7 @@ public class MemoizedMap<K, V> extends HashMap<K, V> {
     public MemoizedMap(int initialCapacity) {
         super(initialCapacity);
     }
-    
+
     public MemoizedMap(int initialCapacity, float loadFactor) {
         super(initialCapacity, loadFactor);
     }
@@ -45,6 +45,6 @@ public class MemoizedMap<K, V> extends HashMap<K, V> {
     public MemoizedMap(Map<? extends K, ? extends V> m) {
         super(m);
     }
-    
-    transient long __assigned_ordinal = -1L;  
+
+    transient long __assigned_ordinal = -1L;
 }

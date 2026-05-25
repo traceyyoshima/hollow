@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 /**
  * A handle for all of the records of a specific OBJECT type in a Hollow dataset.  The most common type of {@link HollowObjectTypeDataAccess}
  * is a {@link HollowObjectTypeReadState}.
- * 
+ *
  * @see HollowObjectSchema
  */
 public interface HollowObjectTypeDataAccess extends HollowTypeDataAccess {
@@ -31,78 +31,78 @@ public interface HollowObjectTypeDataAccess extends HollowTypeDataAccess {
     HollowObjectSchema getSchema();
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return whether or not the record with the specified ordinal's field at the specified field index is null.
      */
     boolean isNull(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#REFERENCE} field's value at the specified fieldIndex for the specified ordinal.
      */
     int readOrdinal(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#INT} field's value at the specified fieldIndex for the specified ordinal.
      */
     int readInt(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#FLOAT} field's value at the specified fieldIndex for the specified ordinal.
      */
     float readFloat(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#DOUBLE} field's value at the specified fieldIndex for the specified ordinal.
      */
     double readDouble(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#LONG} field's value at the specified fieldIndex for the specified ordinal.
      */
     long readLong(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#BOOLEAN} field's value at the specified fieldIndex for the specified ordinal.
      */
     Boolean readBoolean(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#BYTES} field's value at the specified fieldIndex for the specified ordinal.
      */
     byte[] readBytes(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return the {@link FieldType#STRING} field's value at the specified fieldIndex for the specified ordinal.
      */
     String readString(int ordinal, int fieldIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
-     * @param testValue the value to get against
+     * @param testValue  the value to get against
      * @return whether or not the {@link FieldType#STRING} field's value at the specified fieldIndex for the specified ordinal is exactly equal to the given value.
      */
     boolean isStringFieldEqual(int ordinal, int fieldIndex, String testValue);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal    the ordinal
      * @param fieldIndex the field index
      * @return a hashCode for the {@link FieldType#BYTES} or {@link FieldType#STRING} field's value at the specified fieldIndex for the specified ordinal.
      */

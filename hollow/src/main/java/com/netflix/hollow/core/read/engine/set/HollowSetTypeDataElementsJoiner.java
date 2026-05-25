@@ -24,7 +24,7 @@ class HollowSetTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Hollo
 
     @Override
     public void populateStats() {
-        for(int fromIndex=0;fromIndex<from.length;fromIndex++) {
+        for (int fromIndex = 0; fromIndex < from.length; fromIndex++) {
             int mappedMaxOrdinal = from[fromIndex].maxOrdinal == -1 ? -1 : (from[fromIndex].maxOrdinal * from.length) + fromIndex;
             to.maxOrdinal = Math.max(to.maxOrdinal, mappedMaxOrdinal);
 
@@ -40,7 +40,7 @@ class HollowSetTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Hollo
         to.emptyBucketValue = (1 << to.bitsPerElement) - 1;
 
         long totalOfSetBuckets = 0;
-        for(int ordinal=0;ordinal<=to.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= to.maxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
             if (fromOrdinal > from[fromIndex].maxOrdinal) {
@@ -64,10 +64,10 @@ class HollowSetTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Hollo
     public void copyRecords() {
         long bucketCounter = 0;
 
-        to.setPointerAndSizeData = FixedLengthDataFactory.get(((long)to.maxOrdinal + 1) * to.bitsPerFixedLengthSetPortion, to.memoryMode, to.memoryRecycler);
+        to.setPointerAndSizeData = FixedLengthDataFactory.get(((long) to.maxOrdinal + 1) * to.bitsPerFixedLengthSetPortion, to.memoryMode, to.memoryRecycler);
         to.elementData = FixedLengthDataFactory.get(to.totalNumberOfBuckets * to.bitsPerElement, to.memoryMode, to.memoryRecycler);
 
-        for(int ordinal=0;ordinal<=to.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= to.maxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
 
@@ -82,10 +82,10 @@ class HollowSetTypeDataElementsJoiner extends HollowTypeDataElementsJoiner<Hollo
                 to.copyBucketsFrom(bucketCounter, source, startBucket, endBucket);
                 bucketCounter += numBuckets;
 
-                setSize = source.setPointerAndSizeData.getElementValue(((long)fromOrdinal * source.bitsPerFixedLengthSetPortion) + source.bitsPerSetPointer, source.bitsPerSetSizeValue);
+                setSize = source.setPointerAndSizeData.getElementValue(((long) fromOrdinal * source.bitsPerFixedLengthSetPortion) + source.bitsPerSetPointer, source.bitsPerSetSizeValue);
             }
-            to.setPointerAndSizeData.setElementValue((long)ordinal * to.bitsPerFixedLengthSetPortion, to.bitsPerSetPointer, bucketCounter);
-            to.setPointerAndSizeData.setElementValue(((long)ordinal * to.bitsPerFixedLengthSetPortion) + to.bitsPerSetPointer, to.bitsPerSetSizeValue, setSize);
+            to.setPointerAndSizeData.setElementValue((long) ordinal * to.bitsPerFixedLengthSetPortion, to.bitsPerSetPointer, bucketCounter);
+            to.setPointerAndSizeData.setElementValue(((long) ordinal * to.bitsPerFixedLengthSetPortion) + to.bitsPerSetPointer, to.bitsPerSetSizeValue, setSize);
         }
     }
 }

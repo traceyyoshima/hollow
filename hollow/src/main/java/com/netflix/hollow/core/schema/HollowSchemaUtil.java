@@ -37,7 +37,7 @@ public class HollowSchemaUtil {
                     break;
                 case OBJECT:
                     HollowObjectSchema objectSchema = (HollowObjectSchema) schema;
-                    for (int fieldIdx=0; fieldIdx < objectSchema.numFields(); fieldIdx++) {
+                    for (int fieldIdx = 0; fieldIdx < objectSchema.numFields(); fieldIdx++) {
                         if (objectSchema.getFieldType(fieldIdx) == HollowObjectSchema.FieldType.REFERENCE) {
                             topLevelTypes.remove(objectSchema.getReferencedType(fieldIdx));
                         }

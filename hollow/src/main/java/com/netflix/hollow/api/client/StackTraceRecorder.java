@@ -39,7 +39,7 @@ public class StackTraceRecorder {
         ++omitFirstNFrames;
 
         StackTraceElement[] stackTrace = new Throwable().getStackTrace();
-        if(stackTrace.length <= omitFirstNFrames)
+        if (stackTrace.length <= omitFirstNFrames)
             return;
 
         int maxFrameIndexToRecord = Math.min(stackTrace.length, maxStackTraceElementsToRecord + omitFirstNFrames);
@@ -47,7 +47,7 @@ public class StackTraceRecorder {
         StackTraceNode node = getNode(stackTrace[omitFirstNFrames], rootNodes);
         node.increment();
 
-        for(int i=omitFirstNFrames+1;i<maxFrameIndexToRecord;i++) {
+        for (int i = omitFirstNFrames + 1; i < maxFrameIndexToRecord; i++) {
             node = node.getChild(stackTrace[i]);
             node.increment();
         }
@@ -93,7 +93,7 @@ public class StackTraceRecorder {
     public String toString() {
         StringBuilder builder = new StringBuilder();
 
-        for(Map.Entry<String, StackTraceNode> entry : rootNodes.entrySet()) {
+        for (Map.Entry<String, StackTraceNode> entry : rootNodes.entrySet()) {
             append(builder, entry.getValue(), 0);
         }
 
@@ -101,11 +101,11 @@ public class StackTraceRecorder {
     }
 
     private void append(StringBuilder builder, StackTraceNode node, int level) {
-        for(int i=0;i<level;i++)
+        for (int i = 0; i < level; i++)
             builder.append("  ");
         builder.append(node.getTraceLine()).append(" (").append(node.getCount()).append(")\n");
 
-        for(Map.Entry<String, StackTraceNode> entry : node.getChildren().entrySet()) {
+        for (Map.Entry<String, StackTraceNode> entry : node.getChildren().entrySet()) {
             append(builder, entry.getValue(), level + 1);
         }
     }
@@ -113,7 +113,7 @@ public class StackTraceRecorder {
     private StackTraceNode getNode(StackTraceElement element, ConcurrentHashMap<String, StackTraceNode> nodes) {
         String line = element.toString();
         StackTraceNode node = nodes.get(line);
-        if(node != null)
+        if (node != null)
             return node;
         node = new StackTraceNode(line);
         StackTraceNode existingNode = nodes.putIfAbsent(line, node);

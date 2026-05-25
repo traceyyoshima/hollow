@@ -25,10 +25,12 @@ import com.netflix.hollow.core.write.HollowBlobWriter;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -67,9 +69,9 @@ public class HollowClientTest {
         delta3.reset();
 
         client = new HollowClient.Builder()
-                              .withBlobRetriever(new FakeHollowBlobRetriever())
-                              .withMemoryConfig(new HollowClientMemoryConfig.SpecifiedConfig(true, false, 10000L, 10000L))
-                              .build();
+                .withBlobRetriever(new FakeHollowBlobRetriever())
+                .withMemoryConfig(new HollowClientMemoryConfig.SpecifiedConfig(true, false, 10000L, 10000L))
+                .build();
 
         createChain();
     }
@@ -166,9 +168,9 @@ public class HollowClientTest {
         @Override
         public HollowBlob retrieveDeltaBlob(long currentVersion) {
             byte[] data = null;
-            if(currentVersion == 1)  data = delta1.toByteArray();
-            if(currentVersion == 2)  data = delta2.toByteArray();
-            if(currentVersion == 3)  data = delta3.toByteArray();
+            if (currentVersion == 1) data = delta1.toByteArray();
+            if (currentVersion == 2) data = delta2.toByteArray();
+            if (currentVersion == 3) data = delta3.toByteArray();
 
             final byte b[] = data;
 

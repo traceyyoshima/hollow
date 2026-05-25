@@ -54,7 +54,7 @@ public class ByteArrayOrdinalMapStats {
     @Override
     public String toString() {
         return String.format("{\"maxOrdinal\":%d,\"byteDataLength\":%d,\"loadFactor\":%f}",
-            maxOrdinal, byteDataLength, loadFactor);
+                maxOrdinal, byteDataLength, loadFactor);
     }
 
 }

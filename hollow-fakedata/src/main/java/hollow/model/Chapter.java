@@ -1,6 +1,7 @@
 package hollow.model;
 
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.util.List;
 
 @HollowPrimaryKey(fields = "chapterId")
