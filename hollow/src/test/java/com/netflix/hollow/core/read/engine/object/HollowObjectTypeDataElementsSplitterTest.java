@@ -3,6 +3,7 @@ package com.netflix.hollow.core.read.engine.object;
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 

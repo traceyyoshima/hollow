@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.listener;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.Status;
+
 import java.time.Duration;
 
 /**
@@ -40,11 +41,11 @@ public interface IntegrityCheckListener extends HollowProducerEventListener {
      * Called after the integrity check stage finishes normally or abnormally. A {@code SUCCESS} status indicates that
      * the previous snapshot, current snapshot, delta, and reverse-delta {@code HollowBlob}s are all internally consistent.
      *
-     * @param status CycleStatus of the integrity check stage. {@link Status#getType()} will return {@code SUCCESS}
-     * when the blobs are internally consistent; @{code FAIL} otherwise.
+     * @param status    CycleStatus of the integrity check stage. {@link Status#getType()} will return {@code SUCCESS}
+     *                  when the blobs are internally consistent; @{code FAIL} otherwise.
      * @param readState the read state
-     * @param version version that was checked
-     * @param elapsed duration of the integrity check stage in {@code unit} units
+     * @param version   version that was checked
+     * @param elapsed   duration of the integrity check stage in {@code unit} units
      */
     void onIntegrityCheckComplete(Status status, HollowProducer.ReadState readState, long version, Duration elapsed);
 }

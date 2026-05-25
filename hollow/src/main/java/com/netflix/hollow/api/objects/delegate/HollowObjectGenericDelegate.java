@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 
 /**
  * A delegate used by the {@link GenericHollowObject} of the Generic Hollow Object API.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public class HollowObjectGenericDelegate extends HollowObjectAbstractDelegate {

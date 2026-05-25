@@ -43,6 +43,7 @@ import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.util.IOUtils;
 import com.netflix.hollow.core.write.HollowBlobHeaderWriter;
+
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -71,10 +72,10 @@ public class FilteredHollowBlobWriter {
     private final Set<String> expectedTypes;
 
     /**
-     * A FilteredHollowBlobWriter should be configured with one or more configs.  
-     * 
+     * A FilteredHollowBlobWriter should be configured with one or more configs.
+     * <p>
      * Specifying multiple configs will allow for the writing of multiple filtered blobs in parallel.
-     * 
+     *
      * @param configs the filter configurations
      */
     public FilteredHollowBlobWriter(HollowFilterConfig... configs) {
@@ -83,16 +84,16 @@ public class FilteredHollowBlobWriter {
         this.headerWriter = new HollowBlobHeaderWriter();
         this.memoryRecycler = WastefulRecycler.DEFAULT_INSTANCE;
         this.expectedTypes = new HashSet<String>();
-        for(HollowFilterConfig config : configs)
+        for (HollowFilterConfig config : configs)
             expectedTypes.addAll(config.getSpecifiedTypes());
     }
 
     /**
      * Filter a snapshot, provided via the InputStream, to each of the OutputStreams.
-     * 
+     * <p>
      * The number of provided OutputStreams should be equal to the number of provided HollowFilterConfigs at instantiation.
-     * 
-     * @param in the input stream to the snapshot
+     *
+     * @param in  the input stream to the snapshot
      * @param out the output streams to write the filtered snapshot
      * @throws IOException if the snapshot cannot be filtered
      */
@@ -102,10 +103,10 @@ public class FilteredHollowBlobWriter {
 
     /**
      * Filter a delta (or reversedelta), provided via the InputStream, to each of the OutputStreams.
-     * 
+     * <p>
      * The number of provided OutputStreams should be equal to the number of provided HollowFilterConfigs at instantiation.
      *
-     * @param in the input stream to the delta
+     * @param in  the input stream to the delta
      * @param out the output streams to write the filtered delta
      * @throws IOException if the delta cannot be filtered
      */
@@ -119,36 +120,36 @@ public class FilteredHollowBlobWriter {
         FilteredHollowBlobWriterStreamAndFilter allStreamAndFilters[] = FilteredHollowBlobWriterStreamAndFilter.combine(out, configs);
 
         HollowBlobHeader header = headerReader.readHeader(in);
-        
-        List<HollowSchema> unfilteredSchemaList = header.getSchemas(); 
 
-        for(FilteredHollowBlobWriterStreamAndFilter streamAndFilter : allStreamAndFilters) {
+        List<HollowSchema> unfilteredSchemaList = header.getSchemas();
+
+        for (FilteredHollowBlobWriterStreamAndFilter streamAndFilter : allStreamAndFilters) {
             List<HollowSchema> filteredSchemaList = getFilteredSchemaList(unfilteredSchemaList, streamAndFilter.getConfig());
             header.setSchemas(filteredSchemaList);
             headerWriter.writeHeader(header, streamAndFilter.getStream());
             VarInt.writeVInt(streamAndFilter.getStream(), filteredSchemaList.size());
         }
-        
+
         int numStates = VarInt.readVInt(in);
-        
+
         Set<String> encounteredTypes = new HashSet<String>();
 
-        for(int i=0;i<numStates;i++) {
+        for (int i = 0; i < numStates; i++) {
             HollowSchema schema = HollowSchema.readFrom(in);
-            
+
             encounteredTypes.add(schema.getName());
 
             int numShards = readNumShards(in);
 
             FilteredHollowBlobWriterStreamAndFilter[] streamsWithType = FilteredHollowBlobWriterStreamAndFilter.withType(schema.getName(), allStreamAndFilters);
 
-            if(schema instanceof HollowObjectSchema) {
-                if(streamsWithType.length == 0)
-                    HollowObjectTypeReadState.discardType(in, (HollowObjectSchema)schema, numShards, delta);
+            if (schema instanceof HollowObjectSchema) {
+                if (streamsWithType.length == 0)
+                    HollowObjectTypeReadState.discardType(in, (HollowObjectSchema) schema, numShards, delta);
                 else
-                    copyFilteredObjectState(delta, in, streamsWithType, (HollowObjectSchema)schema, numShards);
+                    copyFilteredObjectState(delta, in, streamsWithType, (HollowObjectSchema) schema, numShards);
             } else {
-                for(int j=0;j<streamsWithType.length;j++) {
+                for (int j = 0; j < streamsWithType.length; j++) {
                     schema.writeTo(streamsWithType[j].getStream());
                     VarInt.writeVInt(streamsWithType[j].getStream(), 1 + VarInt.sizeOfVInt(numShards));
                     VarInt.writeVInt(streamsWithType[j].getStream(), 0); /// forwards compatibility
@@ -156,17 +157,17 @@ public class FilteredHollowBlobWriter {
                 }
 
                 if (schema instanceof HollowListSchema) {
-                    if(streamsWithType.length == 0)
+                    if (streamsWithType.length == 0)
                         HollowListTypeReadState.discardType(in, numShards, delta);
                     else
                         copyListState(delta, in, streamsOnly(streamsWithType), numShards);
-                } else if(schema instanceof HollowSetSchema) {
-                    if(streamsWithType.length == 0)
+                } else if (schema instanceof HollowSetSchema) {
+                    if (streamsWithType.length == 0)
                         HollowSetTypeReadState.discardType(in, numShards, delta);
                     else
                         copySetState(delta, in, streamsOnly(streamsWithType), numShards);
-                } else if(schema instanceof HollowMapSchema) {
-                    if(streamsWithType.length == 0)
+                } else if (schema instanceof HollowMapSchema) {
+                    if (streamsWithType.length == 0)
                         HollowMapTypeReadState.discardType(in, numShards, delta);
                     else
                         copyMapState(delta, in, streamsOnly(streamsWithType), numShards);
@@ -177,20 +178,20 @@ public class FilteredHollowBlobWriter {
 
     private int readNumShards(HollowBlobInput in) throws IOException {
         int backwardsCompatibilityBytes = VarInt.readVInt(in);
-        
-        if(backwardsCompatibilityBytes == 0)
+
+        if (backwardsCompatibilityBytes == 0)
             return 1;  /// produced by a version of hollow prior to 2.1.0, always only 1 shard.
-        
+
         skipForwardsCompatibilityBytes(in);
-        
+
         return VarInt.readVInt(in);
     }
-    
+
     private void skipForwardsCompatibilityBytes(HollowBlobInput in) throws IOException {
         int bytesToSkip = VarInt.readVInt(in);
-        while(bytesToSkip > 0) {
-            int skippedBytes = (int)in.skipBytes(bytesToSkip);
-            if(skippedBytes < 0)
+        while (bytesToSkip > 0) {
+            int skippedBytes = (int) in.skipBytes(bytesToSkip);
+            if (skippedBytes < 0)
                 throw new EOFException();
             bytesToSkip -= skippedBytes;
         }
@@ -201,117 +202,117 @@ public class FilteredHollowBlobWriter {
         DataOutputStream[] os = streamsOnly(streamAndFilters);
         HollowObjectSchema[] filteredObjectSchemas = new HollowObjectSchema[os.length];
 
-        for(int i=0;i<streamAndFilters.length;i++) {
+        for (int i = 0; i < streamAndFilters.length; i++) {
             HollowObjectSchema filteredObjectSchema = getFilteredObjectSchema(schema, streamAndFilters[i].getConfig());
             filteredObjectSchemas[i] = filteredObjectSchema;
             filteredObjectSchema.writeTo(streamAndFilters[i].getStream());
-            
+
             VarInt.writeVInt(streamAndFilters[i].getStream(), 1 + VarInt.sizeOfVInt(numShards));
             VarInt.writeVInt(streamAndFilters[i].getStream(), 0); /// forwards compatibility
             VarInt.writeVInt(streamAndFilters[i].getStream(), numShards);
         }
 
-        if(numShards > 1)
+        if (numShards > 1)
             copyVInt(in, os);
-        
-        for(int shard=0;shard<numShards;shard++) {
+
+        for (int shard = 0; shard < numShards; shard++) {
             int maxShardOrdinal = copyVInt(in, os);
             int numRecordsToCopy = maxShardOrdinal + 1;
-    
-            if(delta) {
+
+            if (delta) {
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
                 GapEncodedVariableLengthIntegerReader addedOrdinals = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
                 numRecordsToCopy = addedOrdinals.remainingElements();
-                for(DataOutputStream stream : os)
+                for (DataOutputStream stream : os)
                     addedOrdinals.writeTo(stream);
             }
-    
+
             /// SETUP ///
             int bitsPerField[] = new int[schema.numFields()];
-            for(int i=0;i<schema.numFields();i++)
+            for (int i = 0; i < schema.numFields(); i++)
                 bitsPerField[i] = VarInt.readVInt(in);
-    
+
             FixedLengthElementArray fixedLengthArraysPerStream[] = new FixedLengthElementArray[os.length];
             long bitsRequiredPerStream[] = new long[os.length];
-            List<FixedLengthArrayWriter> fixedLengthArraysPerField[] = (List<FixedLengthArrayWriter>[])new List[schema.numFields()];
-            for(int i=0;i<fixedLengthArraysPerField.length;i++)
+            List<FixedLengthArrayWriter> fixedLengthArraysPerField[] = (List<FixedLengthArrayWriter>[]) new List[schema.numFields()];
+            for (int i = 0; i < fixedLengthArraysPerField.length; i++)
                 fixedLengthArraysPerField[i] = new ArrayList<FixedLengthArrayWriter>();
-    
-            for(int i=0;i<streamAndFilters.length;i++) {
+
+            for (int i = 0; i < streamAndFilters.length; i++) {
                 long bitsPerRecord = writeBitsPerField(schema, bitsPerField, filteredObjectSchemas[i], streamAndFilters[i].getStream());
-    
+
                 bitsRequiredPerStream[i] = bitsPerRecord * numRecordsToCopy;
-                fixedLengthArraysPerStream[i] = new FixedLengthElementArray(memoryRecycler,  bitsRequiredPerStream[i]);
+                fixedLengthArraysPerStream[i] = new FixedLengthElementArray(memoryRecycler, bitsRequiredPerStream[i]);
                 FixedLengthArrayWriter filteredArrayWriter = new FixedLengthArrayWriter(fixedLengthArraysPerStream[i]);
-    
-                for(int j=0;j<schema.numFields();j++) {
-                    if(filteredObjectSchemas[i].getPosition(schema.getFieldName(j)) != -1) {
+
+                for (int j = 0; j < schema.numFields(); j++) {
+                    if (filteredObjectSchemas[i].getPosition(schema.getFieldName(j)) != -1) {
                         fixedLengthArraysPerField[j].add(filteredArrayWriter);
                     }
                 }
             }
             /// END SETUP ///
-    
+
             /// read the unfiltered long array into memory
             FixedLengthElementArray unfilteredFixedLengthFields = FixedLengthElementArray.newFrom(in, memoryRecycler);
-    
+
             /// populate the filtered arrays (each field just gets written to all FixedLengthArrayWriters assigned to its field index)
             long bitsPerRecord = 0;
-            for(int fieldBits : bitsPerField)
+            for (int fieldBits : bitsPerField)
                 bitsPerRecord += fieldBits;
-    
+
             long stopBit = bitsPerRecord * numRecordsToCopy;
             long bitCursor = 0;
             int fieldCursor = 0;
-    
-            while(bitCursor < stopBit) {
-                if(!fixedLengthArraysPerField[fieldCursor].isEmpty()) {
+
+            while (bitCursor < stopBit) {
+                if (!fixedLengthArraysPerField[fieldCursor].isEmpty()) {
                     long fieldValue = bitsPerField[fieldCursor] > 56 ?
                             unfilteredFixedLengthFields.getLargeElementValue(bitCursor, bitsPerField[fieldCursor])
                             : unfilteredFixedLengthFields.getElementValue(bitCursor, bitsPerField[fieldCursor]);
-    
-                            for(int i=0;i<fixedLengthArraysPerField[fieldCursor].size();i++)
-                                fixedLengthArraysPerField[fieldCursor].get(i).writeField(fieldValue, bitsPerField[fieldCursor]);
+
+                    for (int i = 0; i < fixedLengthArraysPerField[fieldCursor].size(); i++)
+                        fixedLengthArraysPerField[fieldCursor].get(i).writeField(fieldValue, bitsPerField[fieldCursor]);
                 }
-    
+
                 bitCursor += bitsPerField[fieldCursor];
-                if(++fieldCursor == schema.numFields())
+                if (++fieldCursor == schema.numFields())
                     fieldCursor = 0;
-    
+
             }
-    
+
             /// write the filtered arrays
-            for(int i=0;i<os.length;i++) {
+            for (int i = 0; i < os.length; i++) {
                 long numLongsRequired = bitsRequiredPerStream[i] == 0 ? 0 : ((bitsRequiredPerStream[i] - 1) / 64) + 1;
                 fixedLengthArraysPerStream[i].writeTo(os[i], numLongsRequired);
             }
-    
+
             /// copy the var length arrays for populated fields
-            for(int i=0;i<schema.numFields();i++) {
+            for (int i = 0; i < schema.numFields(); i++) {
                 List<DataOutputStream> streamsWithFieldList = new ArrayList<DataOutputStream>();
-                for(int j=0;j<streamAndFilters.length;j++) {
+                for (int j = 0; j < streamAndFilters.length; j++) {
                     ObjectFilterConfig objectTypeConfig = streamAndFilters[j].getConfig().getObjectTypeConfig(schema.getName());
-                    if(objectTypeConfig.includesField(schema.getFieldName(i)))
+                    if (objectTypeConfig.includesField(schema.getFieldName(i)))
                         streamsWithFieldList.add(streamAndFilters[j].getStream());
                 }
-    
+
                 DataOutputStream streamsWithField[] = new DataOutputStream[streamsWithFieldList.size()];
                 streamsWithField = streamsWithFieldList.toArray(streamsWithField);
-    
+
                 long numBytesInVarLengthData = IOUtils.copyVLong(in, streamsWithField);
                 IOUtils.copyBytes(in, streamsWithField, numBytesInVarLengthData);
             }
         }
 
-        if(!delta)
+        if (!delta)
             copySnapshotPopulatedOrdinals(in, os);
     }
 
     private long writeBitsPerField(HollowObjectSchema unfilteredSchema, int bitsPerField[], HollowObjectSchema filteredSchema, DataOutputStream os) throws IOException {
         long bitsPerRecord = 0;
 
-        for(int i=0;i<unfilteredSchema.numFields();i++) {
-            if(filteredSchema.getPosition(unfilteredSchema.getFieldName(i)) != -1) {
+        for (int i = 0; i < unfilteredSchema.numFields(); i++) {
+            if (filteredSchema.getPosition(unfilteredSchema.getFieldName(i)) != -1) {
                 VarInt.writeVInt(os, bitsPerField[i]);
                 bitsPerRecord += bitsPerField[i];
             }
@@ -319,26 +320,26 @@ public class FilteredHollowBlobWriter {
 
         return bitsPerRecord;
     }
-    
+
     private List<HollowSchema> getFilteredSchemaList(List<HollowSchema> schemaList, HollowFilterConfig filterConfig) {
         List<HollowSchema> filteredList = new ArrayList<HollowSchema>();
-        
-        for(HollowSchema schema : schemaList) {
+
+        for (HollowSchema schema : schemaList) {
             HollowSchema filteredSchema = getFilteredSchema(schema, filterConfig);
-            if(filteredSchema != null)
+            if (filteredSchema != null)
                 filteredList.add(filteredSchema);
         }
-        
+
         return filteredList;
     }
-    
+
     private HollowSchema getFilteredSchema(HollowSchema schema, HollowFilterConfig filterConfig) {
-        if(filterConfig.doesIncludeType(schema.getName())) {
-            if(schema.getSchemaType() == SchemaType.OBJECT)
+        if (filterConfig.doesIncludeType(schema.getName())) {
+            if (schema.getSchemaType() == SchemaType.OBJECT)
                 return getFilteredObjectSchema((HollowObjectSchema) schema, filterConfig);
             return schema;
         }
-        
+
         return null;
     }
 
@@ -347,18 +348,18 @@ public class FilteredHollowBlobWriter {
 
         int numIncludedFields = 0;
 
-        for(int i=0;i<schema.numFields();i++) {
-            if(typeConfig.includesField(schema.getFieldName(i)))
+        for (int i = 0; i < schema.numFields(); i++) {
+            if (typeConfig.includesField(schema.getFieldName(i)))
                 numIncludedFields++;
         }
 
-        if(numIncludedFields == schema.numFields())
+        if (numIncludedFields == schema.numFields())
             return schema;
-        
+
         HollowObjectSchema filteredSchema = new HollowObjectSchema(schema.getName(), numIncludedFields, schema.getPrimaryKey());
 
-        for(int i=0;i<schema.numFields();i++) {
-            if(typeConfig.includesField(schema.getFieldName(i)))
+        for (int i = 0; i < schema.numFields(); i++) {
+            if (typeConfig.includesField(schema.getFieldName(i)))
                 filteredSchema.addField(schema.getFieldName(i), schema.getFieldType(i), schema.getReferencedType(i));
         }
 
@@ -366,86 +367,86 @@ public class FilteredHollowBlobWriter {
     }
 
     private void copyListState(boolean delta, HollowBlobInput in, DataOutputStream[] os, int numShards) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             copyVInt(in, os);
-        
-        for(int shard=0;shard<numShards;shard++) {
+
+        for (int shard = 0; shard < numShards; shard++) {
             copyVInt(in, os);  /// maxOrdinal
-    
-            if(delta) {
+
+            if (delta) {
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
             }
-    
+
             copyVInt(in, os);  /// bitsPerListPointer
             copyVInt(in, os);  /// bitsPerElement
             copyVLong(in, os); /// totalNumberOfElements
-    
+
             copySegmentedLongArray(in, os);
             copySegmentedLongArray(in, os);
         }
 
-        if(!delta)
+        if (!delta)
             copySnapshotPopulatedOrdinals(in, os);
     }
 
     private void copySetState(boolean delta, HollowBlobInput in, DataOutputStream[] os, int numShards) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             copyVInt(in, os);
-        
-        for(int shard=0;shard<numShards;shard++) {
+
+        for (int shard = 0; shard < numShards; shard++) {
             copyVInt(in, os);  /// max ordinal
-    
-            if(delta) {
+
+            if (delta) {
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
             }
-    
+
             copyVInt(in, os);  /// bitsPerSetPointer
             copyVInt(in, os);  /// bitsPerSetSizeValue
             copyVInt(in, os);  /// bitsPerElement
             copyVLong(in, os); /// totalNumberOfBuckets
-    
+
             copySegmentedLongArray(in, os);
             copySegmentedLongArray(in, os);
         }
 
-        if(!delta)
+        if (!delta)
             copySnapshotPopulatedOrdinals(in, os);
     }
 
     private void copyMapState(boolean delta, HollowBlobInput in, DataOutputStream[] os, int numShards) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             copyVInt(in, os);
-        
-        for(int shard=0;shard<numShards;shard++) {
+
+        for (int shard = 0; shard < numShards; shard++) {
             copyVInt(in, os);  /// max ordinal
-    
-            if(delta) {
+
+            if (delta) {
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
                 GapEncodedVariableLengthIntegerReader.copyEncodedDeltaOrdinals(in, os);
             }
-    
+
             copyVInt(in, os);  /// bitsPerMapPointer
             copyVInt(in, os);  /// bitsPerMapSizeValue
             copyVInt(in, os);  /// bitsPerKeyElement
             copyVInt(in, os);  /// bitsPerValueElement
             copyVLong(in, os); /// totalNumberOfBuckets
-    
+
             copySegmentedLongArray(in, os);
             copySegmentedLongArray(in, os);
         }
 
-        if(!delta)
+        if (!delta)
             copySnapshotPopulatedOrdinals(in, os);
     }
 
     private void copySnapshotPopulatedOrdinals(HollowBlobInput in, DataOutputStream[] os) throws IOException {
         int numLongs = in.readInt();
-        for(int i=0;i<os.length;i++)
+        for (int i = 0; i < os.length; i++)
             os[i].writeInt(numLongs);
 
         IOUtils.copyBytes(in, os, numLongs * 8);
     }
-    
+
 }

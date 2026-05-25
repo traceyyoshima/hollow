@@ -21,6 +21,7 @@ import static com.netflix.hollow.core.HollowConstants.ORDINAL_NONE;
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.read.engine.HollowTypeReadStateShard;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.util.BitSet;
 
 class HollowMapTypeReadStateShard implements HollowTypeReadStateShard {
@@ -44,21 +45,21 @@ class HollowMapTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public int size(int ordinal) {
-        int size = (int)dataElements.mapPointerAndSizeData.getElementValue(((long)ordinal * dataElements.bitsPerFixedLengthMapPortion) + dataElements.bitsPerMapPointer, dataElements.bitsPerMapSizeValue);
+        int size = (int) dataElements.mapPointerAndSizeData.getElementValue(((long) ordinal * dataElements.bitsPerFixedLengthMapPortion) + dataElements.bitsPerMapPointer, dataElements.bitsPerMapSizeValue);
         return size;
     }
 
-    int get(int hashCode, long startBucket, long endBucket, int keyOrdinal)  {
+    int get(int hashCode, long startBucket, long endBucket, int keyOrdinal) {
         hashCode = HashCodes.hashInt(hashCode);
         long bucket = startBucket + (hashCode & (endBucket - startBucket - 1));
         int bucketKeyOrdinal = dataElements.getBucketKeyByAbsoluteIndex(bucket);
 
-        while(bucketKeyOrdinal != dataElements.emptyBucketKeyValue) {
-            if(bucketKeyOrdinal == keyOrdinal) {
+        while (bucketKeyOrdinal != dataElements.emptyBucketKeyValue) {
+            if (bucketKeyOrdinal == keyOrdinal) {
                 return dataElements.getBucketValueByAbsoluteIndex(bucket);
             }
             bucket++;
-            if(bucket == endBucket)
+            if (bucket == endBucket)
                 bucket = startBucket;
             bucketKeyOrdinal = dataElements.getBucketKeyByAbsoluteIndex(bucket);
         }
@@ -68,7 +69,7 @@ class HollowMapTypeReadStateShard implements HollowTypeReadStateShard {
     public long relativeBucket(long absoluteBucketIndex) {
         long bucketValue;
         long key = dataElements.getBucketKeyByAbsoluteIndex(absoluteBucketIndex);
-        if(key == dataElements.emptyBucketKeyValue)
+        if (key == dataElements.emptyBucketKeyValue)
             return -1L;
         bucketValue = key << 32 | dataElements.getBucketValueByAbsoluteIndex(absoluteBucketIndex);
         return bucketValue;
@@ -76,16 +77,16 @@ class HollowMapTypeReadStateShard implements HollowTypeReadStateShard {
 
     protected void applyShardToChecksum(HollowChecksum checksum, BitSet populatedOrdinals, int shardNumber, int numShards) {
         int ordinal = populatedOrdinals.nextSetBit(shardNumber);
-        while(ordinal != ORDINAL_NONE) {
-            if((ordinal & (numShards - 1)) == shardNumber) {
+        while (ordinal != ORDINAL_NONE) {
+            if ((ordinal & (numShards - 1)) == shardNumber) {
                 int shardOrdinal = ordinal / numShards;
                 int numBuckets = HashCodes.hashTableSize(size(shardOrdinal));
                 long offset = dataElements.getStartBucket(shardOrdinal);
 
                 checksum.applyInt(ordinal);
-                for(int i=0; i<numBuckets; i++) {
+                for (int i = 0; i < numBuckets; i++) {
                     int bucketKey = dataElements.getBucketKeyByAbsoluteIndex(offset + i);
-                    if(bucketKey != dataElements.emptyBucketKeyValue) {
+                    if (bucketKey != dataElements.emptyBucketKeyValue) {
                         checksum.applyInt(i);
                         checksum.applyInt(bucketKey);
                         checksum.applyInt(dataElements.getBucketValueByAbsoluteIndex(offset + i));
@@ -102,23 +103,23 @@ class HollowMapTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public long getApproximateHeapFootprintInBytes() {
-        long requiredBitsForMapPointers = ((long)dataElements.maxOrdinal + 1) * dataElements.bitsPerFixedLengthMapPortion;
-        long requiredBitsForMapBuckets = (long)dataElements.totalNumberOfBuckets * dataElements.bitsPerMapEntry;
+        long requiredBitsForMapPointers = ((long) dataElements.maxOrdinal + 1) * dataElements.bitsPerFixedLengthMapPortion;
+        long requiredBitsForMapBuckets = (long) dataElements.totalNumberOfBuckets * dataElements.bitsPerMapEntry;
         long requiredBits = requiredBitsForMapPointers + requiredBitsForMapBuckets;
         return requiredBits / 8;
     }
-    
+
     public long getApproximateHoleCostInBytes(BitSet populatedOrdinals, int shardNumber, int numShards) {
         long holeBits = 0;
-        
+
         int holeOrdinal = populatedOrdinals.nextClearBit(0);
-        while((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
-            if((holeOrdinal & (numShards - 1)) == shardNumber)
+        while ((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
+            if ((holeOrdinal & (numShards - 1)) == shardNumber)
                 holeBits += dataElements.bitsPerFixedLengthMapPortion;
-            
+
             holeOrdinal = populatedOrdinals.nextClearBit(holeOrdinal + 1);
         }
-        
+
         return holeBits / 8;
     }
 }

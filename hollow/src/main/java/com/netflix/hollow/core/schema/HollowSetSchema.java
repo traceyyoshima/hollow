@@ -19,6 +19,7 @@ package com.netflix.hollow.core.schema;
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -27,9 +28,8 @@ import java.util.Objects;
 /**
  * A schema for a Set record type.
  *
- * @see HollowSchema
- *
  * @author dkoszewnik
+ * @see HollowSchema
  *
  */
 public class HollowSetSchema extends HollowCollectionSchema {
@@ -72,12 +72,12 @@ public class HollowSetSchema extends HollowCollectionSchema {
     public boolean equals(Object other) {
         if (this == other)
             return true;
-        if(!(other instanceof HollowSetSchema))
+        if (!(other instanceof HollowSetSchema))
             return false;
-        HollowSetSchema otherSchema = (HollowSetSchema)other;
-        if(!getName().equals(otherSchema.getName()))
+        HollowSetSchema otherSchema = (HollowSetSchema) other;
+        if (!getName().equals(otherSchema.getName()))
             return false;
-        if(!getElementType().equals(otherSchema.getElementType()))
+        if (!getElementType().equals(otherSchema.getElementType()))
             return false;
 
         return isNullableObjectEquals(hashKey, otherSchema.getHashKey());
@@ -97,11 +97,11 @@ public class HollowSetSchema extends HollowCollectionSchema {
         StringBuilder builder = new StringBuilder(getName());
         builder.append(" Set<").append(getElementType()).append(">");
 
-        if(hashKey != null) {
+        if (hashKey != null) {
             builder.append(" @HashKey(");
-            if(hashKey.numFields() > 0) {
+            if (hashKey.numFields() > 0) {
                 builder.append(hashKey.getFieldPath(0));
-                for(int i=1;i<hashKey.numFields();i++) {
+                for (int i = 1; i < hashKey.numFields(); i++) {
                     builder.append(", ").append(hashKey.getFieldPath(i));
                 }
             }
@@ -116,7 +116,7 @@ public class HollowSetSchema extends HollowCollectionSchema {
     public void writeTo(OutputStream os) throws IOException {
         DataOutputStream dos = new DataOutputStream(os);
 
-        if(getHashKey() != null)
+        if (getHashKey() != null)
             dos.write(SchemaType.SET.getTypeIdWithPrimaryKey());
         else
             dos.write(SchemaType.SET.getTypeId());
@@ -124,9 +124,9 @@ public class HollowSetSchema extends HollowCollectionSchema {
         dos.writeUTF(getName());
         dos.writeUTF(getElementType());
 
-        if(getHashKey() != null) {
+        if (getHashKey() != null) {
             VarInt.writeVInt(dos, getHashKey().numFields());
-            for(int i=0;i<getHashKey().numFields();i++) {
+            for (int i = 0; i < getHashKey().numFields(); i++) {
                 dos.writeUTF(getHashKey().getFieldPath(i));
             }
         }

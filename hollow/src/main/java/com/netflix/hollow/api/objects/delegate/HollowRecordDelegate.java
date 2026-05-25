@@ -25,10 +25,10 @@ package com.netflix.hollow.api.objects.delegate;
  * then read from the copy of the data.  The intention is that the cached delegate has the performance profile of a POJO, while
  * the lookup delegate imposes the minor performance penalty incurred by reading directly from Hollow.
  * <p>
- * The performance penalty of a lookup delegate is minor enough that it doesn't usually matter except in the tightest of loops.  
+ * The performance penalty of a lookup delegate is minor enough that it doesn't usually matter except in the tightest of loops.
  * If a type exists which has a low cardinality but is accessed disproportionately frequently, then it may be a good candidate
- * to be represented with a cached delegate. 
- * 
+ * to be represented with a cached delegate.
+ *
  */
 public interface HollowRecordDelegate {
 

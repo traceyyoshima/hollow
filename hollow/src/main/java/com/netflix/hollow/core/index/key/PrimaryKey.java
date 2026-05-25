@@ -22,6 +22,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Arrays;
 
 /**
@@ -37,7 +38,7 @@ public class PrimaryKey {
      * Creates a primary key instance from the type and field paths. If no fields are specified, then this uses the
      * the schema attached to the HollowDataAccess to generate a primary key instance based on the
      * {@link com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey} defined for the type.
-     *
+     * <p>
      * This method is typically used for building indexes.
      *
      * @param hollowDataAccess hollow data access or state engine (can be null if fieldPaths are provided)
@@ -63,10 +64,10 @@ public class PrimaryKey {
     /**
      * Define a PrimaryKey, which specifies a set of one or more field(s) which should be unique for each record of the given type.
      *
-     * @param type the type name
-     * @param fieldPaths  The field definitions in a primary key may be hierarchical (traverse multiple record types) via dot-notation.
-     * For example, the field definition <i>movie.country.id</i> may be used to traverse a child record referenced by the field <i>movie</i>,
-     * its child record referenced by the field <i>country</i>, and finally the country's field <i>id</i>.
+     * @param type       the type name
+     * @param fieldPaths The field definitions in a primary key may be hierarchical (traverse multiple record types) via dot-notation.
+     *                   For example, the field definition <i>movie.country.id</i> may be used to traverse a child record referenced by the field <i>movie</i>,
+     *                   its child record referenced by the field <i>country</i>, and finally the country's field <i>id</i>.
      */
     public PrimaryKey(String type, String... fieldPaths) {
         if (fieldPaths == null || fieldPaths.length == 0) {
@@ -104,7 +105,7 @@ public class PrimaryKey {
     /**
      * The field path index is the object schemas' field positions for a particular field path.
      *
-     * @param dataset the data set
+     * @param dataset      the data set
      * @param fieldPathIdx the index to a field path string
      * @return the field path index
      */
@@ -116,15 +117,15 @@ public class PrimaryKey {
      * Returns the ultimate field type of the specified type/field path in the provided dataset.
      *
      * @param dataAccess the data set
-     * @param type the type name
-     * @param fieldPath the field path
+     * @param type       the type name
+     * @param fieldPath  the field path
      * @return the field type
      */
     public static FieldType getFieldType(HollowDataset dataAccess, String type, String fieldPath) {
-        HollowObjectSchema schema = (HollowObjectSchema)dataAccess.getSchema(type);
+        HollowObjectSchema schema = (HollowObjectSchema) dataAccess.getSchema(type);
         int pathIndexes[] = getFieldPathIndex(dataAccess, type, fieldPath);
-        for(int i=0;i<pathIndexes.length - 1;i++)
-            schema = (HollowObjectSchema)dataAccess.getSchema(schema.getReferencedType(pathIndexes[i]));
+        for (int i = 0; i < pathIndexes.length - 1; i++)
+            schema = (HollowObjectSchema) dataAccess.getSchema(schema.getReferencedType(pathIndexes[i]));
         return schema.getFieldType(pathIndexes[pathIndexes.length - 1]);
     }
 
@@ -132,15 +133,15 @@ public class PrimaryKey {
      * Returns the ultimate field Schema of the specified type/field path in the provided dataset.
      *
      * @param dataAccess the data set
-     * @param type the type name
-     * @param fieldPath the field path
+     * @param type       the type name
+     * @param fieldPath  the field path
      * @return the field schema
      */
     public static HollowObjectSchema getFieldSchema(HollowDataset dataAccess, String type, String fieldPath) {
-        HollowObjectSchema schema = (HollowObjectSchema)dataAccess.getSchema(type);
+        HollowObjectSchema schema = (HollowObjectSchema) dataAccess.getSchema(type);
         int pathIndexes[] = getFieldPathIndex(dataAccess, type, fieldPath);
         for (int i = 0; i < pathIndexes.length; i++)
-            schema = (HollowObjectSchema)dataAccess.getSchema(schema.getReferencedType(pathIndexes[i]));
+            schema = (HollowObjectSchema) dataAccess.getSchema(schema.getReferencedType(pathIndexes[i]));
         return schema;
     }
 
@@ -148,8 +149,8 @@ public class PrimaryKey {
      * Returns a separated field path, which has been auto-expanded if necessary based on the provided primary key field
      * path.
      *
-     * @param dataset the data access
-     * @param type the type name
+     * @param dataset   the data access
+     * @param type      the type name
      * @param fieldPath the field path
      * @return the separated field path
      */
@@ -158,7 +159,7 @@ public class PrimaryKey {
         String fieldPathParts[] = new String[fieldPathIdx.length];
 
         HollowObjectSchema schema = (HollowObjectSchema) dataset.getSchema(type);
-        for(int i=0;i<fieldPathParts.length;i++) {
+        for (int i = 0; i < fieldPathParts.length; i++) {
             fieldPathParts[i] = schema.getFieldName(fieldPathIdx[i]);
             schema = (HollowObjectSchema) dataset.getSchema(schema.getReferencedType(fieldPathIdx[i]));
         }
@@ -169,8 +170,8 @@ public class PrimaryKey {
     /**
      * The field path index is the object schemas' field positions for a particular field path.
      *
-     * @param dataset the data set
-     * @param type the type name
+     * @param dataset   the data set
+     * @param type      the type name
      * @param fieldPath the field path string
      * @return the field path index
      */

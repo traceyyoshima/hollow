@@ -30,6 +30,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectTypeMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeMapper;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -78,7 +79,7 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
         this.matchFieldPaths = matchFields.stream()
                 .map(mf -> mf.fieldPath.toString())
                 .toArray(String[]::new);
-        
+
         this.hpki = new HollowPrimaryKeyIndex(consumer.getStateEngine(), uniqueSchemaName, matchFieldPaths);
     }
 
@@ -88,7 +89,7 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
 
         // Validate primary key field paths
         List<FieldPaths.FieldPath<FieldPaths.ObjectFieldSegment>> paths = Stream.of(
-                primaryTypeKey.getFieldPaths())
+                        primaryTypeKey.getFieldPaths())
                 .map(fp -> FieldPaths
                         .createFieldPathForPrimaryKey(consumer.getStateEngine(), primaryTypeName, fp))
                 .collect(toList());
@@ -160,8 +161,7 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
     public T findMatch(Q key) {
         Object[] keyArray = new Object[matchFields.size()];
         int keyArrayLogicalSize = 0;
-        for (int i = 0; i < matchFields.size(); i++)
-        {
+        for (int i = 0; i < matchFields.size(); i++) {
             Object matched = matchFields.get(i).extract(key);
             if (matched != null) {
                 keyArray[keyArrayLogicalSize++] = matched;
@@ -188,10 +188,12 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
 
     // HollowConsumer.RefreshListener
 
-    @Override public void refreshStarted(long currentVersion, long requestedVersion) {
+    @Override
+    public void refreshStarted(long currentVersion, long requestedVersion) {
     }
 
-    @Override public void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
+    @Override
+    public void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
         HollowPrimaryKeyIndex hpki = this.hpki;
         hpki.detachFromDeltaUpdates();
         hpki = new HollowPrimaryKeyIndex(consumer.getStateEngine(), hpki.getPrimaryKey());
@@ -200,39 +202,45 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
         this.api = api;
     }
 
-    @Override public void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
+    @Override
+    public void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
         this.api = api;
     }
 
-    @Override public void blobLoaded(HollowConsumer.Blob transition) {
+    @Override
+    public void blobLoaded(HollowConsumer.Blob transition) {
     }
 
-    @Override public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
+    @Override
+    public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
     }
 
-    @Override public void refreshFailed(
+    @Override
+    public void refreshFailed(
             long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) {
     }
 
     // HollowConsumer.RefreshRegistrationListener
 
-    @Override public void onBeforeAddition(HollowConsumer c) {
+    @Override
+    public void onBeforeAddition(HollowConsumer c) {
         if (c != consumer) {
             throw new IllegalStateException("The index's consumer and the listener's consumer are not the same");
         }
         hpki.listenForDeltaUpdates();
     }
 
-    @Override public void onAfterRemoval(HollowConsumer c) {
+    @Override
+    public void onAfterRemoval(HollowConsumer c) {
         hpki.detachFromDeltaUpdates();
     }
 
     /**
      * Starts the building of a {@link UniqueKeyIndex}.
      *
-     * @param consumer the consumer containing instances of the given unique type
+     * @param consumer   the consumer containing instances of the given unique type
      * @param uniqueType the unique type
-     * @param <T> the unique type
+     * @param <T>        the unique type
      * @return a builder
      */
     public static <T extends HollowObject> Builder<T> from(HollowConsumer consumer, Class<T> uniqueType) {
@@ -260,8 +268,8 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
          * Binds the field paths with those of the primary key associated with the schema of the unique type.
          *
          * @throws com.netflix.hollow.api.error.SchemaNotFoundException if there is no schema for the unique
-         * type
-         * @throws IllegalArgumentException if there is no primary key associated with the unique type
+         *                                                              type
+         * @throws IllegalArgumentException                             if there is no primary key associated with the unique type
          */
         public Builder<T> bindToPrimaryKey() {
             String primaryTypeName = HollowTypeMapper.getDefaultTypeName(uniqueType);
@@ -282,12 +290,12 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
          * {@link FieldPath} annotated fields or methods on the given key type.
          *
          * @param keyType the key type
-         * @param <Q> the key type
+         * @param <Q>     the key type
          * @return a {@code UniqueKeyIndex}
          * @throws IllegalArgumentException if the key type declares one or more invalid field paths
-         * or invalid types given resolution of corresponding field paths
+         *                                  or invalid types given resolution of corresponding field paths
          * @throws IllegalArgumentException if the builder is bound to the primary key of the unique type and
-         * the field paths declared by the key type are not the identical to those declared by the primary key
+         *                                  the field paths declared by the key type are not the identical to those declared by the primary key
          */
         public <Q> UniqueKeyIndex<T, Q> usingBean(Class<Q> keyType) {
             Objects.requireNonNull(keyType);
@@ -300,13 +308,13 @@ public class UniqueKeyIndex<T extends HollowObject, Q>
          *
          * @param keyFieldPath the key field path
          * @param keyFieldType the key type
-         * @param <Q> the key type
+         * @param <Q>          the key type
          * @return a {@code UniqueKeyIndex}
          * @throws IllegalArgumentException if the key field path is empty or invalid
          * @throws IllegalArgumentException if the key field type is invalid given resolution of the
-         * key field path
+         *                                  key field path
          * @throws IllegalArgumentException if the builder is bound to the primary key of the unique type and
-         * the field path declared by the key type is not identical to the keyFieldPath
+         *                                  the field path declared by the key type is not identical to the keyFieldPath
          */
         public <Q> UniqueKeyIndex<T, Q> usingPath(String keyFieldPath, Class<Q> keyFieldType) {
             Objects.requireNonNull(keyFieldPath);

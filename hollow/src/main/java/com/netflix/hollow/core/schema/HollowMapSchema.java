@@ -19,6 +19,7 @@ package com.netflix.hollow.core.schema;
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -27,9 +28,8 @@ import java.util.Objects;
 /**
  * A schema for a Map record type
  *
- * @see HollowSchema
- *
  * @author dkoszewnik
+ * @see HollowSchema
  *
  */
 public class HollowMapSchema extends HollowSchema {
@@ -85,14 +85,14 @@ public class HollowMapSchema extends HollowSchema {
     public boolean equals(Object other) {
         if (this == other)
             return true;
-        if(!(other instanceof HollowMapSchema))
+        if (!(other instanceof HollowMapSchema))
             return false;
-        HollowMapSchema otherSchema = (HollowMapSchema)other;
-        if(!getName().equals(otherSchema.getName()))
+        HollowMapSchema otherSchema = (HollowMapSchema) other;
+        if (!getName().equals(otherSchema.getName()))
             return false;
-        if(!getKeyType().equals(otherSchema.getKeyType()))
+        if (!getKeyType().equals(otherSchema.getKeyType()))
             return false;
-        if(!getValueType().equals(otherSchema.getValueType()))
+        if (!getValueType().equals(otherSchema.getValueType()))
             return false;
 
         return isNullableObjectEquals(hashKey, otherSchema.getHashKey());
@@ -113,11 +113,11 @@ public class HollowMapSchema extends HollowSchema {
         StringBuilder builder = new StringBuilder(getName());
         builder.append(" Map<").append(getKeyType()).append(",").append(getValueType()).append(">");
 
-        if(hashKey != null) {
+        if (hashKey != null) {
             builder.append(" @HashKey(");
-            if(hashKey.numFields() > 0) {
+            if (hashKey.numFields() > 0) {
                 builder.append(hashKey.getFieldPath(0));
-                for(int i=1;i<hashKey.numFields();i++) {
+                for (int i = 1; i < hashKey.numFields(); i++) {
                     builder.append(", ").append(hashKey.getFieldPath(i));
                 }
             }
@@ -132,7 +132,7 @@ public class HollowMapSchema extends HollowSchema {
     public void writeTo(OutputStream os) throws IOException {
         DataOutputStream dos = new DataOutputStream(os);
 
-        if(getHashKey() != null)
+        if (getHashKey() != null)
             dos.write(SchemaType.MAP.getTypeIdWithPrimaryKey());
         else
             dos.write(SchemaType.MAP.getTypeId());
@@ -141,9 +141,9 @@ public class HollowMapSchema extends HollowSchema {
         dos.writeUTF(getKeyType());
         dos.writeUTF(getValueType());
 
-        if(getHashKey() != null) {
+        if (getHashKey() != null) {
             VarInt.writeVInt(dos, getHashKey().numFields());
-            for(int i=0;i<getHashKey().numFields();i++) {
+            for (int i = 0; i < getHashKey().numFields(); i++) {
                 dos.writeUTF(getHashKey().getFieldPath(i));
             }
         }

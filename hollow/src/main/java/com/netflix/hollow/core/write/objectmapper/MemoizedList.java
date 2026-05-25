@@ -21,7 +21,7 @@ import java.util.Collection;
 
 /**
  * A MemoizedList is a java.util.ArrayList which is expected to be memoized during a producer cycle.
- * 
+ * <p>
  * When a HollowObjectMapper adds a MemoizedList to the HollowWriteStateEngine, it will tag it with the ordinal
  * which the corresponding record is assigned.  If the same MemoizedList instance is encountered during the same cycle,
  * then it will short-circuit the process of serializing the list -- returning the previously memoized ordinal.

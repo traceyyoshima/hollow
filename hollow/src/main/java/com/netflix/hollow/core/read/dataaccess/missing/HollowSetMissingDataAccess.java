@@ -28,7 +28,7 @@ import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 
 /**
- * Used when an entire SET type, which is expected by a Generated Hollow API, is missing from the actual data.  
+ * Used when an entire SET type, which is expected by a Generated Hollow API, is missing from the actual data.
  */
 public class HollowSetMissingDataAccess implements HollowSetTypeDataAccess {
 
@@ -97,7 +97,7 @@ public class HollowSetMissingDataAccess implements HollowSetTypeDataAccess {
     @Override
     public void setSamplingDirector(HollowSamplingDirector director) {
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
     }

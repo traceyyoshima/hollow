@@ -17,6 +17,7 @@
 package com.netflix.hollow.diffview.effigy;
 
 import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class HollowEffigy {
 
     final HollowTypeDataAccess dataAccess;
     final int ordinal;
-    
+
     private List<Field> fields;
 
     public HollowEffigy(String objectType) {
@@ -41,7 +42,7 @@ public class HollowEffigy {
         this.ordinal = -1;
         this.fields = new ArrayList<Field>();
     }
-    
+
     public HollowEffigy(HollowEffigyFactory factory, HollowTypeDataAccess dataAccess, int ordinal) {
         this.factory = factory;
         this.objectType = null;
@@ -52,23 +53,23 @@ public class HollowEffigy {
     public void add(HollowEffigy.Field field) {
         fields.add(field);
     }
-    
+
     public String getObjectType() {
-        if(objectType != null)
+        if (objectType != null)
             return objectType;
         return dataAccess.getSchema().getName();
     }
-    
+
     public HollowTypeDataAccess getDataAccess() {
         return dataAccess;
     }
-    
+
     public int getOrdinal() {
         return ordinal;
     }
 
     public List<Field> getFields() {
-        if(fields == null)
+        if (fields == null)
             fields = factory.createFields(this);
         return fields;
     }
@@ -82,7 +83,7 @@ public class HollowEffigy {
         public Field(String fieldName, HollowEffigy value) {
             this(fieldName, value.getObjectType(), value);
         }
-        
+
         public Field(String fieldName, String typeName, Object value) {
             this.fieldName = fieldName;
             this.typeName = typeName;
@@ -113,12 +114,12 @@ public class HollowEffigy {
 
         @Override
         public boolean equals(Object other) {
-            if(this == other)
+            if (this == other)
                 return true;
 
-            if(other instanceof Field) {
-                if(this.fieldName.equals(((Field) other).fieldName) && this.typeName.equals(((Field) other).typeName)) {
-                    if(this.value == null)
+            if (other instanceof Field) {
+                if (this.fieldName.equals(((Field) other).fieldName) && this.typeName.equals(((Field) other).typeName)) {
+                    if (this.value == null)
                         return ((Field) other).value == null;
                     return this.value.equals(((Field) other).value);
                 }
@@ -142,10 +143,10 @@ public class HollowEffigy {
 
     @Override
     public boolean equals(Object other) {
-        if(this == other)
+        if (this == other)
             return true;
 
-        if(other instanceof HollowEffigy) {
+        if (other instanceof HollowEffigy) {
             HollowEffigy otherEffigy = (HollowEffigy) other;
             return this.getFields().equals(otherEffigy.getFields());
         }

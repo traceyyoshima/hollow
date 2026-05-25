@@ -17,6 +17,7 @@
 package com.netflix.hollow.core.schema;
 
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StreamTokenizer;
@@ -81,8 +82,8 @@ public class HollowSchemaParser {
 
     private static HollowSchema parseSchema(StreamTokenizer tokenizer) throws IOException {
         int tok = tokenizer.nextToken();
-        while(tok != StreamTokenizer.TT_WORD) {
-            if(tok == StreamTokenizer.TT_EOF)
+        while (tok != StreamTokenizer.TT_WORD) {
+            if (tok == StreamTokenizer.TT_EOF)
                 return null;
             tok = tokenizer.nextToken();
         }
@@ -90,12 +91,12 @@ public class HollowSchemaParser {
         String typeName = tokenizer.sval;
 
         tok = tokenizer.nextToken();
-        if(tok == StreamTokenizer.TT_WORD) {
-            if("List".equals(tokenizer.sval)) {
+        if (tok == StreamTokenizer.TT_WORD) {
+            if ("List".equals(tokenizer.sval)) {
                 return parseListSchema(typeName, tokenizer);
-            } else if("Set".equals(tokenizer.sval)) {
+            } else if ("Set".equals(tokenizer.sval)) {
                 return parseSetSchema(typeName, tokenizer);
-            } else if("Map".equals(tokenizer.sval)) {
+            } else if ("Map".equals(tokenizer.sval)) {
                 return parseMapSchema(typeName, tokenizer);
             } else {
                 throw new IOException("Invalid syntax: expected one of '{', 'List', 'Set', or 'Map' after type declaration for '" + typeName + "'");
@@ -113,46 +114,46 @@ public class HollowSchemaParser {
 
         int tok = tokenizer.nextToken();
         List<String> tokens = new ArrayList<String>();
-        while(tokenizer.ttype != '}') {
-            if(tok != StreamTokenizer.TT_WORD)
+        while (tokenizer.ttype != '}') {
+            if (tok != StreamTokenizer.TT_WORD)
                 throw new IOException("Invalid syntax, expected field type: " + typeName);
 
             tokens.add(tokenizer.sval);
             tokenizer.nextToken();
 
-            if(tok != StreamTokenizer.TT_WORD)
+            if (tok != StreamTokenizer.TT_WORD)
                 throw new IOException("Invalid syntax, expected field name: " + typeName);
 
             String fieldName = tokenizer.sval;
             tokens.add(fieldName);
             tokenizer.nextToken();
 
-            if(tokenizer.ttype != ';')
+            if (tokenizer.ttype != ';')
                 throw new IOException("Invalid syntax, expected semicolon: " + typeName + "." + fieldName);
 
             tokenizer.nextToken();
         }
 
         HollowObjectSchema schema = new HollowObjectSchema(typeName, tokens.size() / 2, keyFieldPaths);
-        for(int i=0;i<tokens.size();i+=2) {
+        for (int i = 0; i < tokens.size(); i += 2) {
             String fieldType = tokens.get(i);
 
-            if("int".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.INT);
-            } else if("long".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.LONG);
-            } else if("float".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.FLOAT);
-            } else if("double".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.DOUBLE);
-            } else if("boolean".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.BOOLEAN);
-            } else if("string".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.STRING);
-            } else if("bytes".equals(fieldType)) {
-                schema.addField(tokens.get(i+1), FieldType.BYTES);
+            if ("int".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.INT);
+            } else if ("long".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.LONG);
+            } else if ("float".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.FLOAT);
+            } else if ("double".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.DOUBLE);
+            } else if ("boolean".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.BOOLEAN);
+            } else if ("string".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.STRING);
+            } else if ("bytes".equals(fieldType)) {
+                schema.addField(tokens.get(i + 1), FieldType.BYTES);
             } else {
-                schema.addField(tokens.get(i+1), FieldType.REFERENCE, fieldType);
+                schema.addField(tokens.get(i + 1), FieldType.REFERENCE, fieldType);
             }
         }
 
@@ -162,22 +163,22 @@ public class HollowSchemaParser {
     private static HollowListSchema parseListSchema(String typeName, StreamTokenizer tokenizer) throws IOException {
         int tok = tokenizer.nextToken();
 
-        if(tokenizer.ttype != '<')
+        if (tokenizer.ttype != '<')
             throw new IOException("Invalid Syntax: Expected '<' after 'List' for type " + typeName);
 
         tok = tokenizer.nextToken();
-        if(tok != StreamTokenizer.TT_WORD) {
+        if (tok != StreamTokenizer.TT_WORD) {
             log.warning("Invalid Syntax: Expected element type declaration: " + typeName);
         }
 
         String elementType = tokenizer.sval;
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != '>')
+        if (tokenizer.ttype != '>')
             throw new IOException("Invalid Syntax: Expected '>' element type declaration: " + typeName);
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != ';')
+        if (tokenizer.ttype != ';')
             throw new IOException("Invalid Syntax: Expected semicolon after List schema declaration: " + typeName);
 
         return new HollowListSchema(typeName, elementType);
@@ -186,24 +187,24 @@ public class HollowSchemaParser {
     private static HollowSetSchema parseSetSchema(String typeName, StreamTokenizer tokenizer) throws IOException {
         int tok = tokenizer.nextToken();
 
-        if(tokenizer.ttype != '<')
+        if (tokenizer.ttype != '<')
             throw new IOException("Invalid Syntax: Expected '<' after 'Set' for type " + typeName);
 
         tok = tokenizer.nextToken();
-        if(tok != StreamTokenizer.TT_WORD) {
+        if (tok != StreamTokenizer.TT_WORD) {
             log.warning("Invalid Syntax: Expected element type declaration: " + typeName);
         }
 
         String elementType = tokenizer.sval;
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != '>')
+        if (tokenizer.ttype != '>')
             throw new IOException("Invalid Syntax: Expected '>' element type declaration: " + typeName);
 
         tok = tokenizer.nextToken();
         String hashKeyPaths[] = parseHashKey(tokenizer);
 
-        if(tokenizer.ttype != ';')
+        if (tokenizer.ttype != ';')
             throw new IOException("Invalid Syntax: Expected semicolon after Set schema declaration: " + typeName);
 
         return new HollowSetSchema(typeName, elementType, hashKeyPaths);
@@ -212,35 +213,35 @@ public class HollowSchemaParser {
     private static HollowMapSchema parseMapSchema(String typeName, StreamTokenizer tokenizer) throws IOException {
         int tok = tokenizer.nextToken();
 
-        if(tokenizer.ttype != '<')
+        if (tokenizer.ttype != '<')
             throw new IOException("Invalid Syntax: Expected '<' after 'Map' for type " + typeName);
 
         tok = tokenizer.nextToken();
-        if(tok != StreamTokenizer.TT_WORD) {
+        if (tok != StreamTokenizer.TT_WORD) {
             log.warning("Invalid Syntax: Expected element type declaration: " + typeName);
         }
 
         String keyType = tokenizer.sval;
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != ',')
+        if (tokenizer.ttype != ',')
             throw new IOException("Invalid Syntax: Expected ',' after key type declaration: " + typeName);
 
         tok = tokenizer.nextToken();
-        if(tok != StreamTokenizer.TT_WORD) {
+        if (tok != StreamTokenizer.TT_WORD) {
             log.warning("Invalid Syntax: Expected value type declaration: " + typeName);
         }
 
         String valueType = tokenizer.sval;
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != '>')
+        if (tokenizer.ttype != '>')
             throw new IOException("Invalid Syntax: Expected '>' after value type declaration: " + typeName);
 
         tok = tokenizer.nextToken();
         String hashKeyPaths[] = parseHashKey(tokenizer);
 
-        if(tokenizer.ttype != ';')
+        if (tokenizer.ttype != ';')
             throw new IOException("Invalid Syntax: Expected semicolon after Map schema declaration: " + typeName);
 
         return new HollowMapSchema(typeName, keyType, valueType, hashKeyPaths);
@@ -255,32 +256,32 @@ public class HollowSchemaParser {
     }
 
     private static String[] parseKeyFieldPaths(StreamTokenizer tokenizer, String annotationName) throws IOException {
-        if(tokenizer.ttype != '@')
+        if (tokenizer.ttype != '@')
             return new String[0];
 
         List<String> fieldPaths = new ArrayList<String>();
 
         int tok = tokenizer.nextToken();
-        if(tok != StreamTokenizer.TT_WORD || !annotationName.equals(tokenizer.sval)) {
+        if (tok != StreamTokenizer.TT_WORD || !annotationName.equals(tokenizer.sval)) {
             throw new IOException("Invalid Syntax: Invalid  @" + tokenizer.sval + " annotation, expecting @" + annotationName + " declaraction");
         }
 
         tok = tokenizer.nextToken();
-        if(tokenizer.ttype != '(')
+        if (tokenizer.ttype != '(')
             throw new IOException("Expected open parenthesis '(' after @" + annotationName + " declaration");
 
         tok = tokenizer.nextToken();
-        while(tokenizer.ttype != ')') {
-            if(tok != StreamTokenizer.TT_WORD)
+        while (tokenizer.ttype != ')') {
+            if (tok != StreamTokenizer.TT_WORD)
                 throw new IOException("Invalid field declaration inside @" + annotationName + "spec");
 
             fieldPaths.add(tokenizer.sval);
 
             tok = tokenizer.nextToken();
 
-            if(tokenizer.ttype == ',') {
+            if (tokenizer.ttype == ',') {
                 tok = tokenizer.nextToken();
-            } else if(tokenizer.ttype != ')') {
+            } else if (tokenizer.ttype != ')') {
                 throw new IOException("Invalid char inside @" + annotationName + " spec");
             }
         }

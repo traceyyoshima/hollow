@@ -29,6 +29,7 @@ import com.netflix.hollow.core.read.HollowReadFieldUtils;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
+
 import java.util.BitSet;
 
 
@@ -65,9 +66,9 @@ public class HollowHashIndexBuilder {
      * older builds.
      *
      * @param stateEngine state engine
-     * @param type The query starts with the specified type
+     * @param type        The query starts with the specified type
      * @param selectField The query will select records at this field (specify "" to select the specified type).
-     * The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
+     *                    The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
      * @param matchFields The query will match on the specified match fields.  The match fields may span collection elements and/or map keys or values.
      * @deprecated Use {@link #HollowHashIndexBuilder(HollowDataAccess, String, String, String...)}
      */
@@ -76,7 +77,7 @@ public class HollowHashIndexBuilder {
         this((HollowDataAccess) stateEngine, type, selectField, matchFields);
     }
 
-    ///TODO: Optimization, make the matchFields[].schemaFieldPositionPath as short as possible, to reduce iteration
+    /// TODO: Optimization, make the matchFields[].schemaFieldPositionPath as short as possible, to reduce iteration
     /// this means merging the common roots of path from the same base field, and pushing all unique base fields down
     /// to the leaves.
     public HollowHashIndexBuilder(HollowDataAccess stateEngine, String type, String selectField, String... matchFields) {
@@ -91,11 +92,11 @@ public class HollowHashIndexBuilder {
         this.offsetPerTraverserField = new int[traverser.getNumFieldPaths()];
 
         int bitsPerMatchHashKey = 0;
-        for(int i=0;i<traverser.getNumFieldPaths();i++) {
+        for (int i = 0; i < traverser.getNumFieldPaths(); i++) {
             int maxOrdinalForTypeState = traverser.getFieldTypeDataAccess(i).getTypeState().maxOrdinal();
             bitsPerTraverserField[i] = bitsRequiredToRepresentValue(maxOrdinalForTypeState + 1);
             offsetPerTraverserField[i] = bitsPerMatchHashKey;
-            if(i < preindexer.getNumMatchTraverserFields())
+            if (i < preindexer.getNumMatchTraverserFields())
                 bitsPerMatchHashKey += bitsPerTraverserField[i];
         }
 
@@ -111,7 +112,7 @@ public class HollowHashIndexBuilder {
         /// an initial guess at how big this table might be -- one match per top-level element.
         int guessNumberOfMatches = populatedOrdinals.cardinality();
         intermediateMatchHashTableSize = HashCodes.hashTableSize(guessNumberOfMatches);
-        bitsPerIntermediateListIdentifier =  bitsRequiredToRepresentValue(intermediateMatchHashTableSize - 1);
+        bitsPerIntermediateListIdentifier = bitsRequiredToRepresentValue(intermediateMatchHashTableSize - 1);
         bitsPerIntermediateMatchHashEntry = bitsPerMatchHashKey + bitsPerIntermediateListIdentifier;
 
         intermediateMatchHashMask = intermediateMatchHashTableSize - 1;
@@ -119,7 +120,7 @@ public class HollowHashIndexBuilder {
         matchCount = 0;
 
         /// a data structure which keeps canonical matches for comparison (the matchHashTable)
-        intermediateMatchHashTable = new FixedLengthElementArray(memoryRecycler, (long)intermediateMatchHashTableSize * bitsPerIntermediateMatchHashEntry);
+        intermediateMatchHashTable = new FixedLengthElementArray(memoryRecycler, (long) intermediateMatchHashTableSize * bitsPerIntermediateMatchHashEntry);
 
         /// a data structure which tracks lists of matches under canonical matches.
         MultiLinkedElementArray intermediateSelectLists = new MultiLinkedElementArray(memoryRecycler);
@@ -128,31 +129,31 @@ public class HollowHashIndexBuilder {
 
 
         int ordinal = populatedOrdinals.nextSetBit(0);
-        while(ordinal != HollowConstants.ORDINAL_NONE) {
+        while (ordinal != HollowConstants.ORDINAL_NONE) {
             traverser.traverse(ordinal);
 
-            for(int i=0;i<traverser.getNumMatches();i++) {
+            for (int i = 0; i < traverser.getNumMatches(); i++) {
                 int matchHash = getMatchHash(i);
 
                 long bucket = matchHash & intermediateMatchHashMask;
                 long hashBucketBit = bucket * bitsPerIntermediateMatchHashEntry;
                 boolean bucketIsEmpty = intermediateMatchHashTable.getElementValue(hashBucketBit, bitsPerTraverserField[0]) == 0;
                 long bucketMatchListIdx = intermediateMatchHashTable.getElementValue(hashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
-                int bucketMatchHashCode = (int)matchIndexHashAndSizeArray.get(bucketMatchListIdx);
+                int bucketMatchHashCode = (int) matchIndexHashAndSizeArray.get(bucketMatchListIdx);
 
-                while(!bucketIsEmpty && (bucketMatchHashCode != (matchHash & Integer.MAX_VALUE) || !intermediateMatchIsEqual(i, hashBucketBit))) {
+                while (!bucketIsEmpty && (bucketMatchHashCode != (matchHash & Integer.MAX_VALUE) || !intermediateMatchIsEqual(i, hashBucketBit))) {
                     bucket = (bucket + 1) & intermediateMatchHashMask;
                     hashBucketBit = bucket * bitsPerIntermediateMatchHashEntry;
                     bucketIsEmpty = intermediateMatchHashTable.getElementValue(hashBucketBit, bitsPerTraverserField[0]) == 0;
                     bucketMatchListIdx = intermediateMatchHashTable.getElementValue(hashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
-                    bucketMatchHashCode = (int)matchIndexHashAndSizeArray.get(bucketMatchListIdx);
+                    bucketMatchHashCode = (int) matchIndexHashAndSizeArray.get(bucketMatchListIdx);
                 }
 
                 int matchListIdx;
 
-                if(bucketIsEmpty) {
+                if (bucketIsEmpty) {
                     matchListIdx = intermediateSelectLists.newList();
-                    for(int j=0;j<preindexer.getNumMatchTraverserFields();j++)
+                    for (int j = 0; j < preindexer.getNumMatchTraverserFields(); j++)
                         intermediateMatchHashTable.setElementValue(hashBucketBit + offsetPerTraverserField[j], bitsPerTraverserField[j], traverser.getMatchOrdinal(i, j) + 1);
 
                     intermediateMatchHashTable.setElementValue(hashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier, matchListIdx);
@@ -161,18 +162,16 @@ public class HollowHashIndexBuilder {
                     matchCount++;
 
                     /// GROW IF NECESSARY!
-                    if(matchCount > intermediateMatchHashTableSizeBeforeGrow) {
+                    if (matchCount > intermediateMatchHashTableSizeBeforeGrow) {
                         growIntermediateHashTable();
                     }
 
                 } else {
-                    matchListIdx = (int)intermediateMatchHashTable.getElementValue(hashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
+                    matchListIdx = (int) intermediateMatchHashTable.getElementValue(hashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
                 }
 
                 intermediateSelectLists.add(matchListIdx, traverser.getMatchOrdinal(i, preindexer.getSelectFieldSpec().getBaseIteratorFieldIdx()));
             }
-
-
 
 
             ordinal = populatedOrdinals.nextSetBit(ordinal + 1);
@@ -185,7 +184,7 @@ public class HollowHashIndexBuilder {
         long totalNumberOfMatchBuckets = HashCodes.hashTableSize(matchCount);
 
         int bitsPerFinalSelectBucketPointer = bitsRequiredToRepresentValue(totalNumberOfSelectBuckets);
-        int bitsPerSelectTableSize = (int)(totalNumberOfSelectBucketsAndBitsRequiredForSelectTableSize >>> 56);
+        int bitsPerSelectTableSize = (int) (totalNumberOfSelectBucketsAndBitsRequiredForSelectTableSize >>> 56);
         int finalBitsPerMatchHashEntry = bitsPerMatchHashKey + bitsPerSelectTableSize + bitsPerFinalSelectBucketPointer;
 
         FixedLengthElementArray finalMatchArray = new FixedLengthElementArray(memoryRecycler, totalNumberOfMatchBuckets * finalBitsPerMatchHashEntry);
@@ -195,25 +194,25 @@ public class HollowHashIndexBuilder {
 
         long currentSelectArrayBucket = 0;
 
-        for(int i=0;i<matchCount;i++) {
+        for (int i = 0; i < matchCount; i++) {
             long matchIndexHashAndSize = matchIndexHashAndSizeArray.get(i);
-            int matchIndexSize = (int)(matchIndexHashAndSize >> 32);
+            int matchIndexSize = (int) (matchIndexHashAndSize >> 32);
             int matchIndexTableSize = HashCodes.hashTableSize(matchIndexSize);
             int matchIndexBucketMask = matchIndexTableSize - 1;
 
             HollowOrdinalIterator selectOrdinalIter = intermediateSelectLists.iterator(i);
             int selectOrdinal = selectOrdinalIter.next();
-            while(selectOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+            while (selectOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
                 int selectBucket = HashCodes.hashInt(selectOrdinal) & matchIndexBucketMask;
-                int bucketOrdinal = (int)finalSelectArray.getElementValue((currentSelectArrayBucket + selectBucket) * bitsPerSelectHashEntry, bitsPerSelectHashEntry) - 1;
-                while(bucketOrdinal != HollowConstants.ORDINAL_NONE && bucketOrdinal != selectOrdinal) {
+                int bucketOrdinal = (int) finalSelectArray.getElementValue((currentSelectArrayBucket + selectBucket) * bitsPerSelectHashEntry, bitsPerSelectHashEntry) - 1;
+                while (bucketOrdinal != HollowConstants.ORDINAL_NONE && bucketOrdinal != selectOrdinal) {
                     ///TODO: If select field type is not REFERENCE, then we should dedup -- unless we are reference counting for delta application
                     ///ordinals here with the same value for the specified field.
                     selectBucket = (selectBucket + 1) & matchIndexBucketMask;
-                    bucketOrdinal = (int)finalSelectArray.getElementValue((currentSelectArrayBucket + selectBucket) * bitsPerSelectHashEntry, bitsPerSelectHashEntry) - 1;
+                    bucketOrdinal = (int) finalSelectArray.getElementValue((currentSelectArrayBucket + selectBucket) * bitsPerSelectHashEntry, bitsPerSelectHashEntry) - 1;
                 }
 
-                if(bucketOrdinal == HollowConstants.ORDINAL_NONE)
+                if (bucketOrdinal == HollowConstants.ORDINAL_NONE)
                     finalSelectArray.setElementValue((currentSelectArrayBucket + selectBucket) * bitsPerSelectHashEntry, bitsPerSelectHashEntry, selectOrdinal + 1);
 
                 selectOrdinal = selectOrdinalIter.next();
@@ -222,19 +221,19 @@ public class HollowHashIndexBuilder {
             long finalMatchIndexBucket = matchIndexHashAndSize & finalMatchHashMask;
             long finalMatchIndexBucketBit = finalMatchIndexBucket * finalBitsPerMatchHashEntry;
 
-            while(finalMatchArray.getElementValue(finalMatchIndexBucketBit, bitsPerTraverserField[0]) != 0) {
+            while (finalMatchArray.getElementValue(finalMatchIndexBucketBit, bitsPerTraverserField[0]) != 0) {
                 finalMatchIndexBucket = (finalMatchIndexBucket + 1) & finalMatchHashMask;
                 finalMatchIndexBucketBit = finalMatchIndexBucket * finalBitsPerMatchHashEntry;
             }
 
             long intermediateMatchHashBucket = matchIndexHashAndSize & intermediateMatchHashMask;
             long intermediateMatchIndexBucketBit = intermediateMatchHashBucket * bitsPerIntermediateMatchHashEntry;
-            while(intermediateMatchHashTable.getElementValue(intermediateMatchIndexBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier) != i) {
+            while (intermediateMatchHashTable.getElementValue(intermediateMatchIndexBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier) != i) {
                 intermediateMatchHashBucket = (intermediateMatchHashBucket + 1) & intermediateMatchHashMask;
                 intermediateMatchIndexBucketBit = intermediateMatchHashBucket * bitsPerIntermediateMatchHashEntry;
             }
 
-            if(bitsPerMatchHashKey < 56) {
+            if (bitsPerMatchHashKey < 56) {
                 long matchHashKey = intermediateMatchHashTable.getElementValue(intermediateMatchIndexBucketBit, bitsPerMatchHashKey);
                 finalMatchArray.setElementValue(finalMatchIndexBucketBit, bitsPerMatchHashKey, matchHashKey);
             } else {
@@ -260,15 +259,15 @@ public class HollowHashIndexBuilder {
         int newMatchHashMask = newMatchHashTableSize - 1;
         int newBitsForListIdentifier = bitsRequiredToRepresentValue(newMatchHashTableSize - 1);
         int newBitsPerMatchHashEntry = bitsPerMatchHashKey + newBitsForListIdentifier;
-        FixedLengthElementArray newMatchHashTable = new FixedLengthElementArray(memoryRecycler, (long)newMatchHashTableSize * newBitsPerMatchHashEntry);
+        FixedLengthElementArray newMatchHashTable = new FixedLengthElementArray(memoryRecycler, (long) newMatchHashTableSize * newBitsPerMatchHashEntry);
 
-        for(int j=0;j<matchCount;j++) {
-            int rehashCode = (int)matchIndexHashAndSizeArray.get(j);
+        for (int j = 0; j < matchCount; j++) {
+            int rehashCode = (int) matchIndexHashAndSizeArray.get(j);
             long oldHashBucket = rehashCode & intermediateMatchHashMask;
             long oldHashBucketBit = oldHashBucket * bitsPerIntermediateMatchHashEntry;
 
-            while(intermediateMatchHashTable.getElementValue(oldHashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier) != j) {
-                oldHashBucket = (oldHashBucket+1) & intermediateMatchHashMask;
+            while (intermediateMatchHashTable.getElementValue(oldHashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier) != j) {
+                oldHashBucket = (oldHashBucket + 1) & intermediateMatchHashMask;
                 oldHashBucketBit = oldHashBucket * bitsPerIntermediateMatchHashEntry;
             }
 
@@ -276,19 +275,19 @@ public class HollowHashIndexBuilder {
             long rehashBucketBit = rehashBucket * newBitsPerMatchHashEntry;
             boolean rehashBucketIsEmpty = newMatchHashTable.getElementValue(rehashBucketBit, bitsPerTraverserField[0]) == 0;
 
-            while(!rehashBucketIsEmpty) {
+            while (!rehashBucketIsEmpty) {
                 rehashBucket = (rehashBucket + 1) & newMatchHashMask;
                 rehashBucketBit = rehashBucket * newBitsPerMatchHashEntry;
                 rehashBucketIsEmpty = newMatchHashTable.getElementValue(rehashBucketBit, bitsPerTraverserField[0]) == 0;
             }
 
-            if(bitsPerMatchHashKey < 56) {
+            if (bitsPerMatchHashKey < 56) {
                 newMatchHashTable.setElementValue(rehashBucketBit, bitsPerMatchHashKey, intermediateMatchHashTable.getElementValue(oldHashBucketBit, bitsPerMatchHashKey));
             } else {
                 newMatchHashTable.copyBits(intermediateMatchHashTable, oldHashBucketBit, rehashBucketBit, bitsPerMatchHashKey);
             }
 
-            int listIdx = (int)intermediateMatchHashTable.getElementValue(oldHashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
+            int listIdx = (int) intermediateMatchHashTable.getElementValue(oldHashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier);
             newMatchHashTable.setElementValue(rehashBucketBit + bitsPerMatchHashKey, bitsPerIntermediateListIdentifier, listIdx);
         }
 
@@ -312,74 +311,74 @@ public class HollowHashIndexBuilder {
         long maxSize = 0;
         int[] selectArray = new int[8];
 
-        for(int i=0;i<elementArray.numLists();i++) {
+        for (int i = 0; i < elementArray.numLists(); i++) {
             int listSize = elementArray.listSize(i);
             int setSize = 0;
             int predictedBuckets = HashCodes.hashTableSize(listSize);
             int hashMask = predictedBuckets - 1;
-            if(predictedBuckets > selectArray.length)
+            if (predictedBuckets > selectArray.length)
                 selectArray = new int[predictedBuckets];
-            for(int j=0;j<predictedBuckets;j++)
+            for (int j = 0; j < predictedBuckets; j++)
                 selectArray[j] = -1;
 
             HollowOrdinalIterator iter = elementArray.iterator(i);
             int selectOrdinal = iter.next();
-            while(selectOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+            while (selectOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
                 int hash = HashCodes.hashInt(selectOrdinal);
                 int bucket = hash & hashMask;
 
-                while(true) {
-                    if(selectArray[bucket] == selectOrdinal)
+                while (true) {
+                    if (selectArray[bucket] == selectOrdinal)
                         break;
-                    if(selectArray[bucket] == -1) {
+                    if (selectArray[bucket] == -1) {
                         selectArray[bucket] = selectOrdinal;
                         setSize++;
                         break;
                     }
 
-                    bucket = (bucket+1) & hashMask;
+                    bucket = (bucket + 1) & hashMask;
                 }
 
                 selectOrdinal = iter.next();
             }
 
             long matchIndexHashAndSize = matchIndexHashAndSizeArray.get(i);
-            matchIndexHashAndSize |= (long)setSize << 32;
+            matchIndexHashAndSize |= (long) setSize << 32;
             matchIndexHashAndSizeArray.set(i, matchIndexHashAndSize);
 
             totalBuckets += HashCodes.hashTableSize(setSize);
-            if(setSize > maxSize)
+            if (setSize > maxSize)
                 maxSize = setSize;
         }
 
-        return totalBuckets | (long)bitsRequiredToRepresentValue(maxSize) << 56;
+        return totalBuckets | (long) bitsRequiredToRepresentValue(maxSize) << 56;
     }
 
     private boolean intermediateMatchIsEqual(int matchIdx, long hashBucketBit) {
-        for(int i=0;i<preindexer.getMatchFieldSpecs().length;i++) {
+        for (int i = 0; i < preindexer.getMatchFieldSpecs().length; i++) {
             HollowHashIndexField field = preindexer.getMatchFieldSpecs()[i];
             int matchOrdinal = preindexer.getTraverser().getMatchOrdinal(matchIdx, field.getBaseIteratorFieldIdx());
-            int hashOrdinal = (int)intermediateMatchHashTable.getElementValue(hashBucketBit + offsetPerTraverserField[field.getBaseIteratorFieldIdx()], bitsPerTraverserField[field.getBaseIteratorFieldIdx()]) - 1;
+            int hashOrdinal = (int) intermediateMatchHashTable.getElementValue(hashBucketBit + offsetPerTraverserField[field.getBaseIteratorFieldIdx()], bitsPerTraverserField[field.getBaseIteratorFieldIdx()]) - 1;
 
             FieldPathSegment[] fieldPath = field.getSchemaFieldPositionPath();
 
-            if(fieldPath.length == 0) {
-                if(matchOrdinal != hashOrdinal)
+            if (fieldPath.length == 0) {
+                if (matchOrdinal != hashOrdinal)
                     return false;
             } else {
-                for(int j=0;j<fieldPath.length - 1;j++) {
+                for (int j = 0; j < fieldPath.length - 1; j++) {
                     FieldPathSegment fieldPathSegment = fieldPath[j];
-                    if(matchOrdinal != HollowConstants.ORDINAL_NONE) {
+                    if (matchOrdinal != HollowConstants.ORDINAL_NONE) {
                         matchOrdinal = fieldPathSegment.getOrdinalForField(matchOrdinal);
                     }
-                    if(hashOrdinal != HollowConstants.ORDINAL_NONE) {
+                    if (hashOrdinal != HollowConstants.ORDINAL_NONE) {
                         hashOrdinal = fieldPathSegment.getOrdinalForField(hashOrdinal);
                     }
                 }
 
-                if(matchOrdinal != hashOrdinal) {
+                if (matchOrdinal != hashOrdinal) {
                     FieldPathSegment lastPathElement = fieldPath[fieldPath.length - 1];
-                    if(isAnyFieldNull(matchOrdinal, hashOrdinal) || !HollowReadFieldUtils.fieldsAreEqual(
+                    if (isAnyFieldNull(matchOrdinal, hashOrdinal) || !HollowReadFieldUtils.fieldsAreEqual(
                             lastPathElement.getObjectTypeDataAccess(), matchOrdinal, lastPathElement.getSegmentFieldPosition(),
                             lastPathElement.getObjectTypeDataAccess(), hashOrdinal, lastPathElement.getSegmentFieldPosition()))
                         return false;
@@ -397,18 +396,18 @@ public class HollowHashIndexBuilder {
     private int getMatchHash(int matchIdx) {
         int matchHash = 0;
 
-        for(int i=0;i<preindexer.getMatchFieldSpecs().length;i++) {
+        for (int i = 0; i < preindexer.getMatchFieldSpecs().length; i++) {
             HollowHashIndexField field = preindexer.getMatchFieldSpecs()[i];
             int ordinal = preindexer.getTraverser().getMatchOrdinal(matchIdx, field.getBaseIteratorFieldIdx());
             FieldPathSegment[] fieldPath = field.getSchemaFieldPositionPath();
 
-            if(fieldPath.length == 0) {
+            if (fieldPath.length == 0) {
                 matchHash ^= HashCodes.hashInt(ordinal);
             } else {
-                for(int j=0;j<fieldPath.length-1;j++) {
+                for (int j = 0; j < fieldPath.length - 1; j++) {
                     ordinal = fieldPath[j].getOrdinalForField(ordinal);
                     // Cannot find nested ordinal for null parent
-                    if(ordinal == HollowConstants.ORDINAL_NONE) {
+                    if (ordinal == HollowConstants.ORDINAL_NONE) {
                         break;
                     }
                 }

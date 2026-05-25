@@ -20,7 +20,9 @@ import static org.junit.Assert.assertEquals;
 
 import com.netflix.hollow.core.AbstractStateEngineTest;
 import com.netflix.hollow.core.read.dataaccess.HollowObjectTypeDataAccess;
+
 import java.io.IOException;
+
 import org.junit.Test;
 
 /**

@@ -31,16 +31,15 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 /**
  * This class contains template logic for generating a {@link HollowAPI} implementation.  Not intended for external consumption.
  *
- * @see HollowAPIGenerator
- *
  * @author dkoszewnik
+ * @see HollowAPIGenerator
  *
  */
 public class TypeAPIMapJavaGenerator extends HollowTypeAPIGenerator {
     private final HollowMapSchema schema;
 
     public TypeAPIMapJavaGenerator(String apiClassname, String packageName, HollowMapSchema schema,
-            HollowDataset dataset, CodeGeneratorConfig config) {
+                                   HollowDataset dataset, CodeGeneratorConfig config) {
         super(apiClassname, packageName, schema, dataset, config);
         this.schema = schema;
     }

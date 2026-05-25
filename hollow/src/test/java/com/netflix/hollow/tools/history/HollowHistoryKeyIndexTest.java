@@ -27,7 +27,9 @@ import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryKeyIndex;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -110,8 +112,8 @@ public class HollowHistoryKeyIndexTest extends AbstractStateEngineTest {
         assertResults(keyIdx, "A", "3.3:one", 2);
         assertResults(keyIdx, "A", "4.4:four", 3);
         assertResults(keyIdx, "A", "5.5:five!", 4);
-        assertResults(keyIdx, "A", "5.5!:five!" );
-        assertResults(keyIdx, "A", "5.5:five!:" );
+        assertResults(keyIdx, "A", "5.5!:five!");
+        assertResults(keyIdx, "A", "5.5:five!:");
         assertResults(keyIdx, "A", "5.5:");
 
         assertResults(keyIdx, "A", "one", 0, 2);
@@ -139,7 +141,7 @@ public class HollowHistoryKeyIndexTest extends AbstractStateEngineTest {
         Assert.assertEquals(expectedResults.length, actualResults.size());
 
         actualResults.sort();
-        for(int i=0;i<expectedResults.length;i++) {
+        for (int i = 0; i < expectedResults.length; i++) {
             Assert.assertEquals(expectedResults[i], actualResults.get(i));
         }
     }

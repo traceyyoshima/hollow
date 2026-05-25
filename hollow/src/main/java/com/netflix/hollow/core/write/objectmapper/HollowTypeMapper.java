@@ -35,7 +35,7 @@ public abstract class HollowTypeMapper {
     public static final long ASSIGNED_ORDINAL_CYCLE_MASK = 0xFFFFFFFF00000000L;
 
     private final ThreadLocal<HollowWriteRecord> writeRec = new ThreadLocal<>();
-    
+
     private final ThreadLocal<ByteDataArray> flatRecBuffer = new ThreadLocal<>();
 
     protected abstract String getTypeName();
@@ -47,34 +47,34 @@ public abstract class HollowTypeMapper {
     protected abstract Object parseHollowRecord(HollowRecord record);
 
     protected abstract Object parseFlatRecord(FlatRecordTraversalNode node);
-    
+
     protected abstract HollowWriteRecord newWriteRecord();
 
     protected abstract HollowTypeWriteState getTypeWriteState();
 
     protected void addTypeState(HollowWriteStateEngine stateEngine) {
-        if(stateEngine.getTypeState(getTypeName()) == null)
+        if (stateEngine.getTypeState(getTypeName()) == null)
             stateEngine.addTypeState(getTypeWriteState());
     }
 
     protected HollowWriteRecord writeRecord() {
         HollowWriteRecord rec = writeRec.get();
-        if(rec == null) {
+        if (rec == null) {
             rec = newWriteRecord();
             writeRec.set(rec);
         }
         rec.reset();
         return rec;
     }
-    
+
     protected ByteDataArray flatRecBuffer() {
-    	ByteDataArray buf = flatRecBuffer.get();
-    	if(buf == null) {
-    		buf = new ByteDataArray();
-    		flatRecBuffer.set(buf);
-    	}
-    	buf.reset();
-    	return buf;
+        ByteDataArray buf = flatRecBuffer.get();
+        if (buf == null) {
+            buf = new ByteDataArray();
+            flatRecBuffer.set(buf);
+        }
+        buf.reset();
+        return buf;
     }
 
     /**
@@ -99,27 +99,27 @@ public abstract class HollowTypeMapper {
      * @return the type name.
      */
     public static String getDefaultTypeName(Type type) {
-        if(type instanceof Class) {
-            Class<?> clazz = (Class<?>)type;
+        if (type instanceof Class) {
+            Class<?> clazz = (Class<?>) type;
             HollowTypeName explicitTypeName = clazz.getAnnotation(HollowTypeName.class);
-            if(explicitTypeName != null)
+            if (explicitTypeName != null)
                 return explicitTypeName.name();
             return clazz.getSimpleName();
         }
 
-        ParameterizedType parameterizedType = (ParameterizedType)type;
-        Class<?> clazz = (Class<?>)parameterizedType.getRawType();
+        ParameterizedType parameterizedType = (ParameterizedType) type;
+        Class<?> clazz = (Class<?>) parameterizedType.getRawType();
 
-        if(List.class.isAssignableFrom(clazz))
+        if (List.class.isAssignableFrom(clazz))
             return "ListOf" + getDefaultTypeName(parameterizedType.getActualTypeArguments()[0]);
-        if(Set.class.isAssignableFrom(clazz))
+        if (Set.class.isAssignableFrom(clazz))
             return "SetOf" + getDefaultTypeName(parameterizedType.getActualTypeArguments()[0]);
-        if(Map.class.isAssignableFrom(clazz))
+        if (Map.class.isAssignableFrom(clazz))
             return "MapOf" + getDefaultTypeName(parameterizedType.getActualTypeArguments()[0]) + "To" + getDefaultTypeName(parameterizedType.getActualTypeArguments()[1]);
 
         return clazz.getSimpleName();
     }
-    
+
     protected long cycleSpecificAssignedOrdinalBits() {
         return getTypeWriteState().getStateEngine().getNextStateRandomizedTag() & ASSIGNED_ORDINAL_CYCLE_MASK;
     }

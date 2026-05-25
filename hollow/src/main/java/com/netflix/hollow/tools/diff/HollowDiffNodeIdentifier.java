@@ -21,9 +21,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A breadcrumbs-like unique identifier for a field's location within a type hierarchy, used in the {@link HollowDiff}. 
- * 
- * Calling toString() returns a human-readable representation of the field within the type hierarchy. 
+ * A breadcrumbs-like unique identifier for a field's location within a type hierarchy, used in the {@link HollowDiff}.
+ * <p>
+ * Calling toString() returns a human-readable representation of the field within the type hierarchy.
  */
 public class HollowDiffNodeIdentifier {
 
@@ -66,14 +66,14 @@ public class HollowDiffNodeIdentifier {
     public int hashCode() {
         int hashCode = 0;
 
-        for(int i=0;i<parents.size();i++) {
+        for (int i = 0; i < parents.size(); i++) {
             String parentViaFieldName = parents.get(i).getViaFieldName();
-            if(parentViaFieldName != null)
+            if (parentViaFieldName != null)
                 hashCode = 31 * hashCode + parentViaFieldName.hashCode();
             hashCode = 31 * hashCode + parents.get(i).getNodeName().hashCode();
         }
 
-        if(viaFieldName != null)
+        if (viaFieldName != null)
             hashCode = 31 * hashCode + viaFieldName.hashCode();
         hashCode = 31 * hashCode + nodeName.hashCode();
 
@@ -81,16 +81,16 @@ public class HollowDiffNodeIdentifier {
     }
 
     public boolean equals(Object other) {
-        if(this == other)
+        if (this == other)
             return true;
-        if(other instanceof HollowDiffNodeIdentifier) {
-            HollowDiffNodeIdentifier otherId = (HollowDiffNodeIdentifier)other;
-            if(otherId.getParents().size() == parents.size()) {
-                for(int i=parents.size() - 1;i >= 0;i--) {
+        if (other instanceof HollowDiffNodeIdentifier) {
+            HollowDiffNodeIdentifier otherId = (HollowDiffNodeIdentifier) other;
+            if (otherId.getParents().size() == parents.size()) {
+                for (int i = parents.size() - 1; i >= 0; i--) {
                     HollowDiffNodeIdentifier myParent = parents.get(i);
                     HollowDiffNodeIdentifier otherParent = otherId.getParents().get(i);
 
-                    if(!myParent.shallowEquals(otherParent))
+                    if (!myParent.shallowEquals(otherParent))
                         return false;
                 }
 
@@ -106,11 +106,11 @@ public class HollowDiffNodeIdentifier {
     public String toString() {
         StringBuilder builder = new StringBuilder();
 
-        if(parents.size() > 0) {
+        if (parents.size() > 0) {
             builder.append(parents.get(0).getNodeName());
         }
 
-        for(int i=1;i<parents.size();i++) {
+        for (int i = 1; i < parents.size(); i++) {
             builder.append('.').append(parents.get(i).getViaFieldName());
         }
 
@@ -122,7 +122,7 @@ public class HollowDiffNodeIdentifier {
     }
 
     private boolean shallowEquals(HollowDiffNodeIdentifier other) {
-        if(viaFieldName == null ?
+        if (viaFieldName == null ?
                 other.getViaFieldName() == null
                 : viaFieldName.equals(other.getViaFieldName()))
             return nodeName.equals(other.getNodeName());

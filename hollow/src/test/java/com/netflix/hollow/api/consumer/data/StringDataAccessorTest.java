@@ -19,8 +19,10 @@ import com.netflix.hollow.api.objects.delegate.HollowObjectGenericDelegate;
 import com.netflix.hollow.api.objects.generic.GenericHollowObject;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.type.accessor.StringDataAccessor;
+
 import java.io.IOException;
 import java.util.Arrays;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -84,7 +86,7 @@ public class StringDataAccessorTest extends AbstractPrimitiveTypeDataAccessorTes
             StringDataAccessor dAccessor = new StringDataAccessor(readStateEngine, new PrimitiveTypeTestAPI(readStateEngine));
             Assert.assertEquals(0, dAccessor.getAddedRecords().size());
             Assert.assertEquals(4, dAccessor.getRemovedRecords().size());
-            assertList(dAccessor.getRemovedRecords(), Arrays.asList("one",  "three", "one thousand", "zero"));
+            assertList(dAccessor.getRemovedRecords(), Arrays.asList("one", "three", "one thousand", "zero"));
             Assert.assertEquals(0, dAccessor.getUpdatedRecords().size());
         }
 

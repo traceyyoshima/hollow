@@ -22,6 +22,7 @@ import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -32,9 +33,8 @@ import static com.netflix.hollow.api.codegen.HollowCodeGenerationUtils.includeTy
 /**
  * Not intended for external consumption.
  *
- * @see HollowAPIGenerator
- *
  * @author dsu
+ * @see HollowAPIGenerator
  */
 public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileGenerator {
     protected final String packageName;
@@ -43,10 +43,10 @@ public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileG
     protected final HollowDataset dataset;
 
     protected String className;
-    protected boolean useCollectionsImport=false;
+    protected boolean useCollectionsImport = false;
 
     public HollowConsumerJavaFileGenerator(String packageName, String subPackageName, HollowDataset dataset,
-            CodeGeneratorConfig config) {
+                                           CodeGeneratorConfig config) {
         this.dataset = dataset;
         this.packageName = packageName;
         this.subPackageName = subPackageName;
@@ -68,7 +68,7 @@ public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileG
     }
 
     public void useCollectionsImport() {
-        this.useCollectionsImport=true;
+        this.useCollectionsImport = true;
     }
 
     protected void appendPackageAndCommonImports(StringBuilder builder) {
@@ -76,14 +76,14 @@ public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileG
     }
 
     protected void appendPackageAndCommonImports(StringBuilder builder,
-            String apiClassname) {
+                                                 String apiClassname) {
         appendPackageAndCommonImports(builder, apiClassname, new ArrayList<>());
     }
 
     protected void appendPackageAndCommonImports(StringBuilder builder,
-            String apiClassname, List<HollowSchema> schemasToImport) {
+                                                 String apiClassname, List<HollowSchema> schemasToImport) {
         String fullPackageName =
-            createFullPackageName(packageName, subPackageName, config.isUsePackageGrouping());
+                createFullPackageName(packageName, subPackageName, config.isUsePackageGrouping());
         if (!isEmpty(fullPackageName)) {
             builder.append("package ").append(fullPackageName).append(";\n\n");
 
@@ -139,7 +139,7 @@ public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileG
      * Add @com.netflix.hollow.Generated annotation to the generated class
      */
     protected void appendGeneratedAnnotation(StringBuilder builder) {
-        if(config.isUseGeneratedAnnotation()) {
+        if (config.isUseGeneratedAnnotation()) {
             builder.append("import ").append(HollowGenerated.class.getName()).append(";\n");
             builder.append("\n@HollowGenerated");
         }
@@ -147,7 +147,7 @@ public abstract class HollowConsumerJavaFileGenerator implements HollowJavaFileG
 
     private String createFullPackageName(String packageName, String subPackageName, boolean usePackageGrouping) {
         if (usePackageGrouping && !isEmpty(packageName) && !isEmpty(subPackageName)) {
-            return packageName + "."  + subPackageName;
+            return packageName + "." + subPackageName;
         } else {
             return packageName;
         }

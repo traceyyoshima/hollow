@@ -17,16 +17,16 @@
 package com.netflix.hollow.core.schema;
 
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
 /**
  * A schema for a List record type.
- * 
- * @see HollowSchema
- * 
+ *
  * @author dkoszewnik
+ * @see HollowSchema
  *
  */
 public class HollowListSchema extends HollowCollectionSchema {
@@ -58,17 +58,17 @@ public class HollowListSchema extends HollowCollectionSchema {
     public SchemaType getSchemaType() {
         return SchemaType.LIST;
     }
-    
+
     @Override
     public boolean equals(Object other) {
         if (this == other)
             return true;
-        if(!(other instanceof HollowListSchema))
+        if (!(other instanceof HollowListSchema))
             return false;
-        HollowListSchema otherSchema = (HollowListSchema)other;
-        if(!getName().equals(otherSchema.getName()))
+        HollowListSchema otherSchema = (HollowListSchema) other;
+        if (!getName().equals(otherSchema.getName()))
             return false;
-        
+
         return getElementType().equals(otherSchema.getElementType());
     }
 
@@ -84,7 +84,7 @@ public class HollowListSchema extends HollowCollectionSchema {
     public String toString() {
         return getName() + " List<" + getElementType() + ">;";
     }
-    
+
     @Override
     public void writeTo(OutputStream os) throws IOException {
         DataOutputStream dos = new DataOutputStream(os);

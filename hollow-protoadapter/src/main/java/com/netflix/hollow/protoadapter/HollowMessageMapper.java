@@ -156,7 +156,7 @@ public class HollowMessageMapper {
     /**
      * Recursively creates Hollow schemas from a protobuf Descriptor with cycle detection.
      *
-     * @param descriptor the protobuf message descriptor
+     * @param descriptor    the protobuf message descriptor
      * @param visitedInPath types currently being processed in this traversal path (for cycle detection)
      */
     private void createSchemas(Descriptors.Descriptor descriptor, Set<String> visitedInPath) {
@@ -179,9 +179,9 @@ public class HollowMessageMapper {
         // Hollow doesn't support circular references in schemas
         if (visitedInPath.contains(typeName)) {
             throw new IllegalStateException(
-                "Circular reference detected: message type '" + typeName + "' references itself. " +
-                "Hollow does not support circular references in schemas. " +
-                "Consider using a reference ID pattern instead.");
+                    "Circular reference detected: message type '" + typeName + "' references itself. " +
+                            "Hollow does not support circular references in schemas. " +
+                            "Consider using a reference ID pattern instead.");
         }
 
         // Skip if already processed (after cycle check, before adding to path)
@@ -214,8 +214,8 @@ public class HollowMessageMapper {
 
         // Create the object schema for this message
         HollowObjectSchema schema = pkFieldPaths.length == 0
-            ? new HollowObjectSchema(typeName, fieldCount)
-            : new HollowObjectSchema(typeName, fieldCount, pkFieldPaths);
+                ? new HollowObjectSchema(typeName, fieldCount)
+                : new HollowObjectSchema(typeName, fieldCount, pkFieldPaths);
 
         // Add fields to the schema
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
@@ -404,9 +404,9 @@ public class HollowMessageMapper {
      * Ensure schema exists for google.protobuf.Struct/Value/ListValue based on actual data.
      * Creates or validates schemas dynamically as data is encountered.
      *
-     * @param message the Struct/Value/ListValue message instance
+     * @param message        the Struct/Value/ListValue message instance
      * @param parentTypeName the parent type containing this field (for error messages)
-     * @param fieldPath the field path in parent (for tracking/validation)
+     * @param fieldPath      the field path in parent (for tracking/validation)
      */
     void ensureDynamicTypeSchema(com.google.protobuf.Message message, String parentTypeName, String fieldPath) {
         Descriptors.Descriptor descriptor = message.getDescriptorForType();
@@ -473,8 +473,8 @@ public class HollowMessageMapper {
             // If putIfAbsent returned non-null, the field already existed - check for conflict
             if (existingType != null && !existingType.equals(valueType)) {
                 throw new IllegalStateException(
-                    "Conflicting types for Struct field '" + key + "' in " + parentTypeName + "." + fieldPath +
-                    ": previously " + existingType + ", now " + valueType);
+                        "Conflicting types for Struct field '" + key + "' in " + parentTypeName + "." + fieldPath +
+                                ": previously " + existingType + ", now " + valueType);
             }
         }
     }
@@ -686,14 +686,14 @@ public class HollowMessageMapper {
         String fullName = descriptor.getFullName();
         // Only match specific wrapper types, not google.protobuf.Value or google.protobuf.Struct
         return fullName.equals("google.protobuf.Int32Value")
-            || fullName.equals("google.protobuf.Int64Value")
-            || fullName.equals("google.protobuf.UInt32Value")
-            || fullName.equals("google.protobuf.UInt64Value")
-            || fullName.equals("google.protobuf.FloatValue")
-            || fullName.equals("google.protobuf.DoubleValue")
-            || fullName.equals("google.protobuf.BoolValue")
-            || fullName.equals("google.protobuf.StringValue")
-            || fullName.equals("google.protobuf.BytesValue");
+                || fullName.equals("google.protobuf.Int64Value")
+                || fullName.equals("google.protobuf.UInt32Value")
+                || fullName.equals("google.protobuf.UInt64Value")
+                || fullName.equals("google.protobuf.FloatValue")
+                || fullName.equals("google.protobuf.DoubleValue")
+                || fullName.equals("google.protobuf.BoolValue")
+                || fullName.equals("google.protobuf.StringValue")
+                || fullName.equals("google.protobuf.BytesValue");
     }
 
     /**
@@ -704,8 +704,8 @@ public class HollowMessageMapper {
         if (descriptor == null) return false;
         String fullName = descriptor.getFullName();
         return fullName.equals("google.protobuf.Struct")
-            || fullName.equals("google.protobuf.Value")
-            || fullName.equals("google.protobuf.ListValue");
+                || fullName.equals("google.protobuf.Value")
+                || fullName.equals("google.protobuf.ListValue");
     }
 
     /**
@@ -778,21 +778,21 @@ public class HollowMessageMapper {
      */
     private void validateUnsignedField(Descriptors.FieldDescriptor field, String typeName) {
         boolean hasAcknowledgement = field.getOptions().hasExtension(HollowOptions.hollowUnsignedToSigned)
-            && field.getOptions().getExtension(HollowOptions.hollowUnsignedToSigned);
+                && field.getOptions().getExtension(HollowOptions.hollowUnsignedToSigned);
 
         if (!hasAcknowledgement) {
             String typeStr = field.getType() == Descriptors.FieldDescriptor.Type.UINT32 ? "uint32" : "uint64";
             String hollowType = field.getType() == Descriptors.FieldDescriptor.Type.UINT32 ? "INT" : "LONG";
             throw new IllegalStateException(
-                "Field '" + field.getName() + "' in message '" + typeName + "' is " + typeStr +
-                " which maps to signed " + hollowType + ". Large unsigned values (> " +
-                (field.getType() == Descriptors.FieldDescriptor.Type.UINT32 ? "2^31-1" : "2^63-1") +
-                ") will appear as negative numbers.\n" +
-                "To acknowledge this limitation and allow the field, add:\n" +
-                "  [(com.netflix.hollow.hollow_unsigned_to_signed) = true]\n" +
-                "Example:\n" +
-                "  " + typeStr + " " + field.getName() + " = " + field.getNumber() +
-                " [(com.netflix.hollow.hollow_unsigned_to_signed) = true];"
+                    "Field '" + field.getName() + "' in message '" + typeName + "' is " + typeStr +
+                            " which maps to signed " + hollowType + ". Large unsigned values (> " +
+                            (field.getType() == Descriptors.FieldDescriptor.Type.UINT32 ? "2^31-1" : "2^63-1") +
+                            ") will appear as negative numbers.\n" +
+                            "To acknowledge this limitation and allow the field, add:\n" +
+                            "  [(com.netflix.hollow.hollow_unsigned_to_signed) = true]\n" +
+                            "Example:\n" +
+                            "  " + typeStr + " " + field.getName() + " = " + field.getNumber() +
+                            " [(com.netflix.hollow.hollow_unsigned_to_signed) = true];"
             );
         }
     }
@@ -811,11 +811,11 @@ public class HollowMessageMapper {
      * Write a Protocol Buffer message to flat records.
      * Similar to HollowObjectMapper.writeFlat() for POJOs.
      *
-     * @param message the protobuf message to write
+     * @param message          the protobuf message to write
      * @param flatRecordWriter the flat record writer
      */
     public void writeFlat(com.google.protobuf.Message message,
-                         com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter flatRecordWriter) {
+                          com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter flatRecordWriter) {
         Descriptors.Descriptor descriptor = message.getDescriptorForType();
         String typeName = descriptor.getName();
 
@@ -842,7 +842,7 @@ public class HollowMessageMapper {
      * Read a Protocol Buffer message from a HollowRecord.
      * Similar to HollowObjectMapper.readHollowRecord() for POJOs.
      *
-     * @param record the hollow record to read
+     * @param record     the hollow record to read
      * @param descriptor the protobuf descriptor for the message type
      * @return the reconstructed protobuf message
      */
@@ -851,7 +851,7 @@ public class HollowMessageMapper {
             Descriptors.Descriptor descriptor) {
 
         com.google.protobuf.DynamicMessage.Builder builder =
-            com.google.protobuf.DynamicMessage.newBuilder(descriptor);
+                com.google.protobuf.DynamicMessage.newBuilder(descriptor);
 
         // Read each field from the Hollow record
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
@@ -865,7 +865,7 @@ public class HollowMessageMapper {
      * Read a Protocol Buffer message from flat records.
      * Similar to HollowObjectMapper.readFlat() for POJOs.
      *
-     * @param node the flat record traversal node
+     * @param node       the flat record traversal node
      * @param descriptor the protobuf descriptor for the message type
      * @return the reconstructed protobuf message
      */
@@ -878,10 +878,10 @@ public class HollowMessageMapper {
         }
 
         com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode objectNode =
-            (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode) node;
+                (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode) node;
 
         com.google.protobuf.DynamicMessage.Builder builder =
-            com.google.protobuf.DynamicMessage.newBuilder(descriptor);
+                com.google.protobuf.DynamicMessage.newBuilder(descriptor);
 
         // Read each field from flat records
         for (Descriptors.FieldDescriptor field : descriptor.getFields()) {
@@ -930,7 +930,7 @@ public class HollowMessageMapper {
             com.google.protobuf.DescriptorProtos.MessageOptions options = descriptor.getOptions();
             if (options.hasExtension(HollowOptions.hollowPrimaryKey)) {
                 HollowOptions.HollowPrimaryKey pkOption =
-                    options.getExtension(HollowOptions.hollowPrimaryKey);
+                        options.getExtension(HollowOptions.hollowPrimaryKey);
                 java.util.List<String> fields = pkOption.getFieldsList();
                 if (fields != null && !fields.isEmpty()) {
                     return fields.toArray(new String[0]);
@@ -968,7 +968,7 @@ public class HollowMessageMapper {
                 Descriptors.FieldDescriptor field = descriptor.findFieldByName(fieldName);
                 if (field == null) {
                     throw new IllegalArgumentException(
-                        "Primary key field '" + fieldName + "' not found in message type " + typeName);
+                            "Primary key field '" + fieldName + "' not found in message type " + typeName);
                 }
                 Object value = message.getField(field);
                 keyValues.add(value);
@@ -984,8 +984,8 @@ public class HollowMessageMapper {
         }
 
         return new com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey(
-            typeName,
-            keyValues.toArray()
+                typeName,
+                keyValues.toArray()
         );
     }
 
@@ -1008,7 +1008,7 @@ public class HollowMessageMapper {
             // Handle repeated fields - they're stored as references to Lists
             if (record instanceof com.netflix.hollow.api.objects.generic.GenericHollowObject) {
                 com.netflix.hollow.api.objects.generic.GenericHollowObject genericRecord =
-                    (com.netflix.hollow.api.objects.generic.GenericHollowObject) record;
+                        (com.netflix.hollow.api.objects.generic.GenericHollowObject) record;
 
                 com.netflix.hollow.api.objects.HollowRecord listRecord = genericRecord.getReferencedGenericRecord(fieldName);
                 if (listRecord == null) {
@@ -1018,7 +1018,7 @@ public class HollowMessageMapper {
                 // List records expose size() and iterator
                 if (listRecord instanceof com.netflix.hollow.api.objects.generic.GenericHollowList) {
                     com.netflix.hollow.api.objects.generic.GenericHollowList list =
-                        (com.netflix.hollow.api.objects.generic.GenericHollowList) listRecord;
+                            (com.netflix.hollow.api.objects.generic.GenericHollowList) listRecord;
 
                     for (int i = 0; i < list.size(); i++) {
                         Object element = readListElement(list, i, field);
@@ -1109,7 +1109,7 @@ public class HollowMessageMapper {
                 // Handle nested messages recursively
                 if (record instanceof com.netflix.hollow.api.objects.generic.GenericHollowObject) {
                     com.netflix.hollow.api.objects.HollowRecord nestedRecord =
-                        ((com.netflix.hollow.api.objects.generic.GenericHollowObject) record).getReferencedGenericRecord(fieldName);
+                            ((com.netflix.hollow.api.objects.generic.GenericHollowObject) record).getReferencedGenericRecord(fieldName);
                     if (nestedRecord != null) {
                         com.google.protobuf.Message nestedMessage = readHollowRecord(nestedRecord, field.getMessageType());
                         builder.setField(field, nestedMessage);
@@ -1220,14 +1220,14 @@ public class HollowMessageMapper {
         if (field.isRepeated()) {
             // Handle repeated fields from flat records
             com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalNode listNode =
-                node.getFieldNode(fieldName);
+                    node.getFieldNode(fieldName);
             if (listNode == null) {
                 return;
             }
 
             if (listNode instanceof com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalListNode) {
                 com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalListNode list =
-                    (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalListNode) listNode;
+                        (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalListNode) listNode;
 
                 for (int i = 0; i < list.size(); i++) {
                     Object element = readFlatListElement(list.get(i), field);
@@ -1310,7 +1310,7 @@ public class HollowMessageMapper {
             case MESSAGE:
                 // Handle nested messages recursively
                 com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalNode nestedNode =
-                    node.getFieldNode(fieldName);
+                        node.getFieldNode(fieldName);
                 if (nestedNode instanceof com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode) {
                     com.google.protobuf.Message nestedMessage = readFlat(nestedNode, field.getMessageType());
                     builder.setField(field, nestedMessage);
@@ -1331,7 +1331,7 @@ public class HollowMessageMapper {
         }
 
         com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode objNode =
-            (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode) elementNode;
+                (com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode) elementNode;
 
         switch (field.getType()) {
             case INT32:
@@ -1395,7 +1395,7 @@ public class HollowMessageMapper {
         }
 
         com.netflix.hollow.core.schema.HollowObjectSchema objSchema =
-            (com.netflix.hollow.core.schema.HollowObjectSchema) schema;
+                (com.netflix.hollow.core.schema.HollowObjectSchema) schema;
 
         return objSchema.getPosition(fieldName);
     }

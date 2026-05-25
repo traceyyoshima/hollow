@@ -19,16 +19,16 @@ public class Award extends HollowObject {
 
     public Movie getWinner() {
         int refOrdinal = delegate().getWinnerOrdinal(ordinal);
-        if(refOrdinal == -1)
+        if (refOrdinal == -1)
             return null;
-        return  api().getMovie(refOrdinal);
+        return api().getMovie(refOrdinal);
     }
 
     public SetOfMovie getNominees() {
         int refOrdinal = delegate().getNomineesOrdinal(ordinal);
-        if(refOrdinal == -1)
+        if (refOrdinal == -1)
             return null;
-        return  api().getSetOfMovie(refOrdinal);
+        return api().getSetOfMovie(refOrdinal);
     }
 
     public AwardsAPI api() {
@@ -40,7 +40,7 @@ public class Award extends HollowObject {
     }
 
     protected AwardDelegate delegate() {
-        return (AwardDelegate)delegate;
+        return (AwardDelegate) delegate;
     }
 
 }

@@ -20,6 +20,7 @@ import com.netflix.hollow.api.producer.AbstractHollowProducerListener;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.core.HollowStateEngine;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
+
 import java.time.Duration;
 import java.util.Map;
 import java.util.OptionalLong;
@@ -57,6 +58,7 @@ public abstract class AbstractProducerMetricsListener extends AbstractHollowProd
      * In a multiple producer setting, leader election typically favors long-lived leaders to avoid producer runs from frequently requiring
      * to reload the full state before publishing data. When a cycle is skipped because the producer wasn't primary, the current value of
      * no. of consecutive failures and most recent cycle success time are retained, and no cycle status (success or fail) is reported.
+     *
      * @param reason Reason why the run was skipped
      */
     @Override
@@ -72,10 +74,11 @@ public abstract class AbstractProducerMetricsListener extends AbstractHollowProd
 
     /**
      * Reports announcement-related metrics.
-     * @param status Indicates whether the announcement succeeded of failed
+     *
+     * @param status    Indicates whether the announcement succeeded of failed
      * @param readState Hollow data state that is being published, used in this method for computing data size
-     * @param version Version of data that was announced
-     * @param elapsed Announcement start to end duration
+     * @param version   Version of data that was announced
+     * @param elapsed   Announcement start to end duration
      */
     @Override
     public void onAnnouncementComplete(com.netflix.hollow.api.producer.Status status, HollowProducer.ReadState readState, long version, Duration elapsed) {
@@ -114,10 +117,11 @@ public abstract class AbstractProducerMetricsListener extends AbstractHollowProd
 
     /**
      * On cycle completion this method reports cycle metrics.
-     * @param status Whether the cycle succeeded or failed
+     *
+     * @param status    Whether the cycle succeeded or failed
      * @param readState Hollow data state published by cycle, not used here because data size is known from when announcement completed
-     * @param version Version of data that was published in this cycle
-     * @param elapsed Cycle start to end duration
+     * @param version   Version of data that was published in this cycle
+     * @param elapsed   Cycle start to end duration
      */
     @Override
     public void onCycleComplete(com.netflix.hollow.api.producer.Status status, HollowProducer.ReadState readState, long version, Duration elapsed) {
@@ -130,7 +134,7 @@ public abstract class AbstractProducerMetricsListener extends AbstractHollowProd
             lastCycleSuccessTimeNanoOptional = OptionalLong.of(cycleEndTimeNano);
         } else {
             isCycleSuccess = false;
-            consecutiveFailures ++;
+            consecutiveFailures++;
         }
 
         CycleMetrics.Builder cycleMetricsBuilder = new CycleMetrics.Builder()

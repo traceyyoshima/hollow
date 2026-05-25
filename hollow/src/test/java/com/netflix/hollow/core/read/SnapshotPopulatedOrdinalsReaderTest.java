@@ -20,12 +20,14 @@ import com.netflix.hollow.core.memory.ThreadSafeBitSet;
 import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
 import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
 import com.netflix.hollow.core.read.engine.SnapshotPopulatedOrdinalsReader;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.BitSet;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -35,15 +37,15 @@ public class SnapshotPopulatedOrdinalsReaderTest {
     public void test() throws IOException {
         PopulatedOrdinalListener listener = new PopulatedOrdinalListener();
         ThreadSafeBitSet bitSet = new ThreadSafeBitSet();
-        for(int i=0;i<10000;i+=10)
+        for (int i = 0; i < 10000; i += 10)
             bitSet.set(i);
 
         DataInputStream dis = serializeToStream(bitSet);
-        SnapshotPopulatedOrdinalsReader.readOrdinals(HollowBlobInput.serial(dis), new HollowTypeStateListener[] { listener });
+        SnapshotPopulatedOrdinalsReader.readOrdinals(HollowBlobInput.serial(dis), new HollowTypeStateListener[]{listener});
 
         BitSet populatedOrdinals = listener.getPopulatedOrdinals();
         Assert.assertEquals(1000, populatedOrdinals.cardinality());
-        for(int i=0;i<10000;i+=10)
+        for (int i = 0; i < 10000; i += 10)
             Assert.assertTrue(populatedOrdinals.get(i));
     }
 

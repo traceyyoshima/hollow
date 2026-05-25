@@ -18,6 +18,7 @@ import com.netflix.hollow.test.consumer.TestBlobRetriever;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.HollowHistory;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -51,7 +52,7 @@ public class FakeHollowHistoryUtil {
         ByteArrayOutputStream baos_v1 = new ByteArrayOutputStream();
         HollowBlobWriter writer = new HollowBlobWriter(stateEngine);
         writer.writeSnapshot(baos_v1);
-        testBlobRetriever.addSnapshot(1, new TestBlob(1,new ByteArrayInputStream(baos_v1.toByteArray())));
+        testBlobRetriever.addSnapshot(1, new TestBlob(1, new ByteArrayInputStream(baos_v1.toByteArray())));
 
         // v2
         stateEngine.prepareForNextCycle();
@@ -66,7 +67,7 @@ public class FakeHollowHistoryUtil {
         writer.writeSnapshot(baos_v2);
         writer.writeDelta(baos_v1_to_v2);
         writer.writeReverseDelta(baos_v2_to_v1);
-        testBlobRetriever.addSnapshot(2, new TestBlob(2,new ByteArrayInputStream(baos_v2.toByteArray())));
+        testBlobRetriever.addSnapshot(2, new TestBlob(2, new ByteArrayInputStream(baos_v2.toByteArray())));
         testBlobRetriever.addDelta(1, new TestBlob(1, 2, new ByteArrayInputStream(baos_v1_to_v2.toByteArray())));
         testBlobRetriever.addReverseDelta(2, new TestBlob(2, 1, new ByteArrayInputStream(baos_v2_to_v1.toByteArray())));
 
@@ -84,7 +85,7 @@ public class FakeHollowHistoryUtil {
         writer.writeSnapshot(baos_v3);
         writer.writeDelta(baos_v2_to_v3);
         writer.writeReverseDelta(baos_v3_to_v2);
-        testBlobRetriever.addSnapshot(3, new TestBlob(3,new ByteArrayInputStream(baos_v3.toByteArray())));
+        testBlobRetriever.addSnapshot(3, new TestBlob(3, new ByteArrayInputStream(baos_v3.toByteArray())));
         testBlobRetriever.addDelta(2, new TestBlob(2, 3, new ByteArrayInputStream(baos_v2_to_v3.toByteArray())));
         testBlobRetriever.addReverseDelta(3, new TestBlob(3, 2, new ByteArrayInputStream(baos_v3_to_v2.toByteArray())));
 
@@ -103,7 +104,7 @@ public class FakeHollowHistoryUtil {
         writer.writeSnapshot(baos_v4);
         writer.writeDelta(baos_v3_to_v4);
         writer.writeReverseDelta(baos_v4_to_v3);
-        testBlobRetriever.addSnapshot(4, new TestBlob(4,new ByteArrayInputStream(baos_v4.toByteArray())));
+        testBlobRetriever.addSnapshot(4, new TestBlob(4, new ByteArrayInputStream(baos_v4.toByteArray())));
         testBlobRetriever.addDelta(3, new TestBlob(3, 4, new ByteArrayInputStream(baos_v3_to_v4.toByteArray())));
         testBlobRetriever.addReverseDelta(4, new TestBlob(4, 3, new ByteArrayInputStream(baos_v4_to_v3.toByteArray())));
 
@@ -120,7 +121,7 @@ public class FakeHollowHistoryUtil {
         writer.writeSnapshot(baos_v5);
         writer.writeDelta(baos_v4_to_v5);
         writer.writeReverseDelta(baos_v5_to_v4);
-        testBlobRetriever.addSnapshot(5, new TestBlob(5,new ByteArrayInputStream(baos_v5.toByteArray())));
+        testBlobRetriever.addSnapshot(5, new TestBlob(5, new ByteArrayInputStream(baos_v5.toByteArray())));
         testBlobRetriever.addDelta(4, new TestBlob(4, 5, new ByteArrayInputStream(baos_v4_to_v5.toByteArray())));
         testBlobRetriever.addReverseDelta(5, new TestBlob(5, 4, new ByteArrayInputStream(baos_v5_to_v4.toByteArray())));
 
@@ -132,7 +133,7 @@ public class FakeHollowHistoryUtil {
         stateEngine.prepareForWrite();
         ByteArrayOutputStream baos_v6 = new ByteArrayOutputStream();
         writer.writeSnapshot(baos_v6);
-        testBlobRetriever.addSnapshot(6, new TestBlob(6,new ByteArrayInputStream(baos_v6.toByteArray())));
+        testBlobRetriever.addSnapshot(6, new TestBlob(6, new ByteArrayInputStream(baos_v6.toByteArray())));
 
 
         // v7 - introduces schema change
@@ -161,7 +162,7 @@ public class FakeHollowHistoryUtil {
         stateEngineV0.prepareForWrite();
         ByteArrayOutputStream baos_v0 = new ByteArrayOutputStream();
         writer.writeSnapshot(baos_v0);
-        testBlobRetriever.addSnapshot(0, new TestBlob(0,new ByteArrayInputStream(baos_v0.toByteArray())));
+        testBlobRetriever.addSnapshot(0, new TestBlob(0, new ByteArrayInputStream(baos_v0.toByteArray())));
     }
 
     public static void assertUiParity(HollowHistoryUI hui1, HollowHistoryUI hui2) {
@@ -276,8 +277,8 @@ public class FakeHollowHistoryUtil {
     }
 
     private static long getPreviousStateVersion(HollowHistoricalState currentHistoricalState, HollowHistory history) {
-        for(HollowHistoricalState state : history.getHistoricalStates()) {
-            if(state.getNextState() == currentHistoricalState) {
+        for (HollowHistoricalState state : history.getHistoricalStates()) {
+            if (state.getNextState() == currentHistoricalState) {
                 return state.getVersion();
             }
         }

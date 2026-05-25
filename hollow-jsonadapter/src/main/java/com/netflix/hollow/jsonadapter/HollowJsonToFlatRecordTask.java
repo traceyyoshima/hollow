@@ -20,6 +20,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecord;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.HollowSchemaIdentifierMapper;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.util.function.Consumer;
@@ -32,7 +33,7 @@ public class HollowJsonToFlatRecordTask extends AbstractHollowJsonAdaptorTask {
 
     private final ThreadLocal<FlatRecordWriter> flatRecordWriter;
 
-    public HollowJsonToFlatRecordTask(HollowJsonAdapter adapter, 
+    public HollowJsonToFlatRecordTask(HollowJsonAdapter adapter,
                                       HollowSchemaIdentifierMapper schemaIdMapper,
                                       Consumer<FlatRecord> action) {
         super(adapter.getTypeName());
@@ -57,7 +58,7 @@ public class HollowJsonToFlatRecordTask extends AbstractHollowJsonAdaptorTask {
 
     private FlatRecordWriter getFlatRecordWriter() {
         FlatRecordWriter writer = flatRecordWriter.get();
-        if(writer == null) {
+        if (writer == null) {
             writer = new FlatRecordWriter(adapter.stateEngine, schemaIdMapper);
             flatRecordWriter.set(writer);
         }

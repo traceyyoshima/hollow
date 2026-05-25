@@ -6,7 +6,9 @@ import com.netflix.hollow.core.read.engine.HollowTypeReshardingStrategy;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.util.Random;
+
 import org.junit.Test;
 
 public class HollowSetTypeReadStateTest extends AbstractHollowSetTypeDataElementsSplitJoinTest {
@@ -22,7 +24,7 @@ public class HollowSetTypeReadStateTest extends AbstractHollowSetTypeDataElement
         // populate TestObject with ordinal values 0 - 5
         populateWriteStateEngine(writeStateEngine, schema, 6);
         // populate TestSet with ordinal values 0 - 5
-        populateTypeStateWith(writeStateEngine, new int[][] {{0}, {1}, {2}, {3}, {4}, {5}});
+        populateTypeStateWith(writeStateEngine, new int[][]{{0}, {1}, {2}, {3}, {4}, {5}});
         roundTripSnapshot();
 
         // Cycle 2: re-add all TestObjects
@@ -31,15 +33,15 @@ public class HollowSetTypeReadStateTest extends AbstractHollowSetTypeDataElement
         // Shard 1 (odd: 1=hole, 3=hole, 5=hole) -> 3 holes
         populateWriteStateEngine(writeStateEngine, schema, 6);
         // populate TestSet with ordinal values 0 - 4
-        populateTypeStateWith(writeStateEngine, new int[][] {{2}, {4}});
+        populateTypeStateWith(writeStateEngine, new int[][]{{2}, {4}});
         roundTripDelta();
 
         HollowSetTypeReadState typeState = (HollowSetTypeReadState) readStateEngine.getTypeState("TestSet");
         assertEquals(2, typeState.numShards());
         assertEquals(2, typeState.getPopulatedOrdinals().cardinality());
-        HollowSetTypeReadStateShard[] shards = (HollowSetTypeReadStateShard[])typeState.getShardsVolatile().getShards();
-        long holeCost = shards[0].dataElements.bitsPerFixedLengthSetPortion/8L +
-                shards[1].dataElements.bitsPerFixedLengthSetPortion*3L/8;
+        HollowSetTypeReadStateShard[] shards = (HollowSetTypeReadStateShard[]) typeState.getShardsVolatile().getShards();
+        long holeCost = shards[0].dataElements.bitsPerFixedLengthSetPortion / 8L +
+                shards[1].dataElements.bitsPerFixedLengthSetPortion * 3L / 8;
         assertEquals(holeCost, typeState.getApproximateHoleCostInBytes());
     }
 
@@ -47,7 +49,7 @@ public class HollowSetTypeReadStateTest extends AbstractHollowSetTypeDataElement
     public void testResharding() throws Exception {
 
         for (int shardingFactor : new int[]{2}) { // , 4, 8, 16, 32, 64, 128, 256, 512, 1024
-            for(int numRecords=1;numRecords<=1000;numRecords+=new Random().nextInt(300)) {
+            for (int numRecords = 1; numRecords <= 1000; numRecords += new Random().nextInt(300)) {
                 int[][] listContents = generateSetContents(numRecords);
                 HollowSetTypeReadState setTypeReadState = populateTypeStateWith(listContents);
                 assertDataUnchanged(setTypeReadState, listContents);

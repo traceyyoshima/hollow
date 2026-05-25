@@ -23,6 +23,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
+
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -60,7 +61,7 @@ public class HollowDiff {
      * To calculate the diff, call calculateDiff().
      *
      * @param from the "from" state
-     * @param to the "to" state
+     * @param to   the "to" state
      */
     public HollowDiff(HollowReadStateEngine from, HollowReadStateEngine to) {
         this(from, to, true, false);
@@ -71,8 +72,8 @@ public class HollowDiff {
      * <p>
      * To calculate the diff, call calculateDiff().
      *
-     * @param from the "from" state
-     * @param to the "to" state
+     * @param from                   the "from" state
+     * @param to                     the "to" state
      * @param isAutoDiscoverTypeDiff If true, all OBJECT types with a defined PrimaryKey will be configured to be diffed.
      */
     public HollowDiff(HollowReadStateEngine from, HollowReadStateEngine to, boolean isAutoDiscoverTypeDiff) {
@@ -84,9 +85,9 @@ public class HollowDiff {
      * <p>
      * To calculate the diff, call calculateDiff().
      *
-     * @param from the "from" state
-     * @param to the "to" state
-     * @param isAutoDiscoverTypeDiff If true, all OBJECT types with a defined PrimaryKey will be configured to be diffed.
+     * @param from                        the "from" state
+     * @param to                          the "to" state
+     * @param isAutoDiscoverTypeDiff      If true, all OBJECT types with a defined PrimaryKey will be configured to be diffed.
      * @param isIncludeNonPrimaryKeyTypes If true, all OBJECT types without PrimaryKey will also be configured to be diffed.
      */
     public HollowDiff(HollowReadStateEngine from, HollowReadStateEngine to, boolean isAutoDiscoverTypeDiff, boolean isIncludeNonPrimaryKeyTypes) {
@@ -102,14 +103,14 @@ public class HollowDiff {
                 if (schema instanceof HollowObjectSchema) {
                     HollowObjectSchema objectSchema = ((HollowObjectSchema) schema);
                     PrimaryKey pKey = objectSchema.getPrimaryKey();
-                    if (pKey==null && !isIncludeNonPrimaryKeyTypes) continue;
+                    if (pKey == null && !isIncludeNonPrimaryKeyTypes) continue;
 
                     // Support basic Single Field Types
-                    if (pKey==null && objectSchema.numFields()==1 && SINGLE_FIELD_SUPPORTED_TYPES.contains(objectSchema.getFieldType(0))) {
+                    if (pKey == null && objectSchema.numFields() == 1 && SINGLE_FIELD_SUPPORTED_TYPES.contains(objectSchema.getFieldType(0))) {
                         pKey = new PrimaryKey(schema.getName(), objectSchema.getFieldName(0));
                     }
 
-                    addTypeDiff(schema.getName(), pKey==null? null : pKey.getFieldPaths());
+                    addTypeDiff(schema.getName(), pKey == null ? null : pKey.getFieldPaths());
                 }
             }
         }
@@ -118,13 +119,13 @@ public class HollowDiff {
     /**
      * Add a type to be included in the diff report
      *
-     * @param type the type name
+     * @param type            the type name
      * @param primaryKeyPaths the path(s) to the field(s) which comprise the type's primary key
      * @return the diff type
      */
     public HollowTypeDiff addTypeDiff(String type, String... primaryKeyPaths) {
         HollowTypeDiff typeDiff = new HollowTypeDiff(this, type, primaryKeyPaths);
-        if(typeDiff.hasAnyData())
+        if (typeDiff.hasAnyData())
             typeDiffs.put(type, typeDiff);
         return typeDiff;
     }
@@ -135,6 +136,7 @@ public class HollowDiff {
 
     /**
      * Retrieve a diff report for a specific type in order to inspect the calculated differences
+     *
      * @param type the type name
      * @return the diff type
      */
@@ -162,7 +164,7 @@ public class HollowDiff {
 
         log.info("PREPARED IN " + (endTime - startTime) + "ms");
 
-        for(HollowTypeDiff typeDiff : typeDiffs.values()) {
+        for (HollowTypeDiff typeDiff : typeDiffs.values()) {
             typeDiff.calculateDiffs();
         }
     }
@@ -175,12 +177,12 @@ public class HollowDiff {
         SimultaneousExecutor executor = new SimultaneousExecutor(1 + typeDiffs.size(), getClass(), "prepare");
 
         executor.execute(() -> {
-            for(HollowTypeDiff typeDiff : typeDiffs.values()) {
+            for (HollowTypeDiff typeDiff : typeDiffs.values()) {
                 equalityMapping.getEqualOrdinalMap(typeDiff.getTypeName());
             }
         });
 
-        for(final HollowTypeDiff typeDiff : typeDiffs.values()) {
+        for (final HollowTypeDiff typeDiff : typeDiffs.values()) {
             executor.execute(typeDiff::calculateMatches);
         }
 

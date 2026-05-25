@@ -34,20 +34,20 @@ public class HollowSchemaNamer {
 
     public String subTypeName(ConcurrentHashMap<String, Map<String, String>> subNamesMap, String typeName, String prefix, String fieldName) {
         Map<String, String> typeNamesMap = subNamesMap.get(typeName);
-        if(typeNamesMap == null) {
+        if (typeNamesMap == null) {
             synchronized (subNamesMap) {
                 typeNamesMap = subNamesMap.get(typeName);
                 if (typeNamesMap == null) {
                     typeNamesMap = new ConcurrentHashMap<String, String>();
                     Map<String, String> existingMap = subNamesMap.putIfAbsent(typeName, typeNamesMap);
-                    if(existingMap != null)
+                    if (existingMap != null)
                         typeNamesMap = existingMap;
                 }
             }
         }
 
         String name = typeNamesMap.get(fieldName);
-        if(name == null) {
+        if (name == null) {
             synchronized (typeNamesMap) {
                 name = typeNamesMap.get(fieldName);
                 if (name == null) {
@@ -63,7 +63,7 @@ public class HollowSchemaNamer {
     public String schemaNameFromPropertyPath(String propertyPath) {
         StringBuilder schemaName = new StringBuilder();
 
-        while(propertyPath.indexOf('.') != -1) {
+        while (propertyPath.indexOf('.') != -1) {
             String nextToken = propertyPath.substring(0, propertyPath.indexOf('.'));
             schemaName.append(uppercaseFirstCharacter(nextToken));
             propertyPath = propertyPath.substring(propertyPath.indexOf('.') + 1);

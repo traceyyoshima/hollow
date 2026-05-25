@@ -3,8 +3,10 @@ package com.netflix.hollow.core.read.engine.list;
 import static org.junit.Assert.assertEquals;
 
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.BitSet;
+
 import org.junit.Test;
 
 public class HollowListTypeDataElementsSplitJoinTest extends AbstractHollowListTypeDataElementsSplitJoinTest {
@@ -15,7 +17,7 @@ public class HollowListTypeDataElementsSplitJoinTest extends AbstractHollowListT
         int maxNumListRecords = 100;
 
         // 1->2->1, 1->4->1, ...
-        for (int numRecords=0;numRecords<maxNumListRecords;numRecords++) {
+        for (int numRecords = 0; numRecords < maxNumListRecords; numRecords++) {
 
             int[][] listContents = generateListContents(numRecords);
             HollowListTypeReadState typeReadState = populateTypeStateWith(listContents);
@@ -59,11 +61,11 @@ public class HollowListTypeDataElementsSplitJoinTest extends AbstractHollowListT
         HollowChecksum origCksum = new HollowChecksum();
         HollowChecksum newCksum = new HollowChecksum();
 
-        for(int i=0;i<origTypeState.numShards();i++) {
+        for (int i = 0; i < origTypeState.numShards(); i++) {
             origTypeState.shardsVolatile.shards[i].applyShardToChecksum(origCksum, populatedOrdinals, i, origTypeState.numShards());
         }
 
-        for(int i=0;i<newTypeState.numShards();i++) {
+        for (int i = 0; i < newTypeState.numShards(); i++) {
             newTypeState.shardsVolatile.shards[i].applyShardToChecksum(newCksum, populatedOrdinals, i, newTypeState.numShards());
         }
 

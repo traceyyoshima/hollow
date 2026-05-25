@@ -1,10 +1,12 @@
 package com.netflix.hollow.core.memory.encoding;
 
 import com.netflix.hollow.core.read.HollowBlobInput;
+
 import java.io.ByteArrayInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
+
 import org.junit.Assert;
 import org.junit.Test;
 

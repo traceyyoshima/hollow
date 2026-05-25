@@ -34,10 +34,10 @@ public class HollowObjectTypeDataElementsJoiner extends HollowTypeDataElementsJo
     public void populateStats() {
         long[] varLengthSizes = new long[to.schema.numFields()];
 
-        for(int fromIndex=0;fromIndex<from.length;fromIndex++) {
-            for(int ordinal=0;ordinal<=from[fromIndex].maxOrdinal;ordinal++) {
-                for(int fieldIdx=0;fieldIdx<to.schema.numFields();fieldIdx++) {
-                    if(from[fromIndex].varLengthData[fieldIdx] != null) {
+        for (int fromIndex = 0; fromIndex < from.length; fromIndex++) {
+            for (int ordinal = 0; ordinal <= from[fromIndex].maxOrdinal; ordinal++) {
+                for (int fieldIdx = 0; fieldIdx < to.schema.numFields(); fieldIdx++) {
+                    if (from[fromIndex].varLengthData[fieldIdx] != null) {
                         varLengthSizes[fieldIdx] += varLengthSize(from[fromIndex], ordinal, fieldIdx);
                     }
                 }
@@ -46,19 +46,19 @@ public class HollowObjectTypeDataElementsJoiner extends HollowTypeDataElementsJo
             to.maxOrdinal = Math.max(to.maxOrdinal, mappedMaxOrdinal);
         }
 
-        for(int fieldIdx=0;fieldIdx<to.schema.numFields();fieldIdx++) {
-            for(int i=0;i<from.length;i++) {
-                if(from[i].varLengthData[fieldIdx] != null) { // if any of the join candidates have var len data set for this field
+        for (int fieldIdx = 0; fieldIdx < to.schema.numFields(); fieldIdx++) {
+            for (int i = 0; i < from.length; i++) {
+                if (from[i].varLengthData[fieldIdx] != null) { // if any of the join candidates have var len data set for this field
                     to.varLengthData[fieldIdx] = VariableLengthDataFactory.get(to.memoryMode, to.memoryRecycler);
                     break;
                 }
             }
         }
 
-        for(int fieldIdx=0;fieldIdx<to.schema.numFields();fieldIdx++) {
-            if(to.varLengthData[fieldIdx] == null) {
+        for (int fieldIdx = 0; fieldIdx < to.schema.numFields(); fieldIdx++) {
+            if (to.varLengthData[fieldIdx] == null) {
                 // do not assume bitsPerField will be uniform
-                for(int fromIndex=0;fromIndex<from.length;fromIndex++) {
+                for (int fromIndex = 0; fromIndex < from.length; fromIndex++) {
                     to.bitsPerField[fieldIdx] = Math.max(to.bitsPerField[fieldIdx], from[fromIndex].bitsPerField[fieldIdx]);
                 }
             } else {
@@ -78,9 +78,9 @@ public class HollowObjectTypeDataElementsJoiner extends HollowTypeDataElementsJo
     public void copyRecords() {
         long[] currentWriteVarLengthDataPointers = new long[from[0].schema.numFields()];
 
-        to.fixedLengthData = FixedLengthDataFactory.get((long)to.bitsPerRecord * (to.maxOrdinal + 1), to.memoryMode, to.memoryRecycler);
+        to.fixedLengthData = FixedLengthDataFactory.get((long) to.bitsPerRecord * (to.maxOrdinal + 1), to.memoryMode, to.memoryRecycler);
 
-        for(int ordinal=0;ordinal<=to.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= to.maxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
 
@@ -95,8 +95,8 @@ public class HollowObjectTypeDataElementsJoiner extends HollowTypeDataElementsJo
     }
 
     private void writeNullRecord(HollowObjectTypeDataElements to, int toOrdinal, long[] currentWriteVarLengthDataPointers) {
-        for(int fieldIndex=0;fieldIndex<to.schema.numFields();fieldIndex++) {
-            long currentWriteFixedLengthStartBit = ((long)toOrdinal * to.bitsPerRecord) + to.bitOffsetPerField[fieldIndex];
+        for (int fieldIndex = 0; fieldIndex < to.schema.numFields(); fieldIndex++) {
+            long currentWriteFixedLengthStartBit = ((long) toOrdinal * to.bitsPerRecord) + to.bitOffsetPerField[fieldIndex];
             writeNullField(to, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
         }
     }

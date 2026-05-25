@@ -26,6 +26,7 @@ import com.netflix.hollow.core.index.HollowHashIndex;
 import com.netflix.hollow.core.index.HollowHashIndexResult;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectTypeMapper;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -146,10 +147,12 @@ public class HashIndexSelect<T extends HollowRecord, S extends HollowRecord, Q>
 
     // HollowConsumer.RefreshListener
 
-    @Override public void refreshStarted(long currentVersion, long requestedVersion) {
+    @Override
+    public void refreshStarted(long currentVersion, long requestedVersion) {
     }
 
-    @Override public void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
+    @Override
+    public void snapshotUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
         HollowHashIndex hhi = this.hhi;
         hhi.detachFromDeltaUpdates();
         hhi = new HollowHashIndex(consumer.getStateEngine(), rootTypeName, selectFieldPath, matchFieldPaths);
@@ -158,30 +161,36 @@ public class HashIndexSelect<T extends HollowRecord, S extends HollowRecord, Q>
         this.api = api;
     }
 
-    @Override public void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
+    @Override
+    public void deltaUpdateOccurred(HollowAPI api, HollowReadStateEngine stateEngine, long version) {
         this.api = api;
     }
 
-    @Override public void blobLoaded(HollowConsumer.Blob transition) {
+    @Override
+    public void blobLoaded(HollowConsumer.Blob transition) {
     }
 
-    @Override public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
+    @Override
+    public void refreshSuccessful(long beforeVersion, long afterVersion, long requestedVersion) {
     }
 
-    @Override public void refreshFailed(
+    @Override
+    public void refreshFailed(
             long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) {
     }
 
     // HollowConsumer.RefreshRegistrationListener
 
-    @Override public void onBeforeAddition(HollowConsumer c) {
+    @Override
+    public void onBeforeAddition(HollowConsumer c) {
         if (c != consumer) {
             throw new IllegalStateException("The index's consumer and the listener's consumer are not the same");
         }
         hhi.listenForDeltaUpdates();
     }
 
-    @Override public void onAfterRemoval(HollowConsumer c) {
+    @Override
+    public void onAfterRemoval(HollowConsumer c) {
         hhi.detachFromDeltaUpdates();
     }
 
@@ -211,12 +220,12 @@ public class HashIndexSelect<T extends HollowRecord, S extends HollowRecord, Q>
          * {@link FieldPath} annotated fields or methods on the given query type.
          *
          * @param queryType the query type
-         * @param <Q> the query type
+         * @param <Q>       the query type
          * @return a {@code HashIndexSelect}
          * @throws IllegalArgumentException if the query type declares one or more invalid field paths
-         * or invalid types given resolution of corresponding field paths
+         *                                  or invalid types given resolution of corresponding field paths
          * @throws IllegalArgumentException if the select field path is invalid, or the select field type
-         * is invalid given resolution of the select field path.
+         *                                  is invalid given resolution of the select field path.
          */
         public <Q> HashIndexSelect<T, S, Q> usingBean(Class<Q> queryType) {
             Objects.requireNonNull(queryType);
@@ -229,13 +238,13 @@ public class HashIndexSelect<T extends HollowRecord, S extends HollowRecord, Q>
          *
          * @param queryFieldPath the query field path
          * @param queryFieldType the query type
-         * @param <Q> the query type
+         * @param <Q>            the query type
          * @return a {@code HashIndexSelect}
          * @throws IllegalArgumentException if the query field path is empty or invalid
          * @throws IllegalArgumentException if the query field type is invalid given resolution of the
-         * query field path
+         *                                  query field path
          * @throws IllegalArgumentException if the select field path is invalid, or the select field type
-         * is invalid given resolution of the select field path.
+         *                                  is invalid given resolution of the select field path.
          */
         public <Q> HashIndexSelect<T, S, Q> usingPath(String queryFieldPath, Class<Q> queryFieldType) {
             Objects.requireNonNull(queryFieldPath);

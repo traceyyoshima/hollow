@@ -27,6 +27,7 @@ import com.netflix.hollow.core.schema.HollowCollectionSchema;
 import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -34,18 +35,18 @@ import java.util.Map;
 
 // Should this class be package private? It appears to be internal
 public class HollowPreindexer {
-    
+
     private final HollowDataAccess stateEngine;
     private final String type;
     private final String selectField;
     private final String[] matchFields;
-    
+
     private HollowTypeDataAccess typeState;
     private HollowHashIndexField[] matchFieldSpecs;
     private int numMatchTraverserFields;
     private HollowHashIndexField selectFieldSpec;
     private HollowIndexerValueTraverser traverser;
-    
+
     public HollowPreindexer(HollowDataAccess stateEngine, String type, String selectField, String... matchFields) {
         this.stateEngine = stateEngine;
         this.type = type;
@@ -60,7 +61,7 @@ public class HollowPreindexer {
 
         matchFieldSpecs = new HollowHashIndexField[matchFields.length];
 
-        for(int i=0;i<matchFields.length;i++) {
+        for (int i = 0; i < matchFields.length; i++) {
             matchFieldSpecs[i] = getHollowHashIndexField(typeState, matchFields[i], baseFieldToIndexMap, true);
         }
 
@@ -69,7 +70,7 @@ public class HollowPreindexer {
 
         String[] baseFields = new String[baseFieldToIndexMap.size()];
 
-        for(Map.Entry<String, Integer> entry : baseFieldToIndexMap.entrySet()) {
+        for (Map.Entry<String, Integer> entry : baseFieldToIndexMap.entrySet()) {
             baseFields[entry.getValue()] = entry.getKey();
         }
 
@@ -77,7 +78,7 @@ public class HollowPreindexer {
     }
 
     private HollowHashIndexField getHollowHashIndexField(HollowTypeDataAccess originalDataAccess, String selectField,
-            Map<String, Integer> baseFieldToIndexMap, boolean truncate) {
+                                                         Map<String, Integer> baseFieldToIndexMap, boolean truncate) {
         FieldPaths.FieldPath<FieldPaths.FieldSegment> path = FieldPaths.createFieldPathForHashIndex(
                 stateEngine, type, selectField);
 
@@ -101,7 +102,7 @@ public class HollowPreindexer {
                     HollowTypeDataAccess typeDataAccess = originalDataAccess.getDataAccess().getTypeDataAccess(objectSegment.getEnclosingSchema().getName());
                     fieldPathIndexes[i] = new FieldPathSegment(fieldPosition, (HollowObjectTypeDataAccess) typeDataAccess);
 
-                    if(!truncate)
+                    if (!truncate)
                         baseFieldPathIdx = i + 1;
                     break;
                 case SET:
@@ -155,5 +156,5 @@ public class HollowPreindexer {
     public HollowIndexerValueTraverser getTraverser() {
         return traverser;
     }
-    
+
 }

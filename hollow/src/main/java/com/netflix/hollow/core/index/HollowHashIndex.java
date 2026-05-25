@@ -29,6 +29,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowObjectTypeDataAccess;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
+
 import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -54,12 +55,12 @@ public class HollowHashIndex implements HollowTypeStateListener {
 
     /**
      * This constructor is for binary-compatibility for code compiled against
-     * older builds. 
+     * older builds.
      *
      * @param stateEngine The state engine to index
-     * @param type The query starts with the specified type
+     * @param type        The query starts with the specified type
      * @param selectField The query will select records at this field (specify "" to select the specified type).
-     * The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
+     *                    The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
      * @param matchFields The query will match on the specified match fields.  The match fields may span collection elements and/or map keys or values.
      */
     public HollowHashIndex(HollowReadStateEngine stateEngine, String type, String selectField, String... matchFields) {
@@ -70,10 +71,10 @@ public class HollowHashIndex implements HollowTypeStateListener {
      * Define a {@link HollowHashIndex}.
      *
      * @param hollowDataAccess The state engine to index
-     * @param type The query starts with the specified type
-     * @param selectField The query will select records at this field (specify "" to select the specified type).
-     * The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
-     * @param matchFields The query will match on the specified match fields.  The match fields may span collection elements and/or map keys or values.
+     * @param type             The query starts with the specified type
+     * @param selectField      The query will select records at this field (specify "" to select the specified type).
+     *                         The selectField may span collection elements and/or map keys or values, which can result in multiple matches per record of the specified start type.
+     * @param matchFields      The query will match on the specified match fields.  The match fields may span collection elements and/or map keys or values.
      */
     public HollowHashIndex(HollowDataAccess hollowDataAccess, String type, String selectField, String... matchFields) {
         requireNonNull(type, "Hollow Hash Index creation failed because type was null");
@@ -131,8 +132,8 @@ public class HollowHashIndex implements HollowTypeStateListener {
         }
         int hashCode = 0;
 
-        for(int i=0;i<query.length;i++) {
-            if(query[i] == null)
+        for (int i = 0; i < query.length; i++) {
+            if (query[i] == null)
                 throw new IllegalArgumentException("querying by null unsupported; i=" + i);
             hashCode ^= HashCodes.hashInt(keyHashCode(query[i], i));
         }
@@ -166,23 +167,23 @@ public class HollowHashIndex implements HollowTypeStateListener {
 
     private int keyHashCode(Object key, int fieldIdx) {
         HollowHashIndexState hashState = hashStateVolatile;
-        switch(hashState.getMatchFields()[fieldIdx].getFieldType()) {
-        case BOOLEAN:
-            return HollowReadFieldUtils.booleanHashCode((Boolean)key);
-        case DOUBLE:
-            return HollowReadFieldUtils.doubleHashCode((Double) key);
-        case FLOAT:
-            return HollowReadFieldUtils.floatHashCode((Float) key);
-        case INT:
-            return HollowReadFieldUtils.intHashCode((Integer) key);
-        case LONG:
-            return HollowReadFieldUtils.longHashCode((Long) key);
-        case REFERENCE:
-            return (Integer) key;
-        case BYTES:
-            return HashCodes.hashCode((byte[])key);
-        case STRING:
-            return HashCodes.hashCode((String)key);
+        switch (hashState.getMatchFields()[fieldIdx].getFieldType()) {
+            case BOOLEAN:
+                return HollowReadFieldUtils.booleanHashCode((Boolean) key);
+            case DOUBLE:
+                return HollowReadFieldUtils.doubleHashCode((Double) key);
+            case FLOAT:
+                return HollowReadFieldUtils.floatHashCode((Float) key);
+            case INT:
+                return HollowReadFieldUtils.intHashCode((Integer) key);
+            case LONG:
+                return HollowReadFieldUtils.longHashCode((Long) key);
+            case REFERENCE:
+                return (Integer) key;
+            case BYTES:
+                return HashCodes.hashCode((byte[]) key);
+            case STRING:
+                return HashCodes.hashCode((String) key);
         }
 
         throw new IllegalArgumentException("I don't know how to hash a " + hashState.getMatchFields()[fieldIdx].getFieldType());
@@ -190,26 +191,26 @@ public class HollowHashIndex implements HollowTypeStateListener {
 
     private boolean matchIsEqual(FixedLengthElementArray matchHashTable, long hashBucketBit, Object[] query) {
         HollowHashIndexState hashState = hashStateVolatile;
-        for(int i = 0; i< hashState.getMatchFields().length; i++) {
+        for (int i = 0; i < hashState.getMatchFields().length; i++) {
             HollowHashIndexField field = hashState.getMatchFields()[i];
-            int hashOrdinal = (int)matchHashTable.getElementValue(hashBucketBit + hashState.getOffsetPerTraverserField()[field.getBaseIteratorFieldIdx()], hashState.getBitsPerTraverserField()[field.getBaseIteratorFieldIdx()]) - 1;
+            int hashOrdinal = (int) matchHashTable.getElementValue(hashBucketBit + hashState.getOffsetPerTraverserField()[field.getBaseIteratorFieldIdx()], hashState.getBitsPerTraverserField()[field.getBaseIteratorFieldIdx()]) - 1;
 
             FieldPathSegment[] fieldPath = field.getSchemaFieldPositionPath();
 
-            if(fieldPath.length == 0) {
+            if (fieldPath.length == 0) {
                 if (!query[i].equals(hashOrdinal))
                     return false;
             } else {
-                for(int j=0;j<fieldPath.length - 1;j++) {
+                for (int j = 0; j < fieldPath.length - 1; j++) {
                     hashOrdinal = fieldPath[j].getOrdinalForField(hashOrdinal);
                     // Cannot find nested ordinal for null parent
-                    if(hashOrdinal == HollowConstants.ORDINAL_NONE) {
+                    if (hashOrdinal == HollowConstants.ORDINAL_NONE) {
                         break;
                     }
                 }
 
                 FieldPathSegment lastPathElement = fieldPath[fieldPath.length - 1];
-                if(hashOrdinal == HollowConstants.ORDINAL_NONE || !HollowReadFieldUtils.fieldValueEquals(lastPathElement.getObjectTypeDataAccess(), hashOrdinal, lastPathElement.getSegmentFieldPosition(), query[i])) {
+                if (hashOrdinal == HollowConstants.ORDINAL_NONE || !HollowReadFieldUtils.fieldValueEquals(lastPathElement.getObjectTypeDataAccess(), hashOrdinal, lastPathElement.getSegmentFieldPosition(), query[i])) {
                     return false;
                 }
             }
@@ -255,13 +256,16 @@ public class HollowHashIndex implements HollowTypeStateListener {
     }
 
     @Override
-    public void beginUpdate() { }
+    public void beginUpdate() {
+    }
 
     @Override
-    public void addedOrdinal(int ordinal) { }
+    public void addedOrdinal(int ordinal) {
+    }
 
     @Override
-    public void removedOrdinal(int ordinal) { }
+    public void removedOrdinal(int ordinal) {
+    }
 
     @Override
     public void endUpdate() {
@@ -274,7 +278,7 @@ public class HollowHashIndex implements HollowTypeStateListener {
     /**
      * @return state engine.
      * @throws ClassCastException thrown if the underlying hollowDataAccess is not a state engine. This occurs if the
-     * index was created from a consumer with hollow object longevity enabled.
+     *                            index was created from a consumer with hollow object longevity enabled.
      */
     public HollowReadStateEngine getStateEngine() {
         return (HollowReadStateEngine) hollowDataAccess;
@@ -302,7 +306,7 @@ public class HollowHashIndex implements HollowTypeStateListener {
             return 0;
         }
         return hashState.getMatchHashTable().approxHeapFootprintInBytes() +
-          hashState.getSelectHashArray().approxHeapFootprintInBytes();
+                hashState.getSelectHashArray().approxHeapFootprintInBytes();
     }
 
     protected static class HollowHashIndexState {

@@ -18,6 +18,7 @@ package com.netflix.hollow.api.codegen.perfapi;
 
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -60,14 +61,14 @@ class HollowPerformanceAPIClassGenerator {
         List<HollowSchema> schemas = new ArrayList<>(dataset.getSchemas());
         schemas.sort(Comparator.comparing(HollowSchema::getName));
 
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             if (!includeType(schema, dataset)) {
                 continue;
             }
 
             String schemaName = schema.getName();
 
-            switch(schema.getSchemaType()) {
+            switch (schema.getSchemaType()) {
                 case OBJECT:
                     builder.append("    public final " + schemaName + "PerfAPI " + schemaName + ";\n");
                     break;
@@ -88,11 +89,11 @@ class HollowPerformanceAPIClassGenerator {
         builder.append("    public " + apiClassName + "(HollowDataAccess dataAccess) {\n");
         builder.append("        super(dataAccess);\n\n");
 
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             if (!includeType(schema, dataset)) {
                 continue;
             }
-            
+
             String schemaName = schema.getName();
 
             switch (schema.getSchemaType()) {

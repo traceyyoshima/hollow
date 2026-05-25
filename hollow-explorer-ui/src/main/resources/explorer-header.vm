@@ -12,40 +12,50 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	#if($headerDisplayString)
-		<title>$esc.html($headerDisplayString)</title>
-	#else
-		<title>Hollow Explorer</title>
-	#end
-	<style>
-		.nav { text-align: left; padding-left: 5px; padding-right: 80px; border-left:1px solid #DCDCDC; }
-	</style>
+    #if($headerDisplayString)
+        <title>$esc.html($headerDisplayString)</title>
+    #else
+        <title>Hollow Explorer</title>
+    #end
+    <style>
+        .nav {
+            text-align: left;
+            padding-left: 5px;
+            padding-right: 80px;
+            border-left: 1px solid #DCDCDC;
+        }
+    </style>
 </head>
 <body>
-	<table>
-		<tr>
-			<td class="nav"><a href="$basePath/home">[ Hollow Data Explorer ]</a></td>
-			$commonHeaderEntries
-			#if($headerDisplayString)
-				<td class="nav">[ <a target="_blank" href="$headerStringURL">$esc.html($headerDisplayString)</a> ]</td>
-			#end
-			#if($stateVersion)
-				<td class="nav">[ State Version: $stateVersion ]</td>
-			#end
-			## When $type is defined and is not a list, display links to browse
-			## data and schema for that type.
-			#if($type && !($type.size() > 0))
-				<td class="nav">[ Type: <span style="font-family: monospace;">$esc.html($type)</span> ]</td>
-				<td class="nav">[ <a href="$basePath/type?type=$esc.url($type)">Browse Data</a> | <a href="$basePath/schema?type=$esc.url($type)">Browse Schema</a> ]</td>
-			#end
-			#if(!$type && $topLevelTypes && $topLevelTypes.size() > 0)
-				<td class="nav">[ <a href="$basePath/schema?#foreach($t in $topLevelTypes)type=$esc.url($t)#if($foreach.hasNext)&amp;#end#end">Browse Top Level Schemas</a> ]</td>
-			#end
-			<td class="nav">[ <a href="$basePath/query">SEARCH</a> ]</td>
-		</tr>
-	</table>
-	<hr/>
+<table>
+    <tr>
+        <td class="nav"><a href="$basePath/home">[ Hollow Data Explorer ]</a></td>
+        $commonHeaderEntries
+        #if($headerDisplayString)
+            <td class="nav">[ <a target="_blank" href="$headerStringURL">$esc.html($headerDisplayString)</a> ]</td>
+        #end
+        #if($stateVersion)
+            <td class="nav">[ State Version: $stateVersion ]</td>
+        #end
+        ## When $type is defined and is not a list, display links to browse
+        ## data and schema for that type.
+        #if($type && !($type.size() > 0))
+            <td class="nav">[ Type: <span style="font-family: monospace;">$esc.html($type)</span> ]</td>
+            <td class="nav">[ <a href="$basePath/type?type=$esc.url($type)">Browse Data</a> | <a
+                    href="$basePath/schema?type=$esc.url($type)">Browse Schema</a> ]
+            </td>
+        #end
+        #if(!$type && $topLevelTypes && $topLevelTypes.size() > 0)
+            <td class="nav">[ <a
+                    href="$basePath/schema?#foreach($t in $topLevelTypes)type=$esc.url($t)#if($foreach.hasNext)&amp;#end#end">Browse
+                Top Level Schemas</a> ]
+            </td>
+        #end
+        <td class="nav">[ <a href="$basePath/query">SEARCH</a> ]</td>
+    </tr>
+</table>
+<hr/>

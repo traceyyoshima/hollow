@@ -26,25 +26,25 @@ import java.io.IOException;
  * Interface for custom field processors that can handle specific Protocol Buffer message fields.
  */
 public interface FieldProcessor {
-    
+
     /**
      * Get the entity name this processor is associated with.
-     * 
+     *
      * @return The entity name
      */
     String getEntityName();
-    
+
     /**
      * Get the field name this processor is associated with.
-     * 
+     *
      * @return The field name
      */
     String getFieldName();
-    
+
     /**
      * Process a field from a Protocol Buffer message.
-     * 
-     * @param message The Protocol Buffer message
+     *
+     * @param message     The Protocol Buffer message
      * @param stateEngine The Hollow write state engine
      * @param writeRecord The Hollow object write record
      * @throws IOException If an error occurs during processing

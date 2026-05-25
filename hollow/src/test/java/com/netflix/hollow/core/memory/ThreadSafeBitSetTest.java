@@ -16,6 +16,7 @@
 package com.netflix.hollow.core.memory;
 
 import java.util.BitSet;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -109,7 +110,7 @@ public class ThreadSafeBitSetTest {
     @Test
     public void testBasicAPIs() {
         ThreadSafeBitSet tsbSet = new ThreadSafeBitSet();
-        int[] ordinals = new int[] { 1, 5, 10 };
+        int[] ordinals = new int[]{1, 5, 10};
 
         // init
         for (int ordinal : ordinals) {
@@ -131,7 +132,7 @@ public class ThreadSafeBitSetTest {
     public void testToBitSet() {
         BitSet bSet = new BitSet();
         ThreadSafeBitSet tsbSet = new ThreadSafeBitSet();
-        int[] ordinals = new int[] { 1, 5, 10 };
+        int[] ordinals = new int[]{1, 5, 10};
 
         // init
         for (int ordinal : ordinals) {
@@ -158,7 +159,7 @@ public class ThreadSafeBitSetTest {
         BitSet bSet = new BitSet();
 
         ThreadSafeBitSet[] tsbSets = new ThreadSafeBitSet[3];
-        int[] ordinals = new int[] { 1, 5, 10 };
+        int[] ordinals = new int[]{1, 5, 10};
 
         // init
         int i = 0;

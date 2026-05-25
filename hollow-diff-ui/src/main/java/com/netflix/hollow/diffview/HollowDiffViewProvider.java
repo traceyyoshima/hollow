@@ -18,6 +18,7 @@ package com.netflix.hollow.diffview;
 
 import com.netflix.hollow.diff.ui.HollowDiffUI;
 import com.netflix.hollow.ui.HollowUISession;
+
 import javax.servlet.http.HttpServletRequest;
 
 public class HollowDiffViewProvider implements HollowObjectViewProvider {
@@ -41,7 +42,7 @@ public class HollowDiffViewProvider implements HollowObjectViewProvider {
     private HollowDiffView getObjectView(HollowUISession session, String type, int fromOrdinal, int toOrdinal) {
         HollowDiffView objectView = (HollowDiffView) session.getAttribute("hollow-diff-view");
 
-        if(objectView != null
+        if (objectView != null
                 && objectView.getType().equals(type)
                 && objectView.getToOrdinal() == toOrdinal
                 && objectView.getFromOrdinal() == fromOrdinal) {

@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.util.DefaultHashCodeFinder;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -45,7 +46,7 @@ import java.util.Set;
 /**
  * A HollowReadStateEngine is our main handle to the current state of a Hollow dataset as a data consumer.
  * <p>
- * A dataset changes over time.  A core concept in Hollow is that the timeline for a changing dataset can be 
+ * A dataset changes over time.  A core concept in Hollow is that the timeline for a changing dataset can be
  * broken down into discrete data states, each of which is a complete snapshot of the data at a particular point in time.
  * Data consumers handle data states with a HollowReadStateEngine.
  */
@@ -57,7 +58,7 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
     private final boolean listenToAllPopulatedOrdinals;
     private boolean skipTypeShardUpdateWithNoAdditions;
     private ArraySegmentRecycler memoryRecycler;
-    private Map<String,String> headerTags;
+    private Map<String, String> headerTags;
     private Set<String> typesWithDefinedHashCodes = new HashSet<String>();
 
     private long currentRandomizedTag;
@@ -103,13 +104,13 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
     protected void addTypeState(HollowTypeReadState typeState) {
         typeStates.put(typeState.getSchema().getName(), typeState);
 
-        if(listenToAllPopulatedOrdinals) {
+        if (listenToAllPopulatedOrdinals) {
             typeState.addListener(new PopulatedOrdinalListener());
         }
 
         List<HollowTypeStateListener> list = listeners.get(typeState.getSchema().getName());
-        if(list != null) {
-            for(HollowTypeStateListener listener : list)
+        if (list != null) {
+            for (HollowTypeStateListener listener : list)
                 typeState.addListener(listener);
         }
     }
@@ -122,7 +123,7 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
      */
     public void addTypeListener(String typeName, HollowTypeStateListener listener) {
         List<HollowTypeStateListener> list = listeners.get(typeName);
-        if(list == null) {
+        if (list == null) {
             list = new ArrayList<HollowTypeStateListener>();
             listeners.put(typeName, list);
         }
@@ -130,35 +131,35 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
         list.add(listener);
 
         HollowTypeReadState typeState = typeStates.get(typeName);
-        if(typeState != null)
+        if (typeState != null)
             typeState.addListener(listener);
     }
 
     void wireTypeStatesToSchemas() {
-        for(HollowTypeReadState state : typeStates.values()) {
-            switch(state.getSchema().getSchemaType()) {
-            case OBJECT:
-                HollowObjectSchema objSchema = (HollowObjectSchema)state.getSchema();
-                for(int i=0;i<objSchema.numFields();i++) {
-                    if(objSchema.getReferencedType(i) != null)
-                        objSchema.setReferencedTypeState(i, typeStates.get(objSchema.getReferencedType(i)));
-                }
-                break;
-            case LIST:
-                HollowListSchema listSchema = (HollowListSchema)state.getSchema();
-                listSchema.setElementTypeState(typeStates.get(listSchema.getElementType()));
-                break;
-            case SET:
-                HollowSetSchema setSchema = (HollowSetSchema)state.getSchema();
-                setSchema.setElementTypeState(typeStates.get(setSchema.getElementType()));
-                ((HollowSetTypeReadState)state).buildKeyDeriver();
-                break;
-            case MAP:
-                HollowMapSchema mapSchema = (HollowMapSchema)state.getSchema();
-                mapSchema.setKeyTypeState(typeStates.get(mapSchema.getKeyType()));
-                mapSchema.setValueTypeState(typeStates.get(mapSchema.getValueType()));
-                ((HollowMapTypeReadState)state).buildKeyDeriver();
-                break;
+        for (HollowTypeReadState state : typeStates.values()) {
+            switch (state.getSchema().getSchemaType()) {
+                case OBJECT:
+                    HollowObjectSchema objSchema = (HollowObjectSchema) state.getSchema();
+                    for (int i = 0; i < objSchema.numFields(); i++) {
+                        if (objSchema.getReferencedType(i) != null)
+                            objSchema.setReferencedTypeState(i, typeStates.get(objSchema.getReferencedType(i)));
+                    }
+                    break;
+                case LIST:
+                    HollowListSchema listSchema = (HollowListSchema) state.getSchema();
+                    listSchema.setElementTypeState(typeStates.get(listSchema.getElementType()));
+                    break;
+                case SET:
+                    HollowSetSchema setSchema = (HollowSetSchema) state.getSchema();
+                    setSchema.setElementTypeState(typeStates.get(setSchema.getElementType()));
+                    ((HollowSetTypeReadState) state).buildKeyDeriver();
+                    break;
+                case MAP:
+                    HollowMapSchema mapSchema = (HollowMapSchema) state.getSchema();
+                    mapSchema.setKeyTypeState(typeStates.get(mapSchema.getKeyType()));
+                    mapSchema.setValueTypeState(typeStates.get(mapSchema.getValueType()));
+                    ((HollowMapTypeReadState) state).buildKeyDeriver();
+                    break;
             }
         }
     }
@@ -166,6 +167,7 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
     /**
      * Calculates the data size of a read state engine which is defined as the approximate heap footprint by iterating
      * over the read state shards in each type state
+     *
      * @return the heap footprint of the read state engine
      */
     public long calcApproxDataSize() {
@@ -246,13 +248,13 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
     public List<HollowSchema> getSchemas() {
         List<HollowSchema> schemas = new ArrayList<HollowSchema>();
 
-        for(Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet()) {
+        for (Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet()) {
             schemas.add(entry.getValue().getSchema());
         }
 
         return schemas;
     }
-    
+
     @Override
     public HollowSchema getSchema(String type) {
         HollowTypeReadState typeState = getTypeState(type);
@@ -268,7 +270,8 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
         return schema;
     }
 
-    protected void afterInitialization() { }
+    protected void afterInitialization() {
+    }
 
     public void setMissingDataHandler(MissingDataHandler handler) {
         this.missingDataHandler = handler;
@@ -297,7 +300,7 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
     public void invalidate() {
         listeners.clear();
 
-        for(Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
+        for (Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
             entry.getValue().invalidate();
 
         memoryRecycler = null;
@@ -305,21 +308,21 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
 
     @Override
     public void resetSampling() {
-        for(Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
+        for (Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
             entry.getValue().getSampler().reset();
     }
 
     @Override
     public boolean hasSampleResults() {
-        for(Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
-            if(entry.getValue().getSampler().hasSampleResults())
+        for (Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet())
+            if (entry.getValue().getSampler().hasSampleResults())
                 return true;
         return false;
     }
 
     public boolean updatedLastCycle() {
-        for(Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet()) {
-            if(entry.getValue().getListener(PopulatedOrdinalListener.class).updatedLastCycle())
+        for (Map.Entry<String, HollowTypeReadState> entry : typeStates.entrySet()) {
+            if (entry.getValue().getListener(PopulatedOrdinalListener.class).updatedLastCycle())
                 return true;
         }
         return false;
@@ -347,11 +350,11 @@ public class HollowReadStateEngine implements HollowStateEngine, HollowDataAcces
 
     private void populatedDefinedHashCodesTypesIfHeaderTagIsPresent() {
         String definedHashCodesTag = headerTags.get(HollowObjectHashCodeFinder.DEFINED_HASH_CODES_HEADER_NAME);
-        if(definedHashCodesTag == null || "".equals(definedHashCodesTag)) {
+        if (definedHashCodesTag == null || "".equals(definedHashCodesTag)) {
             this.typesWithDefinedHashCodes = Collections.<String>emptySet();
         } else {
-            Set<String>definedHashCodeTypes = new HashSet<String>();
-            for(String type : definedHashCodesTag.split(","))
+            Set<String> definedHashCodeTypes = new HashSet<String>();
+            for (String type : definedHashCodesTag.split(","))
                 definedHashCodeTypes.add(type);
             this.typesWithDefinedHashCodes = definedHashCodeTypes;
         }

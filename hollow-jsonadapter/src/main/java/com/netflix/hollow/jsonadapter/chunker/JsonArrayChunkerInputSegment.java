@@ -17,14 +17,16 @@
 package com.netflix.hollow.jsonadapter.chunker;
 
 import com.netflix.hollow.core.util.IntList;
+
 import java.io.IOException;
 import java.io.Reader;
+
 import org.apache.commons.io.IOUtils;
 
 class JsonArrayChunkerInputSegment {
-    
+
     // special characters: 0:{ 1:} 2:" 3:\
-    
+
     private final char[] data;
     private final IntList specialCharacterOffsets = new IntList();
 
@@ -34,7 +36,7 @@ class JsonArrayChunkerInputSegment {
     JsonArrayChunkerInputSegment(int len) {
         this.data = new char[len];
     }
-    
+
     boolean fill(Reader reader) throws IOException {
         dataLength = IOUtils.read(reader, data);
         return dataLength < data.length;
@@ -60,36 +62,40 @@ class JsonArrayChunkerInputSegment {
         }
         return this;
     }
-    
+
     boolean nextSpecialCharacter() {
         return ++specialCharacterIteratorPos < specialCharacterOffsets.size();
     }
-    
+
     int specialCharacterIteratorPosition() {
         return specialCharacterOffsets.get(specialCharacterIteratorPos) & 0x3FFFFFFF;
     }
-    
+
     char specialCharacter() {
-        switch(specialCharacterOffsets.get(specialCharacterIteratorPos) >>> 30) {
-        case 0: return '{';
-        case 1: return '}';
-        case 2: return '\"';
-        case 3: return '\\';
+        switch (specialCharacterOffsets.get(specialCharacterIteratorPos) >>> 30) {
+            case 0:
+                return '{';
+            case 1:
+                return '}';
+            case 2:
+                return '\"';
+            case 3:
+                return '\\';
         }
         throw new IllegalStateException();
     }
-    
+
     int length() {
         return dataLength;
     }
-    
+
     char charAt(int offset) {
         return data[offset];
     }
-    
+
     int copyTo(char[] dest, int srcPos, int destPos, int len, int maxSrcPos) {
         int bytesAvailable = maxSrcPos - srcPos;
-        if(bytesAvailable >= len) {
+        if (bytesAvailable >= len) {
             System.arraycopy(data, srcPos, dest, destPos, len);
             return len;
         } else {

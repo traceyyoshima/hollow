@@ -17,11 +17,12 @@
 package com.netflix.hollow.core.write.objectmapper;
 
 import com.netflix.hollow.api.objects.generic.GenericHollowObject;
+
 import java.util.Arrays;
 
 @SuppressWarnings("deprecation")
 public class TypeWithAllFieldTypes {
-    
+
     boolean bool;
     int i;
     byte b;
@@ -30,29 +31,38 @@ public class TypeWithAllFieldTypes {
     long l;
     float f;
     double d;
-    @HollowInline Boolean inlinedBoolean;
-    @HollowInline Integer inlinedInt;
-    @HollowInline Byte inlinedByte;
-    @HollowInline Short inlinedShort;
-    @HollowInline Character inlinedChar;
-    @HollowInline Long inlinedLong;
-    @HollowInline Float inlinedFloat;
-    @HollowInline Double inlinedDouble;
-    @HollowInline String inlinedString;
+    @HollowInline
+    Boolean inlinedBoolean;
+    @HollowInline
+    Integer inlinedInt;
+    @HollowInline
+    Byte inlinedByte;
+    @HollowInline
+    Short inlinedShort;
+    @HollowInline
+    Character inlinedChar;
+    @HollowInline
+    Long inlinedLong;
+    @HollowInline
+    Float inlinedFloat;
+    @HollowInline
+    Double inlinedDouble;
+    @HollowInline
+    String inlinedString;
     char[] charArray;
     byte[] byteArray;
     NullablePrimitiveBoolean nullablePrimitiveBoolean;
     Integer referencedInteger;
-    
+
     public TypeWithAllFieldTypes(int value) {
         this.bool = (value & 1) == 1;
         this.i = value;
-        this.b = (byte)value;
-        this.s = (short)value;
-        this.c = (char)value;
+        this.b = (byte) value;
+        this.s = (short) value;
+        this.c = (char) value;
         this.l = value;
-        this.f = (float)value;
-        this.d = (double)value;
+        this.f = (float) value;
+        this.d = (double) value;
         this.inlinedBoolean = Boolean.valueOf(bool);
         this.inlinedInt = Integer.valueOf(i);
         this.inlinedByte = Byte.valueOf(b);
@@ -67,21 +77,21 @@ public class TypeWithAllFieldTypes {
         this.nullablePrimitiveBoolean = bool ? NullablePrimitiveBoolean.FALSE : NullablePrimitiveBoolean.TRUE;
         this.referencedInteger = inlinedInt;
     }
-    
+
     public TypeWithAllFieldTypes(GenericHollowObject obj) {
         this.bool = obj.getBoolean("bool");
         this.i = obj.getInt("i");
-        this.b = (byte)obj.getInt("b");
-        this.s = (short)obj.getInt("s");
-        this.c = (char)obj.getInt("c");
+        this.b = (byte) obj.getInt("b");
+        this.s = (short) obj.getInt("s");
+        this.c = (char) obj.getInt("c");
         this.l = obj.getLong("l");
         this.f = obj.getFloat("f");
         this.d = obj.getDouble("d");
         this.inlinedBoolean = obj.isNull("inlinedBoolean") ? null : obj.getBoolean("inlinedBoolean");
         this.inlinedInt = obj.isNull("inlinedInt") ? null : obj.getInt("inlinedInt");
-        this.inlinedByte = obj.isNull("inlinedByte") ? null : (byte)obj.getInt("inlinedByte");
-        this.inlinedShort = obj.isNull("inlinedShort") ? null : (short)obj.getInt("inlinedShort");
-        this.inlinedChar = obj.isNull("inlinedChar") ? null : (char)obj.getInt("inlinedChar");
+        this.inlinedByte = obj.isNull("inlinedByte") ? null : (byte) obj.getInt("inlinedByte");
+        this.inlinedShort = obj.isNull("inlinedShort") ? null : (short) obj.getInt("inlinedShort");
+        this.inlinedChar = obj.isNull("inlinedChar") ? null : (char) obj.getInt("inlinedChar");
         this.inlinedLong = obj.isNull("inlinedLong") ? null : obj.getLong("inlinedLong");
         this.inlinedFloat = obj.isNull("inlinedFloat") ? null : obj.getFloat("inlinedFloat");
         this.inlinedDouble = obj.isNull("inlinedDouble") ? null : obj.getDouble("inlinedDouble");
@@ -91,7 +101,7 @@ public class TypeWithAllFieldTypes {
         this.nullablePrimitiveBoolean = obj.isNull("nullablePrimitiveBoolean") ? null : obj.getBoolean("nullablePrimitiveBoolean") ? NullablePrimitiveBoolean.TRUE : NullablePrimitiveBoolean.FALSE;
         this.referencedInteger = obj.isNull("referencedInteger") ? null : obj.getObject("referencedInteger").getInt("value");
     }
-    
+
     void nullFirstHalf() {
         inlinedBoolean = null;
         inlinedByte = null;
@@ -101,7 +111,7 @@ public class TypeWithAllFieldTypes {
         byteArray = null;
         referencedInteger = null;
     }
-    
+
     void nullSecondHalf() {
         inlinedInt = null;
         inlinedShort = null;

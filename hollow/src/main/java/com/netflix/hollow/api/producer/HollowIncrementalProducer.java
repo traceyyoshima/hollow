@@ -25,6 +25,7 @@ import com.netflix.hollow.api.consumer.fs.HollowFilesystemAnnouncementWatcher;
 import com.netflix.hollow.core.util.SimultaneousExecutor;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecord;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -34,8 +35,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Warning: This is a BETA API and is subject to breaking changes.
- * @deprecated see {@link HollowProducer.Incremental}
+ *
  * @see HollowProducer.Incremental
+ * @deprecated see {@link HollowProducer.Incremental}
  */
 @Deprecated
 public class HollowIncrementalProducer {
@@ -98,23 +100,23 @@ public class HollowIncrementalProducer {
         RecordPrimaryKey pk = extractRecordPrimaryKey(obj);
         mutations.put(pk, obj);
     }
-    
+
     public void addIfAbsent(Object obj) {
         RecordPrimaryKey pk = extractRecordPrimaryKey(obj);
         mutations.putIfAbsent(pk, new AddIfAbsent(obj));
     }
 
     public void addOrModify(Collection<Object> objList) {
-        for(Object obj : objList) {
+        for (Object obj : objList) {
             addOrModify(obj);
         }
     }
-    
+
     public void addOrModify(FlatRecord flatRecord) {
         RecordPrimaryKey pk = flatRecord.getRecordPrimaryKey();
         mutations.put(pk, flatRecord);
     }
-    
+
     public void addIfAbsent(FlatRecord flatRecord) {
         RecordPrimaryKey pk = flatRecord.getRecordPrimaryKey();
         mutations.putIfAbsent(pk, new AddIfAbsent(flatRecord));
@@ -130,7 +132,7 @@ public class HollowIncrementalProducer {
     }
 
     public void delete(Collection<Object> objList) {
-        for(Object obj : objList) {
+        for (Object obj : objList) {
             delete(obj);
         }
     }
@@ -145,7 +147,7 @@ public class HollowIncrementalProducer {
     }
 
     public void discard(Collection<Object> objList) {
-        for(Object obj : objList) {
+        for (Object obj : objList) {
             discard(obj);
         }
     }
@@ -209,7 +211,7 @@ public class HollowIncrementalProducer {
         long recordsAddedOrModified = this.mutations.values().size() - recordsRemoved;
         try {
             long version = producer.runCycle(populator);
-            if(version == lastSucessfulCycle) {
+            if (version == lastSucessfulCycle) {
                 return version;
             }
             listeners.fireIncrementalCycleComplete(version, recordsAddedOrModified, recordsRemoved, new HashMap<String, Object>(cycleMetadata));
@@ -305,18 +307,19 @@ public class HollowIncrementalProducer {
      * <p>
      * Note: This could be replaced with Java 8 parallelStream and lambadas instead of Callback interface
      * </p>
+     *
      * @param objList
      * @param callback
      */
     private void executeInParallel(Collection<Object> objList, String description, final Callback callback) {
         SimultaneousExecutor executor = new SimultaneousExecutor(threadsPerCpu, getClass(), description);
-        for(final Object obj : objList) {
+        for (final Object obj : objList) {
             executor.execute(() -> callback.call(obj));
         }
 
         try {
             executor.awaitSuccessfulCompletion();
-        } catch(Exception e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }

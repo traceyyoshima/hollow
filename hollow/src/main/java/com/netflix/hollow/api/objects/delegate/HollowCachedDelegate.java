@@ -21,13 +21,14 @@ import com.netflix.hollow.api.objects.provider.HollowObjectCacheProvider;
 
 /**
  * This is the extension of the {@link HollowRecordDelegate} interface for cached delegates.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public interface HollowCachedDelegate extends HollowRecordDelegate {
 
     /**
      * Called by the {@link HollowObjectCacheProvider} when the api is updated.
+     *
      * @param typeAPI the type api that is updated
      */
     void updateTypeAPI(HollowTypeAPI typeAPI);

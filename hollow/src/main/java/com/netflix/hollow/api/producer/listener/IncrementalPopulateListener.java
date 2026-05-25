@@ -1,6 +1,7 @@
 package com.netflix.hollow.api.producer.listener;
 
 import com.netflix.hollow.api.producer.Status;
+
 import java.time.Duration;
 
 /**
@@ -24,14 +25,14 @@ public interface IncrementalPopulateListener extends HollowProducerEventListener
      * Called once the incremental populating task stage has finished successfully or failed.
      * Use {@link Status#getType()} to get status of the task.
      *
-     * @param status A value of {@code SUCCESS} indicates that all data was successfully populated.
-     * {@code FAIL} status indicates populating hollow with data failed.
-     * @param removed the number of records removed
+     * @param status          A value of {@code SUCCESS} indicates that all data was successfully populated.
+     *                        {@code FAIL} status indicates populating hollow with data failed.
+     * @param removed         the number of records removed
      * @param addedOrModified the number of records added or modified
-     * @param version current version of the cycle
-     * @param elapsed Time taken to populate hollow.
+     * @param version         current version of the cycle
+     * @param elapsed         Time taken to populate hollow.
      */
     void onIncrementalPopulateComplete(Status status,
-            long removed, long addedOrModified,
-            long version, Duration elapsed);
+                                       long removed, long addedOrModified,
+                                       long version, Duration elapsed);
 }

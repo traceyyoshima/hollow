@@ -32,7 +32,9 @@ import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -239,22 +241,22 @@ public class HollowReadFilterTest extends AbstractStateEngineTest {
 
     private void addTestList(int... elementOrdinals) {
         HollowListWriteRecord rec = new HollowListWriteRecord();
-        for(int ordinal : elementOrdinals)
+        for (int ordinal : elementOrdinals)
             rec.addElement(ordinal);
         writeStateEngine.add(listSchema.getName(), rec);
     }
 
     private void addTestSet(int... elementOrdinals) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
-        for(int ordinal : elementOrdinals)
+        for (int ordinal : elementOrdinals)
             rec.addElement(ordinal);
         writeStateEngine.add(setSchema.getName(), rec);
     }
 
     private void addTestMap(int... keyAndValueOrdinals) {
         HollowMapWriteRecord rec = new HollowMapWriteRecord();
-        for(int i=0;i<keyAndValueOrdinals.length; i+= 2)
-            rec.addEntry(keyAndValueOrdinals[i], keyAndValueOrdinals[i+1]);
+        for (int i = 0; i < keyAndValueOrdinals.length; i += 2)
+            rec.addEntry(keyAndValueOrdinals[i], keyAndValueOrdinals[i + 1]);
         writeStateEngine.add(mapSchema.getName(), rec);
     }
 

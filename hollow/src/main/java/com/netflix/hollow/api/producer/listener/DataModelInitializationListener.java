@@ -18,6 +18,7 @@ package com.netflix.hollow.api.producer.listener;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.time.Duration;
 
 /**
@@ -35,6 +36,7 @@ import java.time.Duration;
 public interface DataModelInitializationListener extends HollowProducerEventListener {
     /**
      * Called after the {@code HollowProducer} has initialized its data model.
+     *
      * @param elapsed the elapsed duration
      */
     void onProducerInit(Duration elapsed);

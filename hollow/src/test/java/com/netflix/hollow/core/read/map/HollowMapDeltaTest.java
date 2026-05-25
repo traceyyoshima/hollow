@@ -30,9 +30,11 @@ import com.netflix.hollow.core.write.HollowMapTypeWriteState;
 import com.netflix.hollow.core.write.HollowMapWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -117,7 +119,7 @@ public class HollowMapDeltaTest extends AbstractStateEngineTest {
 
     @Test
     public void testSingleMapWith0KeyValueOrdinals() throws IOException {
-        addRecord(0,0);
+        addRecord(0, 0);
 
         roundTripSnapshot();
 
@@ -147,7 +149,8 @@ public class HollowMapDeltaTest extends AbstractStateEngineTest {
         try {
             assertMap(typeState, 0, 0, 0);
             Assert.fail("Should have thrown Exception");
-        } catch(NullPointerException expected) { }
+        } catch (NullPointerException expected) {
+        }
     }
 
     @Test
@@ -169,7 +172,7 @@ public class HollowMapDeltaTest extends AbstractStateEngineTest {
         mapWriteRecord2.writeDataTo(byteDataArray2);
 
         assertEquals(byteDataArray1.length(), byteDataArray2.length());
-        for (int i=0; i<byteDataArray1.length(); i++) {
+        for (int i = 0; i < byteDataArray1.length(); i++) {
             assertEquals(byteDataArray1.get(i), byteDataArray2.get(i));
         }
     }
@@ -226,8 +229,8 @@ public class HollowMapDeltaTest extends AbstractStateEngineTest {
     private void addRecord(int... ordinals) {
         HollowMapWriteRecord rec = new HollowMapWriteRecord();
 
-        for(int i=0;i<ordinals.length;i+=2) {
-            rec.addEntry(ordinals[i], ordinals[i+1]);
+        for (int i = 0; i < ordinals.length; i += 2) {
+            rec.addEntry(ordinals[i], ordinals[i + 1]);
         }
 
         writeStateEngine.add("TestMap", rec);
@@ -236,8 +239,8 @@ public class HollowMapDeltaTest extends AbstractStateEngineTest {
     private void assertMap(HollowMapTypeReadState readState, int ordinal, int... elements) {
         assertEquals(elements.length / 2, readState.size(ordinal));
 
-        for(int i=0;i<elements.length;i+=2) {
-            assertEquals(elements[i+1], readState.get(ordinal, elements[i]));
+        for (int i = 0; i < elements.length; i += 2) {
+            assertEquals(elements[i + 1], readState.get(ordinal, elements[i]));
         }
     }
 

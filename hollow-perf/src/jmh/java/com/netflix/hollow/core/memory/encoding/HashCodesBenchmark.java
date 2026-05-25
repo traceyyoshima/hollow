@@ -2,6 +2,7 @@ package com.netflix.hollow.core.memory.encoding;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -28,7 +29,7 @@ import org.openjdk.jmh.runner.options.TimeValue;
 public class HashCodesBenchmark {
     private ThreadLocalRandom random = ThreadLocalRandom.current();
 
-    @Param( {"1", "10", "1000"})
+    @Param({"1", "10", "1000"})
     int length;
 
     byte[] charData;

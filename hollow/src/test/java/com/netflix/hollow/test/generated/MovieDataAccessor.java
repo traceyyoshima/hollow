@@ -13,7 +13,7 @@ public class MovieDataAccessor extends AbstractHollowDataAccessor<Movie> {
 
     public MovieDataAccessor(HollowConsumer consumer) {
         super(consumer, TYPE);
-        this.api = (AwardsAPI)consumer.getAPI();
+        this.api = (AwardsAPI) consumer.getAPI();
     }
 
     public MovieDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api) {
@@ -21,7 +21,7 @@ public class MovieDataAccessor extends AbstractHollowDataAccessor<Movie> {
         this.api = api;
     }
 
-    public MovieDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api, String ... fieldPaths) {
+    public MovieDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api, String... fieldPaths) {
         super(rStateEngine, TYPE, fieldPaths);
         this.api = api;
     }
@@ -31,7 +31,8 @@ public class MovieDataAccessor extends AbstractHollowDataAccessor<Movie> {
         this.api = api;
     }
 
-    @Override public Movie getRecord(int ordinal){
+    @Override
+    public Movie getRecord(int ordinal) {
         return api.getMovie(ordinal);
     }
 

@@ -12,7 +12,7 @@ public class VersionMinterWithLookahead implements VersionMinter {
     }
 
     public long peek() {
-        if(peekValue == -1L) {
+        if (peekValue == -1L) {
             peekValue = delegateTo.mint();
         }
         return peekValue;

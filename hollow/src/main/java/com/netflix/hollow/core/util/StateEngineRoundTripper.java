@@ -22,13 +22,14 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.write.HollowBlobWriter;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * A utility to create and keep up-to-date a {@link HollowReadStateEngine} from a {@link HollowWriteStateEngine} 
+ * A utility to create and keep up-to-date a {@link HollowReadStateEngine} from a {@link HollowWriteStateEngine}
  */
 public class StateEngineRoundTripper {
 
@@ -47,7 +48,7 @@ public class StateEngineRoundTripper {
      * Populate the provided {@link HollowReadStateEngine} with the dataset currently in the provided {@link HollowWriteStateEngine}
      *
      * @param writeEngine the write state engine
-     * @param readEngine the read state engine
+     * @param readEngine  the read state engine
      * @throws IOException if the round trip from write to read state failed
      */
     public static void roundTripSnapshot(HollowWriteStateEngine writeEngine, HollowReadStateEngine readEngine) throws IOException {
@@ -60,8 +61,8 @@ public class StateEngineRoundTripper {
      * Apply the provided {@link HollowFilterConfig}.
      *
      * @param writeEngine the write state engine
-     * @param readEngine the read state engine
-     * @param filter the filter configuration
+     * @param readEngine  the read state engine
+     * @param filter      the filter configuration
      * @throws IOException if the round trip from write to read state failed
      */
     public static void roundTripSnapshot(HollowWriteStateEngine writeEngine, HollowReadStateEngine readEngine, HollowFilterConfig filter) throws IOException {
@@ -86,7 +87,7 @@ public class StateEngineRoundTripper {
      * It is assumed that the readEngine is currently populated with the prior state from the writeEngine.
      *
      * @param writeEngine the write state engine
-     * @param readEngine the read state engine
+     * @param readEngine  the read state engine
      * @throws IOException if the round trip from write to read state failed
      */
     public static void roundTripDelta(HollowWriteStateEngine writeEngine, HollowReadStateEngine readEngine) throws IOException {

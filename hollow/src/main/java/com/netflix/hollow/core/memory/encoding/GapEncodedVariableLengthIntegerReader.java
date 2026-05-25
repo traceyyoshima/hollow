@@ -22,6 +22,7 @@ import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.util.IOUtils;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -56,7 +57,7 @@ public class GapEncodedVariableLengthIntegerReader {
     }
 
     public void advance() {
-        if(currentPosition == numBytes) {
+        if (currentPosition == numBytes) {
             nextElement = Integer.MAX_VALUE;
         } else {
             int nextElementDelta = VarInt.readVInt(data, currentPosition);
@@ -80,10 +81,10 @@ public class GapEncodedVariableLengthIntegerReader {
         nextElement = 0;
         advance();
     }
-    
+
     public int remainingElements() {
         int remainingElementCount = 0;
-        while(nextElement != Integer.MAX_VALUE) {
+        while (nextElement != Integer.MAX_VALUE) {
             remainingElementCount++;
             advance();
         }
@@ -91,10 +92,10 @@ public class GapEncodedVariableLengthIntegerReader {
     }
 
     public void destroy() {
-        if(data != null)
+        if (data != null)
             data.destroy();
     }
-    
+
     public void writeTo(OutputStream os) throws IOException {
         VarInt.writeVInt(os, numBytes);
         data.writeTo(os, 0, numBytes);
@@ -104,7 +105,7 @@ public class GapEncodedVariableLengthIntegerReader {
         SegmentedByteArray arr = new SegmentedByteArray(memoryRecycler);
         long numBytesEncodedOrdinals = VarInt.readVLong(in);
         arr.loadFrom(in, numBytesEncodedOrdinals);
-        return new GapEncodedVariableLengthIntegerReader(arr, (int)numBytesEncodedOrdinals);
+        return new GapEncodedVariableLengthIntegerReader(arr, (int) numBytesEncodedOrdinals);
     }
 
     public static void copyEncodedDeltaOrdinals(HollowBlobInput in, DataOutputStream... os) throws IOException {
@@ -114,7 +115,7 @@ public class GapEncodedVariableLengthIntegerReader {
 
     public static void discardEncodedDeltaOrdinals(HollowBlobInput in) throws IOException {
         long numBytesToSkip = VarInt.readVLong(in);
-        while(numBytesToSkip > 0) {
+        while (numBytesToSkip > 0) {
             numBytesToSkip -= in.skipBytes(numBytesToSkip);
         }
     }
@@ -125,12 +126,12 @@ public class GapEncodedVariableLengthIntegerReader {
         ByteDataArray arr = new ByteDataArray(memoryRecycler);
         int cur = 0;
 
-        while(reader1.nextElement() != Integer.MAX_VALUE || reader2.nextElement() != Integer.MAX_VALUE) {
-            if(reader1.nextElement() < reader2.nextElement()) {
+        while (reader1.nextElement() != Integer.MAX_VALUE || reader2.nextElement() != Integer.MAX_VALUE) {
+            if (reader1.nextElement() < reader2.nextElement()) {
                 VarInt.writeVInt(arr, reader1.nextElement() - cur);
                 cur = reader1.nextElement();
                 reader1.advance();
-            } else if(reader2.nextElement() < reader1.nextElement()) {
+            } else if (reader2.nextElement() < reader1.nextElement()) {
                 VarInt.writeVInt(arr, reader2.nextElement() - cur);
                 cur = reader2.nextElement();
                 reader2.advance();
@@ -142,7 +143,7 @@ public class GapEncodedVariableLengthIntegerReader {
             }
         }
 
-        return new GapEncodedVariableLengthIntegerReader(arr.getUnderlyingArray(), (int)arr.length());
+        return new GapEncodedVariableLengthIntegerReader(arr.getUnderlyingArray(), (int) arr.length());
     }
 
     /**
@@ -153,7 +154,7 @@ public class GapEncodedVariableLengthIntegerReader {
      * @return an array of {@code GapEncodedVariableLengthIntegerReader} instances populated with the results of the split.
      */
     public GapEncodedVariableLengthIntegerReader[] split(int numSplits) {
-        if (numSplits<=0 || !((numSplits&(numSplits-1))==0)) {
+        if (numSplits <= 0 || !((numSplits & (numSplits - 1)) == 0)) {
             throw new IllegalStateException("Split should only be called with powers of 2, it was called with " + numSplits);
         }
         final int toMask = numSplits - 1;
@@ -162,7 +163,7 @@ public class GapEncodedVariableLengthIntegerReader {
 
         List<Integer> ordinals = new ArrayList<>();
         reset();
-        while(nextElement() != Integer.MAX_VALUE) {
+        while (nextElement() != Integer.MAX_VALUE) {
             ordinals.add(nextElement());
             advance();
         }
@@ -178,7 +179,7 @@ public class GapEncodedVariableLengthIntegerReader {
             VarInt.writeVInt(splitOrdinals[toIndex], toOrdinal - previousSplitOrdinal[toIndex]);
             previousSplitOrdinal[toIndex] = toOrdinal;
         }
-        for(int i=0;i<numSplits;i++) {
+        for (int i = 0; i < numSplits; i++) {
             if (splitOrdinals[i] == null) {
                 to[i] = EMPTY_READER;
             } else {
@@ -197,10 +198,10 @@ public class GapEncodedVariableLengthIntegerReader {
      * @return an instance of {@code GapEncodedVariableLengthIntegerReader} with the joined result.
      */
     public static GapEncodedVariableLengthIntegerReader join(GapEncodedVariableLengthIntegerReader[] from) {
-        if (from==null) {
+        if (from == null) {
             throw new IllegalStateException("Join invoked on a null input array");
         }
-        if (from.length<=0 || !((from.length&(from.length-1))==0)) {
+        if (from.length <= 0 || !((from.length & (from.length - 1)) == 0)) {
             throw new IllegalStateException("Join should only be called with powers of 2, it was called with " + from.length);
         }
 
@@ -210,24 +211,24 @@ public class GapEncodedVariableLengthIntegerReader {
         int joinedMaxOrdinal = -1;
 
         HashSet<Integer>[] fromOrdinals = new HashSet[from.length];
-        for (int i=0;i<from.length;i++) {
+        for (int i = 0; i < from.length; i++) {
             fromOrdinals[i] = new HashSet<>();
             if (from[i] == null) {
                 continue;
             }
             from[i].reset();
 
-            while(from[i].nextElement() != Integer.MAX_VALUE) {
+            while (from[i].nextElement() != Integer.MAX_VALUE) {
                 int splitOrdinal = from[i].nextElement();
                 fromOrdinals[i].add(splitOrdinal);
-                joinedMaxOrdinal = Math.max(joinedMaxOrdinal, splitOrdinal*numSplits + i);
+                joinedMaxOrdinal = Math.max(joinedMaxOrdinal, splitOrdinal * numSplits + i);
                 from[i].advance();
             }
         }
 
         ByteDataArray toRemovals = null;
         int previousOrdinal = 0;
-        for (int ordinal=0;ordinal<=joinedMaxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= joinedMaxOrdinal; ordinal++) {
             int fromIndex = ordinal & fromMask;
             int fromOrdinal = ordinal >> fromOrdinalShift;
             if (fromOrdinals[fromIndex].contains(fromOrdinal)) {

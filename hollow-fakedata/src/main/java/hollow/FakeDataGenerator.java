@@ -19,6 +19,7 @@ import hollow.model.ChapterInfo;
 import hollow.model.Country;
 import hollow.model.Genre;
 import hollow.model.Scene;
+
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,7 +58,7 @@ public class FakeDataGenerator {
     private static int maxBookId;
     private static List<Artist> artists = new ArrayList<>(100000);
 
-    
+
     public static void main(String[] args) throws Exception {
         System.out.println("Writing fake data blobs to local path: " + BLOB_PATH);
 
@@ -66,7 +67,7 @@ public class FakeDataGenerator {
 
         HollowProducer p = new HollowProducer.Builder<>()
                 .withPublisher(new HollowFilesystemPublisher(Paths.get(BLOB_PATH)))
-                .withNumStatesBetweenSnapshots(NUM_RUN_CYCLES/3)
+                .withNumStatesBetweenSnapshots(NUM_RUN_CYCLES / 3)
                 .build();
 
         p.runCycle(state -> {
@@ -84,7 +85,7 @@ public class FakeDataGenerator {
         new HollowHistoryUIServer(c, 7002).start();
         System.out.println("History server started listening at http://localhost:7002");
 
-        for (int i = 0; i < NUM_RUN_CYCLES-1; i ++) {
+        for (int i = 0; i < NUM_RUN_CYCLES - 1; i++) {
             Set<Integer> bookIdsToModifyThisCycle = randomBookIds(new Random().nextInt(MAX_MODIFICATIONS_PER_CYCLE));
             int booksToAddThisCycle = new Random().nextInt(MAX_ADDS_PER_CYCLE);
             Set<Integer> bookIdsToRemoveThisCycle = randomBookIds(new Random().nextInt(MAX_REMOVES_PER_CYCLE));
@@ -122,7 +123,7 @@ public class FakeDataGenerator {
     private static Set<String> randomSetOfPeople() {
         int numPeople = new Random().nextInt(5);
         Set<String> people = new HashSet<>(5);
-        for (int i = 0; i < numPeople; i ++) {
+        for (int i = 0; i < numPeople; i++) {
             people.add(faker.name().name());
         }
         return people;
@@ -134,7 +135,7 @@ public class FakeDataGenerator {
             numCountries = 1;
         }
         Set<String> countries = new HashSet<>(numCountries);
-        for (int i = 0; i < numCountries; i ++) {
+        for (int i = 0; i < numCountries; i++) {
             countries.add(COUNTRIES.get(new Random().nextInt(COUNTRIES.size())));
         }
         return countries;
@@ -150,7 +151,7 @@ public class FakeDataGenerator {
 
     private static void populateArtists() {
         Set<Artist> setOfArtists = new HashSet<>(NUM_ARTISTS);
-        for (int i = 0; i < NUM_ARTISTS; i ++) {
+        for (int i = 0; i < NUM_ARTISTS; i++) {
             Artist artist = new Artist(faker.artist().name().toString(), faker.country().capital().toString());
             setOfArtists.add(artist);
         }
@@ -158,7 +159,7 @@ public class FakeDataGenerator {
     }
 
     private static void populateCatalog(int bookStartId, int numBooksToAdd) {
-        for (int bookIdIter = bookStartId; bookIdIter < numBooksToAdd; bookIdIter ++) {
+        for (int bookIdIter = bookStartId; bookIdIter < numBooksToAdd; bookIdIter++) {
             final int bookId = bookIdIter;
             for (String country : randomSetOfCountries()) {
                 int pages = new Random().nextInt(1000);
@@ -178,7 +179,7 @@ public class FakeDataGenerator {
                         ).stream().collect(Collectors.toList()))
                 );
                 books.add(book);
-                maxBookId ++;
+                maxBookId++;
             }
         }
     }
@@ -186,7 +187,7 @@ public class FakeDataGenerator {
     private static void modifyBook(Book book) {
         boolean maybeRemoveArt = new Random().nextBoolean();
         if (maybeRemoveArt) {
-            Optional<Map.Entry<String, List<Art>>> art =  book.images.art.entrySet().stream().findFirst();
+            Optional<Map.Entry<String, List<Art>>> art = book.images.art.entrySet().stream().findFirst();
             if (art.isPresent()) {
                 book.images.art.remove(art.get());
             }
@@ -228,7 +229,7 @@ public class FakeDataGenerator {
             maxHowMany = 1;
         }
         Set<Integer> result = new HashSet<>();
-        for (int i = 0; i < maxHowMany; i ++) {
+        for (int i = 0; i < maxHowMany; i++) {
             int bookId = new Random().nextInt(maxBookId);
             if (bookId == 0) {
                 bookId = 1;

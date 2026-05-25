@@ -28,7 +28,7 @@ public abstract class HollowTypePerfAPI {
         this.maskedTypeIdx = Ref.toTypeMasked(typeIdx);
         this.api = api;
     }
-    
+
     public long refForOrdinal(int ordinal) {
         return Ref.toRefWithTypeMasked(maskedTypeIdx, ordinal);
     }
@@ -41,6 +41,7 @@ public abstract class HollowTypePerfAPI {
 
     /**
      * Gets the ordinal of the reference and checks that the reference is of the correct type.
+     *
      * @param ref the reference
      * @return the ordinal
      * @throws IllegalArgumentException if the reference's type differs
@@ -58,7 +59,7 @@ public abstract class HollowTypePerfAPI {
         }
         return Ref.ordinal(ref);
     }
-    
+
     public boolean isMissingType() {
         return maskedTypeIdx == Ref.toTypeMasked(Ref.TYPE_ABSENT);
     }

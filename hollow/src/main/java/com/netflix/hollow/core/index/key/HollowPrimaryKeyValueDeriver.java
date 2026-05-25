@@ -22,6 +22,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.util.Arrays;
 
 /**
@@ -36,14 +37,14 @@ public class HollowPrimaryKeyValueDeriver {
     /**
      * Create a new deriver.
      *
-     * @param primaryKey The primary key spec
+     * @param primaryKey  The primary key spec
      * @param stateEngine The state engine to retrieve data from
      */
     public HollowPrimaryKeyValueDeriver(PrimaryKey primaryKey, HollowReadStateEngine stateEngine) {
         this.fieldPathIndexes = new int[primaryKey.numFields()][];
         this.fieldTypes = new FieldType[primaryKey.numFields()];
 
-        for(int i=0;i<primaryKey.numFields();i++) {
+        for (int i = 0; i < primaryKey.numFields(); i++) {
             fieldPathIndexes[i] = primaryKey.getFieldPathIndex(stateEngine, i);
             fieldTypes[i] = primaryKey.getFieldType(stateEngine, i);
         }
@@ -61,15 +62,15 @@ public class HollowPrimaryKeyValueDeriver {
      * Determine whether or not the specified ordinal contains the provided primary key value.
      *
      * @param ordinal the oridinal
-     * @param keys the primary keys
+     * @param keys    the primary keys
      * @return true if the ordinal contains the primary keys
      */
     public boolean keyMatches(int ordinal, Object... keys) {
-        if(keys.length != fieldPathIndexes.length)
+        if (keys.length != fieldPathIndexes.length)
             return false;
 
-        for(int i=0;i<keys.length;i++) {
-            if(!keyMatches(keys[i], ordinal, i))
+        for (int i = 0; i < keys.length; i++) {
+            if (!keyMatches(keys[i], ordinal, i))
                 return false;
         }
 
@@ -81,7 +82,7 @@ public class HollowPrimaryKeyValueDeriver {
         HollowObjectSchema schema = typeState.getSchema();
 
         int lastFieldPath = fieldPathIndexes[fieldIdx].length - 1;
-        for(int i=0;i<lastFieldPath;i++) {
+        for (int i = 0; i < lastFieldPath; i++) {
             int fieldPosition = fieldPathIndexes[fieldIdx][i];
             ordinal = typeState.readOrdinal(ordinal, fieldPosition);
             typeState = (HollowObjectTypeReadState) schema.getReferencedTypeState(fieldPosition);
@@ -95,28 +96,28 @@ public class HollowPrimaryKeyValueDeriver {
 
     @SuppressWarnings("UnnecessaryUnboxing")
     public static boolean keyMatches(Object key, FieldType fieldType, int lastFieldIdx, int ordinal, HollowObjectTypeDataAccess dataAccess) {
-        switch(fieldType) {
+        switch (fieldType) {
             case BOOLEAN:
                 Boolean b = dataAccess.readBoolean(ordinal, lastFieldIdx);
-                if(b == key)
+                if (b == key)
                     return true;
-                if(b == null || key == null)
+                if (b == null || key == null)
                     return false;
-                return b.booleanValue() == ((Boolean)key).booleanValue();
+                return b.booleanValue() == ((Boolean) key).booleanValue();
             case BYTES:
-                return Arrays.equals(dataAccess.readBytes(ordinal, lastFieldIdx), (byte[])key);
+                return Arrays.equals(dataAccess.readBytes(ordinal, lastFieldIdx), (byte[]) key);
             case DOUBLE:
-                return dataAccess.readDouble(ordinal, lastFieldIdx) == ((Double)key).doubleValue();
+                return dataAccess.readDouble(ordinal, lastFieldIdx) == ((Double) key).doubleValue();
             case FLOAT:
-                return dataAccess.readFloat(ordinal, lastFieldIdx) == ((Float)key).floatValue();
+                return dataAccess.readFloat(ordinal, lastFieldIdx) == ((Float) key).floatValue();
             case INT:
-                return dataAccess.readInt(ordinal, lastFieldIdx) == ((Integer)key).intValue();
+                return dataAccess.readInt(ordinal, lastFieldIdx) == ((Integer) key).intValue();
             case LONG:
-                return dataAccess.readLong(ordinal, lastFieldIdx) == ((Long)key).longValue();
+                return dataAccess.readLong(ordinal, lastFieldIdx) == ((Long) key).longValue();
             case REFERENCE:
-                return dataAccess.readOrdinal(ordinal, lastFieldIdx) == ((Integer)key).intValue();
+                return dataAccess.readOrdinal(ordinal, lastFieldIdx) == ((Integer) key).intValue();
             case STRING:
-                return dataAccess.isStringFieldEqual(ordinal, lastFieldIdx, (String)key);
+                return dataAccess.isStringFieldEqual(ordinal, lastFieldIdx, (String) key);
         }
 
         throw new IllegalArgumentException("I don't know how to compare a " + fieldType);

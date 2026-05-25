@@ -20,6 +20,7 @@ import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -37,12 +38,12 @@ public class HollowPerformanceAPIGenerator {
     private String packageName;
     private Path destinationPath;
     private Set<String> checkFieldExistsMethods = new HashSet<>();
-    
+
     public static Builder newBuilder() {
         HollowPerformanceAPIGenerator gen = new HollowPerformanceAPIGenerator();
         return gen.theBuilder();
     }
-    
+
     private Builder theBuilder() {
         return new Builder();
     }
@@ -52,17 +53,17 @@ public class HollowPerformanceAPIGenerator {
             HollowPerformanceAPIGenerator.this.dataset = dataset;
             return this;
         }
-        
+
         public Builder withAPIClassname(String apiClassname) {
             HollowPerformanceAPIGenerator.this.apiClassname = apiClassname;
             return this;
         }
-        
+
         public Builder withPackageName(String packageName) {
             HollowPerformanceAPIGenerator.this.packageName = packageName;
             return this;
         }
-        
+
         public Builder withDestination(String destinationPath) {
             return withDestination(Paths.get(destinationPath));
         }
@@ -71,26 +72,26 @@ public class HollowPerformanceAPIGenerator {
             HollowPerformanceAPIGenerator.this.destinationPath = destinationPath;
             return this;
         }
-        
+
         public Builder withCheckFieldExistsMethods(Set<String> checkFieldExistsMethods) {
             HollowPerformanceAPIGenerator.this.checkFieldExistsMethods.addAll(checkFieldExistsMethods);
             return this;
         }
-        
+
         public Builder withCheckFieldExistsMethods(String... checkFieldExistsMethods) {
             HollowPerformanceAPIGenerator.this.checkFieldExistsMethods.addAll(Arrays.asList(checkFieldExistsMethods));
             return this;
         }
-        
+
         public HollowPerformanceAPIGenerator build() {
             return HollowPerformanceAPIGenerator.this;
         }
     }
-    
+
     public void generateSourceFiles() throws IOException {
         generate(dataset, packageName, apiClassname, destinationPath, checkFieldExistsMethods);
     }
-    
+
     private void generate(HollowDataset dataset, String packageName, String apiClassName, Path destination, Set<String> checkFieldExistsMethods) throws IOException {
         Path packagePath = Paths.get(packageName.replace(".", File.separator));
         if (!destination.toAbsolutePath().endsWith(packagePath)) {

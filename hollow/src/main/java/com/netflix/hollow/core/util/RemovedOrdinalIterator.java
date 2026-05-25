@@ -20,10 +20,11 @@ import static com.netflix.hollow.core.HollowConstants.ORDINAL_NONE;
 
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
+
 import java.util.BitSet;
 
 /**
- * A utility to iterate over the ordinals which were removed during the last delta transition applied to a {@link HollowReadStateEngine}. 
+ * A utility to iterate over the ordinals which were removed during the last delta transition applied to a {@link HollowReadStateEngine}.
  */
 public class RemovedOrdinalIterator {
     private final BitSet previousOrdinals;
@@ -56,9 +57,9 @@ public class RemovedOrdinalIterator {
     }
 
     public int next() {
-        while(ordinal < previousOrdinalsLength) {
+        while (ordinal < previousOrdinalsLength) {
             ordinal = populatedOrdinals.nextClearBit(ordinal + 1);
-            if(previousOrdinals.get(ordinal))
+            if (previousOrdinals.get(ordinal))
                 return ordinal;
         }
 
@@ -75,7 +76,7 @@ public class RemovedOrdinalIterator {
         reset();
 
         int count = 0;
-        while(next() != ORDINAL_NONE)
+        while (next() != ORDINAL_NONE)
             count++;
 
         ordinal = bookmark;

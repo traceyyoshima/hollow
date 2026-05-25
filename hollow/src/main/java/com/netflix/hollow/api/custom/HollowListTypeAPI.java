@@ -20,8 +20,8 @@ import com.netflix.hollow.core.read.dataaccess.HollowListTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 
 /**
- * This is the Hollow Type API interface for LIST type records. 
- * 
+ * This is the Hollow Type API interface for LIST type records.
+ *
  * @see HollowTypeAPI
  */
 public class HollowListTypeAPI extends HollowTypeAPI {
@@ -29,15 +29,15 @@ public class HollowListTypeAPI extends HollowTypeAPI {
     public HollowListTypeAPI(HollowAPI api, HollowListTypeDataAccess typeDataAccess) {
         super(api, typeDataAccess);
     }
-    
+
     public int size(int ordinal) {
         return getTypeDataAccess().size(ordinal);
     }
-    
+
     public int getElementOrdinal(int ordinal, int listIdx) {
         return getTypeDataAccess().getElementOrdinal(ordinal, listIdx);
     }
-    
+
     public HollowOrdinalIterator getOrdinalIterator(int ordinal) {
         return getTypeDataAccess().ordinalIterator(ordinal);
     }

@@ -25,9 +25,11 @@ import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.HollowHistory;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class HistoricalObjectDiffPage extends HistoryPage {
@@ -59,12 +61,12 @@ public class HistoricalObjectDiffPage extends HistoryPage {
 
     private List<HistoricalObjectChangeVersion> getChangeVersions(String type, int keyOrdinal, HollowHistory history) {
         List<HistoricalObjectChangeVersion> changeVersions = new ArrayList<HistoricalObjectChangeVersion>();
-        for(HollowHistoricalState historicalState : history.getHistoricalStates()) {
+        for (HollowHistoricalState historicalState : history.getHistoricalStates()) {
             HollowHistoricalStateTypeKeyOrdinalMapping typeMapping = historicalState.getKeyOrdinalMapping().getTypeMapping(type);
             if (typeMapping == null) continue;
 
-            if(typeMapping.findAddedOrdinal(keyOrdinal) != -1 || typeMapping.findRemovedOrdinal(keyOrdinal) != -1) {
-                changeVersions.add(new HistoricalObjectChangeVersion(historicalState.getVersion(), VersionTimestampConverter.getTimestamp(historicalState.getVersion(),  ui.getTimeZone())));
+            if (typeMapping.findAddedOrdinal(keyOrdinal) != -1 || typeMapping.findRemovedOrdinal(keyOrdinal) != -1) {
+                changeVersions.add(new HistoricalObjectChangeVersion(historicalState.getVersion(), VersionTimestampConverter.getTimestamp(historicalState.getVersion(), ui.getTimeZone())));
             }
         }
         return changeVersions;

@@ -21,7 +21,9 @@ import static org.junit.Assert.assertEquals;
 
 import com.netflix.hollow.core.memory.ByteDataArray;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
+
 import java.util.function.Supplier;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -73,11 +75,11 @@ public class GapEncodedVariableLengthIntegerReaderTest {
         GapEncodedVariableLengthIntegerReader joined4 = GapEncodedVariableLengthIntegerReader.join(from4);
         assertValues(joined4, 0, 4, 8, 12, 14); // splitOrdinal 3, in splitIndex 2 of numSplits 4 => 3*4+2
 
-        GapEncodedVariableLengthIntegerReader[] empties = new GapEncodedVariableLengthIntegerReader[] {EMPTY_READER, EMPTY_READER};
+        GapEncodedVariableLengthIntegerReader[] empties = new GapEncodedVariableLengthIntegerReader[]{EMPTY_READER, EMPTY_READER};
         GapEncodedVariableLengthIntegerReader joinedEmpties = GapEncodedVariableLengthIntegerReader.join(empties);
         assertEquals(EMPTY_READER, joinedEmpties);
 
-        GapEncodedVariableLengthIntegerReader[] nulls = new GapEncodedVariableLengthIntegerReader[] {null, null};
+        GapEncodedVariableLengthIntegerReader[] nulls = new GapEncodedVariableLengthIntegerReader[]{null, null};
         GapEncodedVariableLengthIntegerReader joinedNulls = GapEncodedVariableLengthIntegerReader.join(nulls);
         assertEquals(EMPTY_READER, joinedNulls);
 
@@ -110,7 +112,7 @@ public class GapEncodedVariableLengthIntegerReaderTest {
         assertEquals(EMPTY_READER, splitBy2Empty[0]);
         assertEquals(EMPTY_READER, splitBy2Empty[1]);
 
-        assertIllegalStateException(() ->reader.split(0));
+        assertIllegalStateException(() -> reader.split(0));
         assertIllegalStateException(() -> reader.split(3));
     }
 
@@ -118,7 +120,7 @@ public class GapEncodedVariableLengthIntegerReaderTest {
         ByteDataArray arr = new ByteDataArray(WastefulRecycler.SMALL_ARRAY_RECYCLER);
 
         int cur = 0;
-        for(int i=0;i<values.length;i++) {
+        for (int i = 0; i < values.length; i++) {
             VarInt.writeVInt(arr, values[i] - cur);
             cur = values[i];
         }
@@ -127,7 +129,7 @@ public class GapEncodedVariableLengthIntegerReaderTest {
     }
 
     private void assertValues(GapEncodedVariableLengthIntegerReader reader, int... expectedValues) {
-        for(int i=0;i<expectedValues.length;i++) {
+        for (int i = 0; i < expectedValues.length; i++) {
             assertEquals(expectedValues[i], reader.nextElement());
             reader.advance();
         }

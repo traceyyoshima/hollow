@@ -19,8 +19,10 @@ import com.netflix.hollow.api.objects.delegate.HollowObjectGenericDelegate;
 import com.netflix.hollow.api.objects.generic.GenericHollowObject;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.type.accessor.DoubleDataAccessor;
+
 import java.io.IOException;
 import java.util.Arrays;
+
 import org.junit.Assert;
 import org.junit.Test;
 

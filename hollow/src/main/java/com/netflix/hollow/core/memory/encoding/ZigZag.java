@@ -19,7 +19,7 @@ package com.netflix.hollow.core.memory.encoding;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 
 /**
- * Zig-zag encoding. Used to encode {@link FieldType#INT} and {@link FieldType#LONG} because smaller absolute 
+ * Zig-zag encoding. Used to encode {@link FieldType#INT} and {@link FieldType#LONG} because smaller absolute
  * values can be encoded using fewer bits.
  */
 public class ZigZag {

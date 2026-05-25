@@ -5,10 +5,12 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -34,18 +36,18 @@ public class HollowObjectTypeReadStateShardBenchmark {
     HollowObjectTypeDataAccess dataAccess;
     HollowObjectMapper objectMapper;
 
-    @Param({ "500" })
+    @Param({"500"})
     int countStrings;
 
-    @Param({ "100000" })
+    @Param({"100000"})
     int countStringsDb;
 
     ArrayList<Integer> readOrder;
 
-    @Param({ "5", "25", "50", "150", "1000" })
+    @Param({"5", "25", "50", "150", "1000"})
     int maxStringLength;
 
-    @Param({ "10" })
+    @Param({"10"})
     int probabilityUnicode;
 
     @Setup

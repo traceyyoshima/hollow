@@ -18,7 +18,7 @@ package com.netflix.hollow.core.memory.pool;
 
 /**
  * A WastefulRecycler is an {@link ArraySegmentRecycler} which doesn't <i>really</i> pool arrays, it instead
- * just creates them on the demand. 
+ * just creates them on the demand.
  */
 public class WastefulRecycler implements ArraySegmentRecycler {
 

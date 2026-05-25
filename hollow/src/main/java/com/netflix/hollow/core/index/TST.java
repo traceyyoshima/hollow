@@ -4,6 +4,7 @@ import com.netflix.hollow.core.memory.encoding.FixedLengthElementArray;
 import com.netflix.hollow.core.memory.encoding.FixedLengthMultipleOccurrenceElementArray;
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
+
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.HashSet;
@@ -17,11 +18,11 @@ import java.util.stream.Collectors;
  * Ternary Search Tree implementation. Insertion order of elements in TST controls the balancing factor of the tree and
  * in turn space utilization and query performance. The tree would be least balanced with worst performance if the keys
  * are inserted in sorted order, and it would be somewhat balanced with good performance if keys are inserted in random order.
- *
+ * <p>
  * This implementation supports duplicate element references from a single tree node. As duplicate elements are encountered,
  * the per-node capacity of referencing elements is dynamically resized. A best effort guess of the measure of duplication
  * in inserted keys is helpful to avoid expensive resize operations.
- *
+ * <p>
  * The total node capacity of the tree i.e. max no. of nodes in the tree is pre-allocated at the time of initialization
  * and can not be dynamically resized.
  */
@@ -57,11 +58,11 @@ class TST {   // ternary search tree
     /**
      * Create new prefix index. Represents a ternary search tree.
      *
-     * @param estimatedMaxNodes estimate number of max nodes that will be created. This is a hard limit.
+     * @param estimatedMaxNodes            estimate number of max nodes that will be created. This is a hard limit.
      * @param estimatedMaxStringDuplicates estimated number string duplicates across all nodes
-     * @param maxOrdinalValue  max ordinal that can be referenced
-     * @param caseSensitive controls whether indexing and querying should be case sensitive
-     * @param memoryRecycler   to reuse arrays from memory pool
+     * @param maxOrdinalValue              max ordinal that can be referenced
+     * @param caseSensitive                controls whether indexing and querying should be case sensitive
+     * @param memoryRecycler               to reuse arrays from memory pool
      */
     TST(long estimatedMaxNodes, int estimatedMaxStringDuplicates, int maxOrdinalValue, boolean caseSensitive,
         ArraySegmentRecycler memoryRecycler) {
@@ -216,11 +217,9 @@ class TST {   // ternary search tree
             char ch = prefix.charAt(keyIndex);
             if (ch < currentValue) {
                 currentNodeIndex = getChildIndex(currentNodeIndex, NodeType.Left);
-            }
-            else if (ch > currentValue) {
+            } else if (ch > currentValue) {
                 currentNodeIndex = getChildIndex(currentNodeIndex, NodeType.Right);
-            }
-            else {
+            } else {
                 if (isEndNode(currentNodeIndex)) {
                     nodeIndex = currentNodeIndex;   // update longest prefix match
                 }
@@ -228,7 +227,7 @@ class TST {   // ternary search tree
                     break;
                 }
                 currentNodeIndex = getChildIndex(currentNodeIndex, NodeType.Middle);
-                keyIndex ++;
+                keyIndex++;
             }
             if (atRoot) atRoot = false;
         }
@@ -284,7 +283,7 @@ class TST {   // ternary search tree
      * return all ordinals indexed in the tree.
      */
     HollowOrdinalIterator findKeysWithPrefix(String prefix) {
-        if (prefix == null){
+        if (prefix == null) {
             throw new IllegalArgumentException("Cannot findKeysWithPrefix null prefix");
         }
         if (!caseSensitive) {
@@ -342,6 +341,7 @@ class TST {   // ternary search tree
      * worst case no. of hops for search. For e.g., a more balanced tree depth closer to log n (n being the no. of nodes)
      * will yield closer to O(log n) search time complexity whereas a balanced tree with depth closer to n would mean
      * upto O(n) search time complexity.
+     *
      * @return the max depth of the tree
      */
     long getMaxDepth() {
@@ -351,6 +351,7 @@ class TST {   // ternary search tree
     /**
      * Returns the no. of empty nodes (capacity minus populated) as a measure of how much pre-allocated space is
      * under utilized.
+     *
      * @return no. of populated nodes in prefix tree
      */
     long getEmptyNodes() {
@@ -361,6 +362,7 @@ class TST {   // ternary search tree
      * Returns the no. of populated nodes (out of the entire node capcity) in the underlying prefix tree. The no. of
      * nodes required to index a set of records can vary depending on underlying prefix tree implementation and
      * insertion order of records.
+     *
      * @return no. of populated nodes in prefix tree
      */
     long getNumNodes() {
@@ -372,6 +374,7 @@ class TST {   // ternary search tree
      * An attempt to insert no. of nodes greater than this value will result in failure. The no. of nodes required to
      * index over the a set of records, can vary depending on underlying prefix tree implementation and insertion order
      * of records.
+     *
      * @return max node capacity of underlying prefix tree
      */
     long getMaxNodes() {
@@ -381,6 +384,7 @@ class TST {   // ternary search tree
     /**
      * This is a measure of duplication in the indexed field. Duplication has an adverse effect on memory efficiency, since
      * each node of the tree reserves space to reference multiple records.
+     *
      * @return no. of elements that can be referenced from a single node of the tree
      */
     int getMaxElementsPerNode() {
@@ -389,6 +393,7 @@ class TST {   // ternary search tree
 
     /**
      * Returns the approx heap footprint of the prefix tree
+     *
      * @return approx heap footprint in bytes
      */
     long approxHeapFootprintInBytes() {

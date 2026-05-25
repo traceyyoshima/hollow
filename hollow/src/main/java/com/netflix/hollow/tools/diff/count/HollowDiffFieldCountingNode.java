@@ -25,15 +25,16 @@ import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * Counting nodes are used by the HollowDiff to count and aggregate changes for specific record types in a data model.
- * 
+ * <p>
  * This type of counting node is applicable to specific fields in object types.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
@@ -80,44 +81,44 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
     @Override
     public int traverseDiffs(IntList fromOrdinals, IntList toOrdinals) {
-        if(fromFieldIndex == -1 || toFieldIndex == -1) {
+        if (fromFieldIndex == -1 || toFieldIndex == -1) {
             return traverseMissingFields(fromOrdinals, toOrdinals);
         }
 
         clearHashTable();
 
-        for(int i=0;i<fromOrdinals.size();i++) {
+        for (int i = 0; i < fromOrdinals.size(); i++) {
             indexFromOrdinal(fromOrdinals.get(i));
         }
 
-        for(int i=0;i<toOrdinals.size();i++) {
+        for (int i = 0; i < toOrdinals.size(); i++) {
             compareToOrdinal(toOrdinals.get(i));
         }
 
         int score = unmatchedToFields;
-        for(int i=0;i<ordinalHashCounts.length;i++) {
+        for (int i = 0; i < ordinalHashCounts.length; i++) {
             score += ordinalHashCounts[i];
         }
 
-        if(score != 0) {
+        if (score != 0) {
             fieldDiff.addDiff(currentTopLevelFromOrdinal, currentTopLevelToOrdinal, score);
         }
-        
+
         return score;
     }
 
     @Override
     public int traverseMissingFields(IntList fromOrdinals, IntList toOrdinals) {
-        if(fromFieldIndex == -1) {
+        if (fromFieldIndex == -1) {
             fieldDiff.addDiff(currentTopLevelFromOrdinal, currentTopLevelToOrdinal, toOrdinals.size());
             return toOrdinals.size();
         }
-        
-        if(toFieldIndex == -1) {
+
+        if (toFieldIndex == -1) {
             fieldDiff.addDiff(currentTopLevelFromOrdinal, currentTopLevelToOrdinal, fromOrdinals.size());
             return fromOrdinals.size();
         }
-        
+
         return 0;
     }
 
@@ -130,12 +131,12 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
 
     private void indexFromOrdinal(int ordinal) {
-        if(hashSize == hashSizeBeforeGrow) {
+        if (hashSize == hashSizeBeforeGrow) {
             growHashTable();
         }
 
         int hashCode = fieldHashCode(fromState, ordinal, fromFieldIndex);
-        if(hashIntoArray(ordinal, hashCode, 1, hashedOrdinals, ordinalHashCodes, ordinalHashCounts))
+        if (hashIntoArray(ordinal, hashCode, 1, hashedOrdinals, ordinalHashCodes, ordinalHashCounts))
             hashSize++;
     }
 
@@ -144,10 +145,10 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
         int bucket = hashCode & (hashedOrdinals.length - 1);
 
-        while(hashedOrdinals[bucket] != -1) {
+        while (hashedOrdinals[bucket] != -1) {
             /// check to see if this is an equal value.
-            if(fieldsAreEqual(fromState, hashedOrdinals[bucket], fromFieldIndex, toState, ordinal, toFieldIndex)) {
-                if(ordinalHashCounts[bucket] > 0) {
+            if (fieldsAreEqual(fromState, hashedOrdinals[bucket], fromFieldIndex, toState, ordinal, toFieldIndex)) {
+                if (ordinalHashCounts[bucket] > 0) {
                     ordinalHashCounts[bucket]--;
                 } else {
                     unmatchedToFields++;
@@ -170,9 +171,9 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
         long ordinalsAndHashCodes[] = ordinalsAndHashCodes();
 
-        for(int i=0;i<ordinalsAndHashCodes.length;i++) {
-            int hashOrdinal = (int)(ordinalsAndHashCodes[i] >> 32);
-            int hashCode = (int)ordinalsAndHashCodes[i];
+        for (int i = 0; i < ordinalsAndHashCodes.length; i++) {
+            int hashOrdinal = (int) (ordinalsAndHashCodes[i] >> 32);
+            int hashCode = (int) ordinalsAndHashCodes[i];
             int hashCount = findOrdinalCount(hashOrdinal, hashCode);
             hashIntoArray(hashOrdinal, hashCode, hashCount, newHashedOrdinals, newOrdinalHashCodes, newOrdinalHashCodeCounts);
         }
@@ -188,9 +189,9 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
         int count = 0;
 
-        for(int i=0;i<hashedOrdinals.length;i++) {
-            if(hashedOrdinals[i] != -1)
-                ordinalsAndHashCodes[count++] = ((long)hashedOrdinals[i] << 32) | (ordinalHashCodes[i] & 0xFFFFFFFFL);
+        for (int i = 0; i < hashedOrdinals.length; i++) {
+            if (hashedOrdinals[i] != -1)
+                ordinalsAndHashCodes[count++] = ((long) hashedOrdinals[i] << 32) | (ordinalHashCodes[i] & 0xFFFFFFFFL);
         }
 
         Arrays.sort(ordinalsAndHashCodes);
@@ -201,7 +202,7 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
     private int findOrdinalCount(int ordinal, int hashCode) {
         int bucket = hashCode & (hashedOrdinals.length - 1);
 
-        while(hashedOrdinals[bucket] != ordinal)
+        while (hashedOrdinals[bucket] != ordinal)
             bucket = (bucket + 1) & (hashedOrdinals.length - 1);
 
         return ordinalHashCounts[bucket];
@@ -210,9 +211,9 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
     private boolean hashIntoArray(int ordinal, int hashCode, int count, int hashedOrdinals[], int ordinalHashCodes[], int ordinalHashCounts[]) {
         int bucket = hashCode & (hashedOrdinals.length - 1);
 
-        while(hashedOrdinals[bucket] != -1) {
+        while (hashedOrdinals[bucket] != -1) {
             /// check to see if this is an equal value.
-            if(fieldsAreEqual(fromState, hashedOrdinals[bucket], fromFieldIndex, fromState, ordinal, fromFieldIndex)) {
+            if (fieldsAreEqual(fromState, hashedOrdinals[bucket], fromFieldIndex, fromState, ordinal, fromFieldIndex)) {
                 ordinalHashCounts[bucket]++;
                 return false;
             }
@@ -228,7 +229,7 @@ public class HollowDiffFieldCountingNode extends HollowDiffCountingNode {
 
     @Override
     public List<HollowFieldDiff> getFieldDiffs() {
-        if(fieldDiff.getTotalDiffScore() > 0)
+        if (fieldDiff.getTotalDiffScore() > 0)
             return Collections.singletonList(fieldDiff);
         return Collections.emptyList();
     }

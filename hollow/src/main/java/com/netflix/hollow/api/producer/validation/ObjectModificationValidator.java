@@ -26,6 +26,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
+
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.function.BiFunction;

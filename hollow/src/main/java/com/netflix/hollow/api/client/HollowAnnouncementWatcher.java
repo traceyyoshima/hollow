@@ -20,6 +20,7 @@ import static com.netflix.hollow.core.util.Threads.daemonThread;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.core.HollowConstants;
+
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -28,14 +29,14 @@ import java.util.logging.Logger;
 
 /**
  * Implementations of this class are responsible for two things:
- *
+ * <p>
  * 1) Tracking the latest announced data state version.
  * 2) Keeping the client up to date by calling triggerAsyncRefresh() on self when the latest version changes.
- * 
+ * <p>
  * A default implementation {@link HollowAnnouncementWatcher.DefaultWatcher} is available.  If this implementation
- * is used, calling {@link HollowClient#triggerRefresh()} will always attempt to get to the latest state, unless an 
+ * is used, calling {@link HollowClient#triggerRefresh()} will always attempt to get to the latest state, unless an
  * explicit state was specified via {@link HollowClient#triggerRefreshTo(long)}.
- * 
+ *
  * @deprecated Implement the {@link HollowConsumer.AnnouncementWatcher} for use with the {@link HollowConsumer} instead.
  *
  */
@@ -65,7 +66,8 @@ public abstract class HollowAnnouncementWatcher {
      * @return the latest announced version info comprising announced version, metadata and pinned status of this version.
      */
     public HollowConsumer.VersionInfo getLatestVersionInfo() {
-        return new HollowConsumer.VersionInfo(getLatestVersion());}
+        return new HollowConsumer.VersionInfo(getLatestVersion());
+    }
 
     /**
      * @return the latest announced version.
@@ -75,7 +77,7 @@ public abstract class HollowAnnouncementWatcher {
     /**
      * If some push announcement mechanism is to be provided by this HollowAnnouncementWatcher, subscribe here.
      * Alternatively, if some polling announcement mechanism is to be provided, setup the polling cycle here.
-     *
+     * <p>
      * When announcements are received, or polling reveals a new version, a call should be placed to triggerRefresh().
      */
     public abstract void subscribeToEvents();
@@ -106,7 +108,7 @@ public abstract class HollowAnnouncementWatcher {
     /**
      * Triggers async refresh after some random number of milliseconds have passed,
      * between now and the specified maximum number of milliseconds.
-     *
+     * <p>
      * Any subsequent calls for async refresh will not begin until after the specified delay
      * has completed.
      *
@@ -120,7 +122,7 @@ public abstract class HollowAnnouncementWatcher {
 
     /**
      * Triggers async refresh after the specified number of milliseconds has passed.
-     *
+     * <p>
      * Any subsequent calls for async refresh will not begin until after the specified delay
      * has completed.
      *
@@ -134,10 +136,10 @@ public abstract class HollowAnnouncementWatcher {
             public void run() {
                 try {
                     long delay = targetBeginTime - System.currentTimeMillis();
-                    if(delay > 0)
+                    if (delay > 0)
                         Thread.sleep(delay);
                     client.triggerRefresh();
-                } catch(Throwable th) {
+                } catch (Throwable th) {
                     log.log(Level.SEVERE, "Async refresh failed", th);
                 }
             }
@@ -146,8 +148,10 @@ public abstract class HollowAnnouncementWatcher {
 
 
     private HollowClient client;
-    
-    protected HollowClient getClientToNotify() { return client; } 
+
+    protected HollowClient getClientToNotify() {
+        return client;
+    }
 
     void setClientToNotify(HollowClient client) {
         this.client = client;
@@ -181,6 +185,8 @@ public abstract class HollowAnnouncementWatcher {
         public void setLatestVersion(long latestVersion) {
             this.latestVersion = latestVersion;
         }
-    };
+    }
+
+    ;
 
 }

@@ -1,6 +1,7 @@
 package com.netflix.hollow.core.memory;
 
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
+
 import java.util.logging.Logger;
 
 public class VariableLengthDataFactory {

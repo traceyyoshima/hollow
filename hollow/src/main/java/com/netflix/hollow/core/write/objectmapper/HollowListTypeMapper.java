@@ -54,7 +54,7 @@ public class HollowListTypeMapper extends HollowTypeMapper {
         this.schema = new HollowListSchema(typeName, elementMapper.getTypeName());
         this.ignoreListOrdering = ignoreListOrdering;
 
-        HollowListTypeWriteState existingTypeState = (HollowListTypeWriteState)parentMapper.getStateEngine().getTypeState(typeName);
+        HollowListTypeWriteState existingTypeState = (HollowListTypeWriteState) parentMapper.getStateEngine().getTypeState(typeName);
         this.writeState = existingTypeState != null ? existingTypeState : new HollowListTypeWriteState(schema, numShards, parentMapper.getStateEngine().isPartitionedOrdinalMap(), parentMapper.getStateEngine().getIgnoreOrdinalLimitsSupplier());
     }
 
@@ -65,29 +65,29 @@ public class HollowListTypeMapper extends HollowTypeMapper {
 
     @Override
     public int write(Object obj) {
-        if(obj instanceof MemoizedList) {
-            long assignedOrdinal = ((MemoizedList<?>)obj).__assigned_ordinal;
+        if (obj instanceof MemoizedList) {
+            long assignedOrdinal = ((MemoizedList<?>) obj).__assigned_ordinal;
 
-            if((assignedOrdinal & ASSIGNED_ORDINAL_CYCLE_MASK) == cycleSpecificAssignedOrdinalBits())
-                return (int)assignedOrdinal & Integer.MAX_VALUE;
+            if ((assignedOrdinal & ASSIGNED_ORDINAL_CYCLE_MASK) == cycleSpecificAssignedOrdinalBits())
+                return (int) assignedOrdinal & Integer.MAX_VALUE;
         }
 
-        List<?> l = (List<?>)obj;
+        List<?> l = (List<?>) obj;
 
         HollowListWriteRecord rec = copyToWriteRecord(l, null);
 
         int assignedOrdinal = writeState.add(rec);
 
-        if(obj instanceof MemoizedList) {
-            ((MemoizedList<?>)obj).__assigned_ordinal = (long)assignedOrdinal | cycleSpecificAssignedOrdinalBits();
+        if (obj instanceof MemoizedList) {
+            ((MemoizedList<?>) obj).__assigned_ordinal = (long) assignedOrdinal | cycleSpecificAssignedOrdinalBits();
         }
 
         return assignedOrdinal;
     }
 
     public int writeFlat(Object obj, FlatRecordWriter flatRecordWriter) {
-    	HollowListWriteRecord rec = copyToWriteRecord((List<?>)obj, flatRecordWriter);
-    	return flatRecordWriter.write(schema, rec);
+        HollowListWriteRecord rec = copyToWriteRecord((List<?>) obj, flatRecordWriter);
+        return flatRecordWriter.write(schema, rec);
     }
 
     private HollowListWriteRecord copyToWriteRecord(List<?> l, FlatRecordWriter flatRecordWriter) {
@@ -145,7 +145,7 @@ public class HollowListTypeMapper extends HollowTypeMapper {
 
     private IntList getIntList() {
         IntList list = intList.get();
-        if(list == null) {
+        if (list == null) {
             list = new IntList();
             intList.set(list);
         }

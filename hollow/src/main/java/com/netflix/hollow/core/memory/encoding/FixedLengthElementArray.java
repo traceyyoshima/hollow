@@ -21,7 +21,9 @@ import com.netflix.hollow.core.memory.HollowUnsafeHandle;
 import com.netflix.hollow.core.memory.SegmentedLongArray;
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
+
 import java.io.IOException;
+
 import sun.misc.Unsafe;
 
 /**
@@ -148,9 +150,9 @@ public class FixedLengthElementArray extends SegmentedLongArray implements Fixed
 
     @Override
     public void copyBits(FixedLengthData copyFrom, long sourceStartBit, long destStartBit, long numBits) {
-        if(numBits == 0)
+        if (numBits == 0)
             return;
-        
+
         if ((destStartBit & 63) != 0) {
             int fillBits = (int) Math.min(64 - (destStartBit & 63), numBits);
             long fillValue = copyFrom.getLargeElementValue(sourceStartBit, fillBits);
@@ -182,7 +184,7 @@ public class FixedLengthElementArray extends SegmentedLongArray implements Fixed
     @Override
     public void incrementMany(long startBit, long increment, long bitsBetweenIncrements, int numIncrements) {
         long endBit = startBit + (bitsBetweenIncrements * numIncrements);
-        for(; startBit<endBit; startBit += bitsBetweenIncrements) {
+        for (; startBit < endBit; startBit += bitsBetweenIncrements) {
             increment(startBit, increment);
         }
     }
@@ -200,10 +202,10 @@ public class FixedLengthElementArray extends SegmentedLongArray implements Fixed
         unsafe.putLong(segment, elementByteOffset, l + (increment << whichBit));
 
         /// update the fencepost longs
-        if((whichByte & byteBitmask) > bitmask * 8 && (whichSegment + 1) < segments.length) {
+        if ((whichByte & byteBitmask) > bitmask * 8 && (whichSegment + 1) < segments.length) {
             unsafe.putLong(segments[whichSegment + 1], (long) Unsafe.ARRAY_LONG_BASE_OFFSET, segments[whichSegment][bitmask + 1]);
         }
-        if((whichByte & byteBitmask) < 8 && whichSegment > 0) {
+        if ((whichByte & byteBitmask) < 8 && whichSegment > 0) {
             unsafe.putLong(segments[whichSegment - 1], (long) Unsafe.ARRAY_LONG_BASE_OFFSET + (8 * (bitmask + 1)), segments[whichSegment][0]);
         }
     }

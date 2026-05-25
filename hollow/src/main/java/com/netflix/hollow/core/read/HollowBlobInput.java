@@ -7,6 +7,7 @@ import static com.netflix.hollow.core.memory.encoding.BlobByteBuffer.MAX_SINGLE_
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.core.memory.MemoryMode;
 import com.netflix.hollow.core.memory.encoding.BlobByteBuffer;
+
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
 import java.io.DataInput;
@@ -63,8 +64,8 @@ public class HollowBlobInput implements Closeable {
      * Initialize the Hollow Blob Input object from the Hollow Consumer blob's Input Stream or Random Access File,
      * depending on the configured memory mode. The returned HollowBlobInput object must be closed to free up resources.
      *
-     * @param mode Configured memory mode
-     * @param input Hollow Consumer blob
+     * @param mode     Configured memory mode
+     * @param input    Hollow Consumer blob
      * @param partName the name of the optional part
      * @return the initialized Hollow Blob Input
      * @throws IOException if the Hollow Blob Input couldn't be initialized
@@ -129,7 +130,7 @@ public class HollowBlobInput implements Closeable {
      * {@code RandomAccessFile}. The byte is returned as an integer in the range 0 to 255.
      *
      * @return an integer in the range 0 to 255
-     * @throws IOException if underlying {@code DataInputStream} or {@code RandomAccessFile}
+     * @throws IOException                   if underlying {@code DataInputStream} or {@code RandomAccessFile}
      * @throws UnsupportedOperationException if the input type wasn't  one of {@code DataInputStream} or {@code RandomAccessFile}
      */
     public int read() throws IOException {
@@ -142,7 +143,7 @@ public class HollowBlobInput implements Closeable {
      * least one byte of input is available.
      *
      * @return an integer in the range 0 to 255
-     * @throws IOException if underlying {@code DataInputStream} or {@code RandomAccessFile}
+     * @throws IOException                   if underlying {@code DataInputStream} or {@code RandomAccessFile}
      * @throws UnsupportedOperationException if the input type wasn't  one of {@code DataInputStream} or {@code RandomAccessFile}
      */
     public int read(byte b[], int off, int len) throws IOException {
@@ -160,8 +161,8 @@ public class HollowBlobInput implements Closeable {
      * underlying {@code RandomAccessFile}. Operation not supported if the Hollow Blob Input is an {@code DataInputStream}.
      *
      * @param pos the position in bytes from the beginning of the file at which to set the file pointer to.
-     * @exception IOException if originated in the underlying {@code RandomAccessFile} implementation
-     * @exception UnsupportedOperationException if called when Hollow Blob Input is not a {@code RandomAccessFile}
+     * @throws IOException                   if originated in the underlying {@code RandomAccessFile} implementation
+     * @throws UnsupportedOperationException if called when Hollow Blob Input is not a {@code RandomAccessFile}
      */
     public void seek(long pos) throws IOException {
         if (input instanceof RandomAccessFile) {
@@ -177,7 +178,7 @@ public class HollowBlobInput implements Closeable {
      * Returns the current offset in this input at which the next read would occur.
      *
      * @return current offset from the beginning of the file, in bytes
-     * @exception IOException if an I/O error occurs.
+     * @throws IOException if an I/O error occurs.
      */
     public long getFilePointer() throws IOException {
         if (input instanceof RandomAccessFile) {
@@ -194,7 +195,7 @@ public class HollowBlobInput implements Closeable {
      * in input.
      *
      * @return short value read from current offset in input
-     * @exception IOException if an I/O error occurs.
+     * @throws IOException if an I/O error occurs.
      */
     public final short readShort() throws IOException {
         return input.readShort();
@@ -205,7 +206,7 @@ public class HollowBlobInput implements Closeable {
      * in input.
      *
      * @return int value read from current offset in input
-     * @exception IOException if an I/O error occurs.
+     * @throws IOException if an I/O error occurs.
      */
     public final int readInt() throws IOException {
         return input.readInt();
@@ -216,7 +217,7 @@ public class HollowBlobInput implements Closeable {
      * in input.
      *
      * @return long value read from current offset in input
-     * @exception IOException if an I/O error occurs.
+     * @throws IOException if an I/O error occurs.
      */
     public final long readLong() throws IOException {
         return input.readLong();
@@ -225,8 +226,9 @@ public class HollowBlobInput implements Closeable {
     /**
      * Reads in a string from this file, encoded using <a href="DataInput.html#modified-utf-8">modified UTF-8</a>
      * format, and advances the offset in input.
+     *
      * @return UTF-8 string read from current offset in input
-     * @exception IOException if an I/O error occurs.
+     * @throws IOException if an I/O error occurs.
      */
     public final String readUTF() throws IOException {
         return input.readUTF();
@@ -253,7 +255,7 @@ public class HollowBlobInput implements Closeable {
         int expected = 0;
         int actual = 0;
         do {
-            expected = (n-total) > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) (n-total);
+            expected = (n - total) > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) (n - total);
             actual = input.skipBytes(expected);    // DataInput::skipBytes supports int
             total = total + actual;
         } while (total < n && actual > 0);
@@ -262,6 +264,7 @@ public class HollowBlobInput implements Closeable {
 
     /**
      * Closes underlying InputStream/RandomAccessFile and releases any system resources associated with the Hollow Blob Input.
+     *
      * @throws IOException
      */
     @Override

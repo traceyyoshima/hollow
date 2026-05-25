@@ -17,6 +17,7 @@
 package com.netflix.hollow.tools.history.keyindex;
 
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,7 +28,7 @@ public class HollowHistoricalStateKeyOrdinalMapping {
     public HollowHistoricalStateKeyOrdinalMapping(HollowHistoryKeyIndex keyIndex) {
         this.typeMappings = new HashMap<String, HollowHistoricalStateTypeKeyOrdinalMapping>();
 
-        for(Map.Entry<String, HollowHistoryTypeKeyIndex> entry : keyIndex.getTypeKeyIndexes().entrySet()) {
+        for (Map.Entry<String, HollowHistoryTypeKeyIndex> entry : keyIndex.getTypeKeyIndexes().entrySet()) {
             typeMappings.put(entry.getKey(), new HollowHistoricalStateTypeKeyOrdinalMapping(entry.getKey(), entry.getValue()));
         }
     }
@@ -39,7 +40,7 @@ public class HollowHistoricalStateKeyOrdinalMapping {
     public HollowHistoricalStateKeyOrdinalMapping remap(OrdinalRemapper remapper) {
         Map<String, HollowHistoricalStateTypeKeyOrdinalMapping> typeMappings = new HashMap<String, HollowHistoricalStateTypeKeyOrdinalMapping>();
 
-        for(Map.Entry<String, HollowHistoricalStateTypeKeyOrdinalMapping> entry : this.typeMappings.entrySet()) {
+        for (Map.Entry<String, HollowHistoricalStateTypeKeyOrdinalMapping> entry : this.typeMappings.entrySet()) {
             typeMappings.put(entry.getKey(), entry.getValue().remap(remapper));
         }
 

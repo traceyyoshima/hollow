@@ -45,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Populate a HollowWriteStateEngine based on data encoded in Protocol Buffers.
  */
-    public class HollowProtoAdapter extends AbstractHollowProtoAdapterTask {
+public class HollowProtoAdapter extends AbstractHollowProtoAdapterTask {
 
     final HollowWriteStateEngine stateEngine;
     private final Map<String, HollowSchema> hollowSchemas;
@@ -77,9 +77,9 @@ import java.util.concurrent.ConcurrentHashMap;
         this.ignoreListOrdering = ignoreListOrdering;
         this.mapper = mapper;
 
-        for(HollowSchema schema : stateEngine.getSchemas()) {
+        for (HollowSchema schema : stateEngine.getSchemas()) {
             hollowSchemas.put(schema.getName(), schema);
-            if(schema instanceof HollowObjectSchema)
+            if (schema instanceof HollowObjectSchema)
                 canonicalObjectFieldMappings.put(schema.getName(), new ObjectFieldMapping(schema.getName(), this));
         }
 
@@ -90,12 +90,12 @@ import java.util.concurrent.ConcurrentHashMap;
     public void addFieldProcessor(FieldProcessor... processors) {
         super.addFieldProcessor(processors);
 
-        for(FieldProcessor processor : processors) {
+        for (FieldProcessor processor : processors) {
             ObjectFieldMapping ofm = canonicalObjectFieldMappings.get(processor.getEntityName());
-            if(ofm != null) {
+            if (ofm != null) {
                 ofm.addFieldProcessor(processor);
             } else {
-                for(Map.Entry<String, ObjectFieldMapping> entry : canonicalObjectFieldMappings.entrySet()) {
+                for (Map.Entry<String, ObjectFieldMapping> entry : canonicalObjectFieldMappings.entrySet()) {
                     entry.getValue().addFieldProcessor(processor);
                 }
             }
@@ -136,7 +136,7 @@ import java.util.concurrent.ConcurrentHashMap;
         if (typeSchema == null) {
             throw new IOException("Schema not found for type: " + typeName);
         }
-        switch(typeSchema.getSchemaType()) {
+        switch (typeSchema.getSchemaType()) {
             case OBJECT:
                 return addObject(message, flatRecordWriter, typeName);
             case LIST:
@@ -315,14 +315,14 @@ import java.util.concurrent.ConcurrentHashMap;
         String fullName = descriptor.getFullName();
         // Only match specific wrapper types, not google.protobuf.Value or google.protobuf.Struct
         return fullName.equals("google.protobuf.Int32Value")
-            || fullName.equals("google.protobuf.Int64Value")
-            || fullName.equals("google.protobuf.UInt32Value")
-            || fullName.equals("google.protobuf.UInt64Value")
-            || fullName.equals("google.protobuf.FloatValue")
-            || fullName.equals("google.protobuf.DoubleValue")
-            || fullName.equals("google.protobuf.BoolValue")
-            || fullName.equals("google.protobuf.StringValue")
-            || fullName.equals("google.protobuf.BytesValue");
+                || fullName.equals("google.protobuf.Int64Value")
+                || fullName.equals("google.protobuf.UInt32Value")
+                || fullName.equals("google.protobuf.UInt64Value")
+                || fullName.equals("google.protobuf.FloatValue")
+                || fullName.equals("google.protobuf.DoubleValue")
+                || fullName.equals("google.protobuf.BoolValue")
+                || fullName.equals("google.protobuf.StringValue")
+                || fullName.equals("google.protobuf.BytesValue");
     }
 
     /**
@@ -333,8 +333,8 @@ import java.util.concurrent.ConcurrentHashMap;
         if (descriptor == null) return false;
         String fullName = descriptor.getFullName();
         return fullName.equals("google.protobuf.Struct")
-            || fullName.equals("google.protobuf.Value")
-            || fullName.equals("google.protobuf.ListValue");
+                || fullName.equals("google.protobuf.Value")
+                || fullName.equals("google.protobuf.ListValue");
     }
 
     /**
@@ -343,7 +343,7 @@ import java.util.concurrent.ConcurrentHashMap;
     private Object unwrapValueType(Message valueMessage) {
         // All *Value types have a "value" field
         com.google.protobuf.Descriptors.FieldDescriptor valueField =
-            valueMessage.getDescriptorForType().findFieldByName("value");
+                valueMessage.getDescriptorForType().findFieldByName("value");
         return valueMessage.getField(valueField);
     }
 
@@ -373,7 +373,7 @@ import java.util.concurrent.ConcurrentHashMap;
      * Write a primitive value to a record field.
      */
     private void writePrimitiveValue(HollowObjectWriteRecord writeRec, String fieldName,
-                                      FieldDescriptor.JavaType javaType, Object value) {
+                                     FieldDescriptor.JavaType javaType, Object value) {
         switch (javaType) {
             case BOOLEAN:
                 writeRec.setBoolean(fieldName, (Boolean) value);
@@ -570,8 +570,8 @@ import java.util.concurrent.ConcurrentHashMap;
         // If you need this functionality, the implementation should iterate over the message's repeated
         // fields and add each element to the HollowListWriteRecord or HollowSetWriteRecord.
         throw new UnsupportedOperationException(
-            "Top-level collection schemas are not commonly used with Protocol Buffers. " +
-            "Use a wrapper message with a repeated field instead."
+                "Top-level collection schemas are not commonly used with Protocol Buffers. " +
+                        "Use a wrapper message with a repeated field instead."
         );
     }
 
@@ -583,8 +583,8 @@ import java.util.concurrent.ConcurrentHashMap;
         // If you need top-level map support, iterate over the map entries in the message and
         // add each key-value pair to the HollowMapWriteRecord.
         throw new UnsupportedOperationException(
-            "Top-level map schemas are not commonly used with Protocol Buffers. " +
-            "Use a wrapper message with a map field instead."
+                "Top-level map schemas are not commonly used with Protocol Buffers. " +
+                        "Use a wrapper message with a map field instead."
         );
     }
 
@@ -647,7 +647,7 @@ import java.util.concurrent.ConcurrentHashMap;
             HollowSchema schema = stateEngine.getSchema(type);
             if (schema instanceof HollowObjectSchema) {
                 ObjectFieldMapping canonical = canonicalObjectFieldMappings.computeIfAbsent(
-                    type, k -> new ObjectFieldMapping(k, this));
+                        type, k -> new ObjectFieldMapping(k, this));
                 objectFieldMappings.put(type, canonical.clone());
                 mapping = objectFieldMappings.get(type);
             }

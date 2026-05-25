@@ -30,9 +30,9 @@ public class Movie extends HollowObject {
 
     public HString getTitleHollowReference() {
         int refOrdinal = delegate().getTitleOrdinal(ordinal);
-        if(refOrdinal == -1)
+        if (refOrdinal == -1)
             return null;
-        return  api().getHString(refOrdinal);
+        return api().getHString(refOrdinal);
     }
 
     public int getYear() {
@@ -52,7 +52,7 @@ public class Movie extends HollowObject {
     }
 
     protected MovieDelegate delegate() {
-        return (MovieDelegate)delegate;
+        return (MovieDelegate) delegate;
     }
 
     /**
@@ -69,8 +69,8 @@ public class Movie extends HollowObject {
      */
     public static UniqueKeyIndex<Movie, Long> uniqueIndex(HollowConsumer consumer) {
         return UniqueKeyIndex.from(consumer, Movie.class)
-            .bindToPrimaryKey()
-            .usingPath("id", long.class);
+                .bindToPrimaryKey()
+                .usingPath("id", long.class);
     }
 
 }

@@ -31,9 +31,11 @@ import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.read.filter.TypeFilter;
 import com.netflix.hollow.test.InMemoryBlobStore;
 import com.netflix.hollow.tools.compact.HollowCompactor.CompactionConfig;
+
 import java.time.Duration;
 import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicInteger;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -253,22 +255,26 @@ public class HollowProducerConsumerTests {
         HollowProducer producer = HollowProducer.withPublisher(blobStore)
                 .withBlobStager(new HollowInMemoryBlobStager())
                 .withListener(new ValidatorListener() {
-                    @Override public String getName() {
+                    @Override
+                    public String getName() {
                         return "Test validator";
                     }
 
-                    @Override public ValidationResult onValidate(ReadState readState) {
+                    @Override
+                    public ValidationResult onValidate(ReadState readState) {
                         return ValidationResult.from(this).failed("Expected to fail!");
                     }
                 })
                 .withListener(new ValidationStatusListener() {
                     boolean isStartCalled;
 
-                    @Override public void onValidationStatusStart(long version) {
+                    @Override
+                    public void onValidationStatusStart(long version) {
                         isStartCalled = true;
                     }
 
-                    @Override public void onValidationStatusComplete(
+                    @Override
+                    public void onValidationStatusComplete(
                             ValidationStatus status, long version, Duration elapsed) {
                         Assert.assertTrue(isStartCalled);
                         Assert.assertTrue(status.failed());
@@ -302,22 +308,26 @@ public class HollowProducerConsumerTests {
         HollowProducer producer = HollowProducer.withPublisher(blobStore)
                 .withBlobStager(new HollowInMemoryBlobStager())
                 .withListener(new ValidatorListener() {
-                    @Override public String getName() {
+                    @Override
+                    public String getName() {
                         return "Test validator";
                     }
 
-                    @Override public ValidationResult onValidate(ReadState readState) {
+                    @Override
+                    public ValidationResult onValidate(ReadState readState) {
                         throw new RuntimeException("Expected to fail!");
                     }
                 })
                 .withListener(new ValidationStatusListener() {
                     boolean isStartCalled;
 
-                    @Override public void onValidationStatusStart(long version) {
+                    @Override
+                    public void onValidationStatusStart(long version) {
                         isStartCalled = true;
                     }
 
-                    @Override public void onValidationStatusComplete(
+                    @Override
+                    public void onValidationStatusComplete(
                             ValidationStatus status, long version, Duration elapsed) {
                         Assert.assertTrue(isStartCalled);
                         Assert.assertTrue(status.failed());
@@ -367,10 +377,12 @@ public class HollowProducerConsumerTests {
                     }
                 })
                 .withListener(new ValidationStatusListener() {
-                    @Override public void onValidationStatusStart(long version) {
+                    @Override
+                    public void onValidationStatusStart(long version) {
                     }
 
-                    @Override public void onValidationStatusComplete(
+                    @Override
+                    public void onValidationStatusComplete(
                             ValidationStatus status, long version, Duration elapsed) {
                         if (counter.get() == 2) {
                             Assert.assertTrue(status.failed());

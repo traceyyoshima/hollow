@@ -18,13 +18,12 @@ package com.netflix.hollow.core.memory;
 
 /**
  * This interface is used to hide the underlying implementation of a range of bytes.
- *  
- * This is useful because Hollow often uses pooled arrays to back range of bytes.  
- *
- * @see SegmentedByteArray
- * @see EncodedByteBuffer
+ * <p>
+ * This is useful because Hollow often uses pooled arrays to back range of bytes.
  *
  * @author dkoszewnik
+ * @see SegmentedByteArray
+ * @see EncodedByteBuffer
  *
  */
 public interface ByteData {
@@ -55,6 +54,7 @@ public interface ByteData {
 
     /**
      * Get the value of the byte at the specified position.
+     *
      * @param index the position (in byte units)
      * @return the byte value
      */

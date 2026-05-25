@@ -37,6 +37,7 @@ package com.netflix.hollow.ui;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -96,13 +97,13 @@ public class HttpHandlerWithServletSupport implements HttpHandler {
                         String[] tokens = cookieString.split("\\s*;\\s*");
                         for (String token : tokens) {
                             String[] keyVal = token.split("\\s*=\\s*");
-                            if(keyVal.length == 2){
+                            if (keyVal.length == 2) {
                                 cookies.add(new Cookie(keyVal[0], keyVal[1]));
                             }
                         }
-                   }
-                   return cookies.toArray(new Cookie[0]);
-               }
+                    }
+                    return cookies.toArray(new Cookie[0]);
+                }
             }
             return null;
         }
@@ -354,7 +355,7 @@ public class HttpHandlerWithServletSupport implements HttpHandler {
         }
 
         return (T) Proxy.newProxyInstance(UnimplementedHandler.class.getClassLoader(),
-                new Class<?>[] { httpServletApi },
+                new Class<?>[]{httpServletApi},
                 new UnimplementedHandler());
     }
 }

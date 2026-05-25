@@ -20,6 +20,7 @@ import static com.netflix.hollow.ui.HollowDiffUtil.formatBytes;
 
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.text.NumberFormat;
 
 public class TypeOverview {
@@ -31,8 +32,8 @@ public class TypeOverview {
     private final PrimaryKey primaryKey;
     private final HollowSchema schema;
     private final int numShards;
-    
-    public TypeOverview(String typeName, int numRecords, int numHoles, long approxHoleFootprint,  long approxHeapFootprint,
+
+    public TypeOverview(String typeName, int numRecords, int numHoles, long approxHoleFootprint, long approxHeapFootprint,
                         PrimaryKey primaryKey, HollowSchema schema, int numShards) {
         this.typeName = typeName;
         this.numRecords = numRecords;
@@ -47,22 +48,38 @@ public class TypeOverview {
     public String getTypeName() {
         return typeName;
     }
-    
+
     public int getNumRecordsInt() {
         return numRecords;
     }
+
     public String getNumRecords() {
         return NumberFormat.getIntegerInstance().format(numRecords);
     }
 
-    public int getNumHolesInt() { return numHoles; }
-    public String getNumHoles() { return NumberFormat.getIntegerInstance().format(numHoles); }
+    public int getNumHolesInt() {
+        return numHoles;
+    }
 
-    public long getApproxHoleFootprintLong() { return approxHoleFootprint; }
-    public String getApproxHoleFootprint() {  return formatBytes(approxHoleFootprint); }
+    public String getNumHoles() {
+        return NumberFormat.getIntegerInstance().format(numHoles);
+    }
 
-    public long getApproxHeapFootprintLong() { return approxHeapFootprint; }
-    public String getApproxHeapFootprint() { return formatBytes(approxHeapFootprint); }
+    public long getApproxHoleFootprintLong() {
+        return approxHoleFootprint;
+    }
+
+    public String getApproxHoleFootprint() {
+        return formatBytes(approxHoleFootprint);
+    }
+
+    public long getApproxHeapFootprintLong() {
+        return approxHeapFootprint;
+    }
+
+    public String getApproxHeapFootprint() {
+        return formatBytes(approxHeapFootprint);
+    }
 
     public String getPrimaryKey() {
         return primaryKey == null ? "" : primaryKey.toString();
@@ -75,6 +92,7 @@ public class TypeOverview {
     public int getNumShardsInt() {
         return numShards;
     }
+
     public String getNumShards() {
         return NumberFormat.getIntegerInstance().format(numShards);
     }

@@ -27,6 +27,7 @@ import com.netflix.hollow.api.objects.generic.GenericHollowRecordHelper;
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.Arrays;
 import java.util.Set;
 
@@ -61,10 +62,10 @@ public class HollowListJavaGenerator extends HollowCollectionsGenerator {
         builder.append("import " + HollowListDelegate.class.getName() + ";\n");
         builder.append("import " + GenericHollowRecordHelper.class.getName() + ";\n\n");
 
-         appendGeneratedAnnotation(builder);
+        appendGeneratedAnnotation(builder);
 
         builder.append("\n@SuppressWarnings(\"all\")\n");
-        if(parameterize)
+        if (parameterize)
             builder.append("public class " + className + "<T> extends HollowList<T> {\n\n");
         else
             builder.append("public class " + className + " extends HollowList<" + elementClassName + "> {\n\n");

@@ -21,7 +21,7 @@ package com.netflix.hollow.core.read.iterator;
  * <pre>
  * {@code
  * HollowOrdinalIterator iter = ...;
- * 
+ *
  * int ordinal = iter.next();
  * while(ordinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
  *     /// do something with the ordinal

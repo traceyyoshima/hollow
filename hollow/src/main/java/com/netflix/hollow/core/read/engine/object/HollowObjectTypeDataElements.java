@@ -28,13 +28,14 @@ import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.read.engine.HollowTypeDataElements;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
+
 import java.io.IOException;
 
 /**
  * This class holds the data for a {@link HollowObjectTypeReadState}.
- * 
+ * <p>
  * During a delta, the HollowObjectTypeReadState will create a new HollowObjectTypeDataElements and atomically swap
- * with the existing one to make sure a consistent view of the data is always available. 
+ * with the existing one to make sure a consistent view of the data is always available.
  */
 public class HollowObjectTypeDataElements extends HollowTypeDataElements {
 
@@ -75,7 +76,7 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     void readFromInput(HollowBlobInput in, boolean isDelta, HollowObjectSchema unfilteredSchema) throws IOException {
         maxOrdinal = VarInt.readVInt(in);
 
-        if(isDelta) {
+        if (isDelta) {
             encodedRemovals = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
             encodedAdditions = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
         }
@@ -89,16 +90,16 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     }
 
     private void removeExcludedFieldsFromFixedLengthData() {
-        if(bitsPerField.length < bitsPerUnfilteredField.length) {
-            long numBitsRequired = (long)bitsPerRecord * (maxOrdinal + 1);
+        if (bitsPerField.length < bitsPerUnfilteredField.length) {
+            long numBitsRequired = (long) bitsPerRecord * (maxOrdinal + 1);
             FixedLengthElementArray filteredData = new FixedLengthElementArray(memoryRecycler, numBitsRequired);
 
             long currentReadBit = 0;
             long currentWriteBit = 0;
 
-            for(int i=0;i<=maxOrdinal;i++) {
-                for(int j=0;j<bitsPerUnfilteredField.length;j++) {
-                    if(unfilteredFieldIsIncluded[j]) {
+            for (int i = 0; i <= maxOrdinal; i++) {
+                for (int j = 0; j < bitsPerUnfilteredField.length; j++) {
+                    if (unfilteredFieldIsIncluded[j]) {
                         long value = bitsPerUnfilteredField[j] < 56 ?
                                 fixedLengthData.getElementValue(currentReadBit, bitsPerUnfilteredField[j]) :
                                 fixedLengthData.getLargeElementValue(currentReadBit, bitsPerUnfilteredField[j]);
@@ -124,12 +125,12 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
 
         int filteredFieldIdx = 0;
 
-        for(int i=0;i<unfilteredSchema.numFields();i++) {
+        for (int i = 0; i < unfilteredSchema.numFields(); i++) {
             int readBitsPerField = VarInt.readVInt(in);
             bitsPerUnfilteredField[i] = readBitsPerField;
             unfilteredFieldIsIncluded[i] = schema.getPosition(unfilteredSchema.getFieldName(i)) != -1;
 
-            if(unfilteredFieldIsIncluded[i]) {
+            if (unfilteredFieldIsIncluded[i]) {
                 bitsPerField[filteredFieldIdx] = readBitsPerField;
                 nullValueForField[filteredFieldIdx] = bitsPerField[filteredFieldIdx] == 64 ? -1L : (1L << bitsPerField[filteredFieldIdx]) - 1;
                 bitOffsetPerField[filteredFieldIdx] = bitsPerRecord;
@@ -143,17 +144,17 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     private void readVarLengthData(HollowBlobInput in, HollowObjectSchema unfilteredSchema) throws IOException {
         int filteredFieldIdx = 0;
 
-        for(int i=0;i<unfilteredSchema.numFields();i++) {
+        for (int i = 0; i < unfilteredSchema.numFields(); i++) {
             long numBytesInVarLengthData = VarInt.readVLong(in);
 
-            if(schema.getPosition(unfilteredSchema.getFieldName(i)) != -1) {
-                if(numBytesInVarLengthData != 0) {
+            if (schema.getPosition(unfilteredSchema.getFieldName(i)) != -1) {
+                if (numBytesInVarLengthData != 0) {
                     varLengthData[filteredFieldIdx] = VariableLengthDataFactory.get(memoryMode, memoryRecycler);
                     varLengthData[filteredFieldIdx].loadFrom(in, numBytesInVarLengthData);
                 }
                 filteredFieldIdx++;
             } else {
-                while(numBytesInVarLengthData > 0) {
+                while (numBytesInVarLengthData > 0) {
                     numBytesInVarLengthData -= in.skipBytes(numBytesInVarLengthData);
                 }
             }
@@ -161,20 +162,20 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     }
 
     static void discardFromInput(HollowBlobInput in, HollowObjectSchema schema, int numShards, boolean isDelta) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             VarInt.readVInt(in); // max ordinal
 
-        for(int i=0;i<numShards;i++) {
+        for (int i = 0; i < numShards; i++) {
             VarInt.readVInt(in); // max ordinal
 
-            if(isDelta) {
+            if (isDelta) {
                 /// addition/removal ordinals
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
             }
 
             /// field statistics
-            for(int j=0;j<schema.numFields();j++) {
+            for (int j = 0; j < schema.numFields(); j++) {
                 VarInt.readVInt(in);
             }
 
@@ -182,9 +183,9 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
             FixedLengthData.discardFrom(in);
 
             /// variable length data
-            for(int j=0;j<schema.numFields();j++) {
+            for (int j = 0; j < schema.numFields(); j++) {
                 long numBytesInVarLengthData = VarInt.readVLong(in);
-                while(numBytesInVarLengthData > 0) {
+                while (numBytesInVarLengthData > 0) {
                     numBytesInVarLengthData -= in.skipBytes(numBytesInVarLengthData);
                 }
             }
@@ -198,18 +199,18 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     @Override
     public void destroy() {
         FixedLengthDataFactory.destroy(fixedLengthData, memoryRecycler);
-        for(int i=0;i<varLengthData.length;i++) {
-            if(varLengthData[i] != null)
+        for (int i = 0; i < varLengthData.length; i++) {
+            if (varLengthData[i] != null)
                 VariableLengthDataFactory.destroy(varLengthData[i]);
         }
     }
 
     static long varLengthStartByte(HollowObjectTypeDataElements from, int ordinal, int fieldIdx) {
-        if(ordinal == 0)
+        if (ordinal == 0)
             return 0;
 
         int numBitsForField = from.bitsPerField[fieldIdx];
-        long currentBitOffset = ((long)from.bitsPerRecord * ordinal) + from.bitOffsetPerField[fieldIdx];
+        long currentBitOffset = ((long) from.bitsPerRecord * ordinal) + from.bitOffsetPerField[fieldIdx];
         long startByte = from.fixedLengthData.getElementValue(currentBitOffset - from.bitsPerRecord, numBitsForField) & (1L << (numBitsForField - 1)) - 1;
 
         return startByte;
@@ -217,7 +218,7 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
 
     static long varLengthEndByte(HollowObjectTypeDataElements from, int ordinal, int fieldIdx) {
         int numBitsForField = from.bitsPerField[fieldIdx];
-        long currentBitOffset = ((long)from.bitsPerRecord * ordinal) + from.bitOffsetPerField[fieldIdx];
+        long currentBitOffset = ((long) from.bitsPerRecord * ordinal) + from.bitOffsetPerField[fieldIdx];
         long endByte = from.fixedLengthData.getElementValue(currentBitOffset, numBitsForField) & (1L << (numBitsForField - 1)) - 1;
 
         return endByte;
@@ -225,25 +226,24 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
 
     static long varLengthSize(HollowObjectTypeDataElements from, int ordinal, int fieldIdx) {
         int numBitsForField = from.bitsPerField[fieldIdx];
-        long fromBitOffset = ((long)from.bitsPerRecord*ordinal) + from.bitOffsetPerField[fieldIdx];
+        long fromBitOffset = ((long) from.bitsPerRecord * ordinal) + from.bitOffsetPerField[fieldIdx];
         long fromEndByte = from.fixedLengthData.getElementValue(fromBitOffset, numBitsForField) & (1L << (numBitsForField - 1)) - 1;
         long fromStartByte = ordinal != 0 ? from.fixedLengthData.getElementValue(fromBitOffset - from.bitsPerRecord, numBitsForField) & (1L << (numBitsForField - 1)) - 1 : 0;
         return fromEndByte - fromStartByte;
     }
 
     static void copyRecord(HollowObjectTypeDataElements to, int toOrdinal, HollowObjectTypeDataElements from, int fromOrdinal, long[] currentWriteVarLengthDataPointers) {
-        for(int fieldIndex=0;fieldIndex<to.schema.numFields();fieldIndex++) {
-            long currentReadFixedLengthStartBit = ((long)fromOrdinal * from.bitsPerRecord) + from.bitOffsetPerField[fieldIndex];
+        for (int fieldIndex = 0; fieldIndex < to.schema.numFields(); fieldIndex++) {
+            long currentReadFixedLengthStartBit = ((long) fromOrdinal * from.bitsPerRecord) + from.bitOffsetPerField[fieldIndex];
             long readValue = from.bitsPerField[fieldIndex] > 56 ?
                     from.fixedLengthData.getLargeElementValue(currentReadFixedLengthStartBit, from.bitsPerField[fieldIndex])
                     : from.fixedLengthData.getElementValue(currentReadFixedLengthStartBit, from.bitsPerField[fieldIndex]);
 
-            long toWriteFixedLengthStartBit = ((long)toOrdinal * to.bitsPerRecord) + to.bitOffsetPerField[fieldIndex];
-            if(to.varLengthData[fieldIndex] == null) {   // fixed len data
-                if(readValue == from.nullValueForField[fieldIndex]) {
+            long toWriteFixedLengthStartBit = ((long) toOrdinal * to.bitsPerRecord) + to.bitOffsetPerField[fieldIndex];
+            if (to.varLengthData[fieldIndex] == null) {   // fixed len data
+                if (readValue == from.nullValueForField[fieldIndex]) {
                     writeNullFixedLengthField(to, fieldIndex, toWriteFixedLengthStartBit);
-                }
-                else {
+                } else {
                     to.fixedLengthData.setElementValue(toWriteFixedLengthStartBit, to.bitsPerField[fieldIndex], readValue);
                 }
             } else {
@@ -263,7 +263,7 @@ public class HollowObjectTypeDataElements extends HollowTypeDataElements {
     }
 
     static void writeNullField(HollowObjectTypeDataElements target, int fieldIndex, long currentWriteFixedLengthStartBit, long[] currentWriteVarLengthDataPointers) {
-        if(target.varLengthData[fieldIndex] != null) {
+        if (target.varLengthData[fieldIndex] != null) {
             writeNullVarLengthField(target, fieldIndex, currentWriteFixedLengthStartBit, currentWriteVarLengthDataPointers);
         } else {
             writeNullFixedLengthField(target, fieldIndex, currentWriteFixedLengthStartBit);

@@ -22,6 +22,7 @@ import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.api.consumer.HollowConsumer.Blob.BlobType;
 import com.netflix.hollow.core.HollowConstants;
 import com.netflix.hollow.core.read.OptionalBlobPartInput;
+
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -64,9 +65,9 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
      * is requested which exists locally, then the local copy is used.  When a blob from the remote store is
      * requested which does not exist locally, it is copied to the filesystem right before it is loaded.
      *
-     * @param blobStorePath          The directory from which to retrieve blobs, if available
-     * @param fallbackBlobRetriever  The remote blob retriever from which to retrieve blobs if they are not already
-     *                               available on the filesystem.
+     * @param blobStorePath         The directory from which to retrieve blobs, if available
+     * @param fallbackBlobRetriever The remote blob retriever from which to retrieve blobs if they are not already
+     *                              available on the filesystem.
      * @since 2.12.0
      */
     public HollowFilesystemBlobRetriever(Path blobStorePath, HollowConsumer.BlobRetriever fallbackBlobRetriever) {
@@ -78,12 +79,12 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
      * is requested which exists locally, then the local copy is used.  When a blob from the remote store is
      * requested which does not exist locally, it is copied to the filesystem right before it is loaded.
      *
-     * @param blobStorePath          The directory from which to retrieve blobs, if available
-     * @param fallbackBlobRetriever  The remote blob retriever from which to retrieve blobs if they are not already
-     *                               available on the filesystem.
-     * @param useExistingStaleSnapshot  If true and a snapshot blob is requested then if there exists a local snapshot
-     *                               blob present for a version older than the desired version then that snapshot blob is
-     *                               returned and the fallback blob retriever (if present) is not queried.
+     * @param blobStorePath            The directory from which to retrieve blobs, if available
+     * @param fallbackBlobRetriever    The remote blob retriever from which to retrieve blobs if they are not already
+     *                                 available on the filesystem.
+     * @param useExistingStaleSnapshot If true and a snapshot blob is requested then if there exists a local snapshot
+     *                                 blob present for a version older than the desired version then that snapshot blob is
+     *                                 returned and the fallback blob retriever (if present) is not queried.
      */
     public HollowFilesystemBlobRetriever(Path blobStorePath, HollowConsumer.BlobRetriever fallbackBlobRetriever, boolean useExistingStaleSnapshot) {
         this(blobStorePath, fallbackBlobRetriever, useExistingStaleSnapshot, Duration.ofSeconds(-1));
@@ -96,14 +97,14 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
      * is requested which exists locally, then the local copy is used.  When a blob from the remote store is
      * requested which does not exist locally, it is copied to the filesystem right before it is loaded.
      *
-     * @param blobStorePath          The directory from which to retrieve blobs, if available
-     * @param fallbackBlobRetriever  The remote blob retriever from which to retrieve blobs if they are not already
-     *                               available on the filesystem.
-     * @param useExistingStaleSnapshot  If true and a snapshot blob is requested then if there exists a local snapshot
-     *                               blob present for a version older than the desired version then that snapshot blob is
-     *                               returned and the fallback blob retriever (if present) is not queried.
-     * @param existingBlobMaxAge     If greater than zero and a blob there exists a local blob present that is older than
-     *                               this duration then that blob is deleted from the filesystem and not returned.
+     * @param blobStorePath            The directory from which to retrieve blobs, if available
+     * @param fallbackBlobRetriever    The remote blob retriever from which to retrieve blobs if they are not already
+     *                                 available on the filesystem.
+     * @param useExistingStaleSnapshot If true and a snapshot blob is requested then if there exists a local snapshot
+     *                                 blob present for a version older than the desired version then that snapshot blob is
+     *                                 returned and the fallback blob retriever (if present) is not queried.
+     * @param existingBlobMaxAge       If greater than zero and a blob there exists a local blob present that is older than
+     *                                 this duration then that blob is deleted from the filesystem and not returned.
      */
     public HollowFilesystemBlobRetriever(Path blobStorePath, HollowConsumer.BlobRetriever fallbackBlobRetriever, boolean useExistingStaleSnapshot, Duration existingBlobMaxAge) {
         this.blobStorePath = blobStorePath;
@@ -117,7 +118,7 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
 
     /**
      * A new HollowFilesystemBlobRetriever which is not backed by a remote store.
-     * 
+     * <p>
      * Uses the configured optional blob parts
      *
      * @param blobStorePath The directory from which to retrieve blobs
@@ -134,7 +135,7 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
 
     private void ensurePathExists(Path blobStorePath) {
         try {
-            if(!Files.exists(this.blobStorePath)){
+            if (!Files.exists(this.blobStorePath)) {
                 Files.createDirectories(this.blobStorePath);
             }
         } catch (IOException e) {
@@ -150,17 +151,17 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
             return new FilesystemHeaderBlob(exactPath, desiredVersion);
 
         long maxVersionBeforeDesired = HollowConstants.VERSION_NONE;
-        try(DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
             for (Path path : directoryStream) {
                 String filename = path.getFileName().toString();
-                if(filename.startsWith("header-")) {
+                if (filename.startsWith("header-")) {
                     long version = Long.parseLong(filename.substring(filename.lastIndexOf("-") + 1));
-                    if(version < desiredVersion && version > maxVersionBeforeDesired) {
+                    if (version < desiredVersion && version > maxVersionBeforeDesired) {
                         maxVersionBeforeDesired = version;
                     }
                 }
             }
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             throw new RuntimeException("Error listing header files; path=" + blobStorePath, ex);
         }
         HollowConsumer.HeaderBlob filesystemBlob = null;
@@ -171,9 +172,9 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
             }
         }
 
-        if(fallbackBlobRetriever != null) {
+        if (fallbackBlobRetriever != null) {
             HollowConsumer.HeaderBlob remoteBlob = fallbackBlobRetriever.retrieveHeaderBlob(desiredVersion);
-            if(remoteBlob != null && (filesystemBlob == null || remoteBlob.getVersion() != filesystemBlob.getVersion()))
+            if (remoteBlob != null && (filesystemBlob == null || remoteBlob.getVersion() != filesystemBlob.getVersion()))
                 return new HeaderBlobFromBackupToFilesystem(remoteBlob, blobStorePath.resolve("header-" + remoteBlob.getVersion()));
         }
 
@@ -185,15 +186,15 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
         cleanupOldBlobs("snapshot-");
         Path exactPath = blobStorePath.resolve("snapshot-" + desiredVersion);
 
-        if(Files.exists(exactPath) && allRequestedPartsExist(BlobType.SNAPSHOT, -1L, desiredVersion))
+        if (Files.exists(exactPath) && allRequestedPartsExist(BlobType.SNAPSHOT, -1L, desiredVersion))
             return filesystemBlob(BlobType.SNAPSHOT, -1L, desiredVersion);
-        
+
         long maxVersionBeforeDesired = HollowConstants.VERSION_NONE;
 
-        try(DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
             for (Path path : directoryStream) {
                 String filename = path.getFileName().toString();
-                if(filename.startsWith("snapshot-")) {
+                if (filename.startsWith("snapshot-")) {
                     long version;
                     try {
                         version = Long.parseLong(filename.substring(filename.lastIndexOf("-") + 1));
@@ -201,12 +202,12 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
                         LOG.info("Ignoring ineligible file in local blob store: " + path);
                         continue;
                     }
-                    if(version < desiredVersion && version > maxVersionBeforeDesired && allRequestedPartsExist(BlobType.SNAPSHOT, -1L, version)) {
+                    if (version < desiredVersion && version > maxVersionBeforeDesired && allRequestedPartsExist(BlobType.SNAPSHOT, -1L, version)) {
                         maxVersionBeforeDesired = version;
                     }
                 }
             }
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             throw new RuntimeException("Error listing snapshot files; path=" + blobStorePath, ex);
         }
 
@@ -217,124 +218,124 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
                 return filesystemBlob;
             }
         }
-        
-        if(fallbackBlobRetriever != null) {
+
+        if (fallbackBlobRetriever != null) {
             HollowConsumer.Blob remoteBlob = fallbackBlobRetriever.retrieveSnapshotBlob(desiredVersion);
-            if(remoteBlob != null && (filesystemBlob == null || remoteBlob.getToVersion() != filesystemBlob.getToVersion()))
+            if (remoteBlob != null && (filesystemBlob == null || remoteBlob.getToVersion() != filesystemBlob.getToVersion()))
                 return new BlobForBackupToFilesystem(remoteBlob, blobStorePath.resolve("snapshot-" + remoteBlob.getToVersion()));
         }
-        
+
         return filesystemBlob;
     }
 
     private HollowConsumer.Blob filesystemBlob(HollowConsumer.Blob.BlobType type, long currentVersion, long destinationVersion) {
         Path path;
         Map<String, Path> optionalPartPaths = null;
-        switch(type) {
-        case SNAPSHOT:
-            path = blobStorePath.resolve("snapshot-" + destinationVersion);
-            if(optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
-                optionalPartPaths = new HashMap<>(optionalBlobParts.size());
-                for(String part : optionalBlobParts) {
-                    optionalPartPaths.put(part, blobStorePath.resolve("snapshot_"+part+"-"+destinationVersion));
+        switch (type) {
+            case SNAPSHOT:
+                path = blobStorePath.resolve("snapshot-" + destinationVersion);
+                if (optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
+                    optionalPartPaths = new HashMap<>(optionalBlobParts.size());
+                    for (String part : optionalBlobParts) {
+                        optionalPartPaths.put(part, blobStorePath.resolve("snapshot_" + part + "-" + destinationVersion));
+                    }
                 }
-            }
-            
-            return new FilesystemBlob(path, destinationVersion, optionalPartPaths);
-        case DELTA:
-            path = blobStorePath.resolve("delta-" + currentVersion + "-" + destinationVersion);
-            if(optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
-                optionalPartPaths = new HashMap<>(optionalBlobParts.size());
-                for(String part : optionalBlobParts) {
-                    optionalPartPaths.put(part, blobStorePath.resolve("delta_"+part+"-"+currentVersion+"-"+destinationVersion));
+
+                return new FilesystemBlob(path, destinationVersion, optionalPartPaths);
+            case DELTA:
+                path = blobStorePath.resolve("delta-" + currentVersion + "-" + destinationVersion);
+                if (optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
+                    optionalPartPaths = new HashMap<>(optionalBlobParts.size());
+                    for (String part : optionalBlobParts) {
+                        optionalPartPaths.put(part, blobStorePath.resolve("delta_" + part + "-" + currentVersion + "-" + destinationVersion));
+                    }
                 }
-            }
-            
-            return new FilesystemBlob(path, currentVersion, destinationVersion, optionalPartPaths);
-        case REVERSE_DELTA:
-            path = blobStorePath.resolve("reversedelta-" + currentVersion + "-" + destinationVersion);
-            if(optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
-                optionalPartPaths = new HashMap<>(optionalBlobParts.size());
-                for(String part : optionalBlobParts) {
-                    optionalPartPaths.put(part, blobStorePath.resolve("reversedelta_"+part+"-"+currentVersion+"-"+destinationVersion));
+
+                return new FilesystemBlob(path, currentVersion, destinationVersion, optionalPartPaths);
+            case REVERSE_DELTA:
+                path = blobStorePath.resolve("reversedelta-" + currentVersion + "-" + destinationVersion);
+                if (optionalBlobParts != null && !optionalBlobParts.isEmpty()) {
+                    optionalPartPaths = new HashMap<>(optionalBlobParts.size());
+                    for (String part : optionalBlobParts) {
+                        optionalPartPaths.put(part, blobStorePath.resolve("reversedelta_" + part + "-" + currentVersion + "-" + destinationVersion));
+                    }
                 }
-            }
-            
-            return new FilesystemBlob(path, currentVersion, destinationVersion, optionalPartPaths);
-        default:
-            throw new IllegalArgumentException("Unknown BlobType: " + type.toString());
+
+                return new FilesystemBlob(path, currentVersion, destinationVersion, optionalPartPaths);
+            default:
+                throw new IllegalArgumentException("Unknown BlobType: " + type.toString());
         }
     }
 
     @Override
     public HollowConsumer.Blob retrieveDeltaBlob(long currentVersion) {
         cleanupOldBlobs("delta-");
-        try(DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
             for (Path path : directoryStream) {
                 String filename = path.getFileName().toString();
-                if(filename.startsWith("delta-" + currentVersion)) {
+                if (filename.startsWith("delta-" + currentVersion)) {
                     long destinationVersion = Long.parseLong(filename.substring(filename.lastIndexOf("-") + 1));
-                    if(allRequestedPartsExist(BlobType.DELTA, currentVersion, destinationVersion))
+                    if (allRequestedPartsExist(BlobType.DELTA, currentVersion, destinationVersion))
                         return filesystemBlob(BlobType.DELTA, currentVersion, destinationVersion);
                 }
             }
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             throw new RuntimeException("Error listing delta files; path=" + blobStorePath, ex);
         }
-        
-        if(fallbackBlobRetriever != null) {
+
+        if (fallbackBlobRetriever != null) {
             HollowConsumer.Blob remoteBlob = fallbackBlobRetriever.retrieveDeltaBlob(currentVersion);
-            if(remoteBlob != null)
+            if (remoteBlob != null)
                 return new BlobForBackupToFilesystem(remoteBlob, blobStorePath.resolve("delta-" + remoteBlob.getFromVersion() + "-" + remoteBlob.getToVersion()));
         }
-        
+
         return null;
     }
 
     @Override
     public HollowConsumer.Blob retrieveReverseDeltaBlob(long currentVersion) {
         cleanupOldBlobs("reversedelta-");
-        try(DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(blobStorePath)) {
             for (Path path : directoryStream) {
                 String filename = path.getFileName().toString();
-                if(filename.startsWith("reversedelta-" + currentVersion)) {
+                if (filename.startsWith("reversedelta-" + currentVersion)) {
                     long destinationVersion = Long.parseLong(filename.substring(filename.lastIndexOf("-") + 1));
-                    if(allRequestedPartsExist(BlobType.REVERSE_DELTA, currentVersion, destinationVersion))
+                    if (allRequestedPartsExist(BlobType.REVERSE_DELTA, currentVersion, destinationVersion))
                         return filesystemBlob(BlobType.REVERSE_DELTA, currentVersion, destinationVersion);
                 }
             }
-        } catch(IOException ex) {
+        } catch (IOException ex) {
             throw new RuntimeException("Error listing reverse delta files; path=" + blobStorePath, ex);
         }
 
-        if(fallbackBlobRetriever != null) {
+        if (fallbackBlobRetriever != null) {
             HollowConsumer.Blob remoteBlob = fallbackBlobRetriever.retrieveReverseDeltaBlob(currentVersion);
-            if(remoteBlob != null)
+            if (remoteBlob != null)
                 return new BlobForBackupToFilesystem(remoteBlob, blobStorePath.resolve("reversedelta-" + remoteBlob.getFromVersion() + "-" + remoteBlob.getToVersion()));
         }
-        
+
         return null;
     }
 
     private boolean allRequestedPartsExist(HollowConsumer.Blob.BlobType type, long currentVersion, long destinationVersion) {
-        if(optionalBlobParts == null || optionalBlobParts.isEmpty())
+        if (optionalBlobParts == null || optionalBlobParts.isEmpty())
             return true;
 
-        for(String part : optionalBlobParts) {
+        for (String part : optionalBlobParts) {
             String filename = null;
-            switch(type) {
-            case SNAPSHOT:
-                filename = "snapshot_" + part + "-" + destinationVersion;
-                break;
-            case DELTA:
-                filename = "delta_" + part + "-" + currentVersion + "-" + destinationVersion;
-                break;
-            case REVERSE_DELTA:
-                filename = "reversedelta_" + part + "-" + currentVersion + "-" + destinationVersion;
-                break;
+            switch (type) {
+                case SNAPSHOT:
+                    filename = "snapshot_" + part + "-" + destinationVersion;
+                    break;
+                case DELTA:
+                    filename = "delta_" + part + "-" + currentVersion + "-" + destinationVersion;
+                    break;
+                case REVERSE_DELTA:
+                    filename = "reversedelta_" + part + "-" + currentVersion + "-" + destinationVersion;
+                    break;
             }
 
-            if(!Files.exists(blobStorePath.resolve(filename)))
+            if (!Files.exists(blobStorePath.resolve(filename)))
                 return false;
         }
 
@@ -427,11 +428,11 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
 
         @Override
         public OptionalBlobPartInput getOptionalBlobPartInputs() throws IOException {
-            if(optionalPartPaths == null || optionalPartPaths.isEmpty())
+            if (optionalPartPaths == null || optionalPartPaths.isEmpty())
                 return null;
-            
+
             OptionalBlobPartInput input = new OptionalBlobPartInput();
-            for(Map.Entry<String, Path> pathEntry : optionalPartPaths.entrySet()) {
+            for (Map.Entry<String, Path> pathEntry : optionalPartPaths.entrySet()) {
                 input.addInput(pathEntry.getKey(), pathEntry.getValue().toFile());
             }
             return input;
@@ -441,7 +442,7 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
         public File getFile() throws IOException {
             return path.toFile();
         }
-        
+
     }
 
     private static class HeaderBlobFromBackupToFilesystem extends HollowConsumer.HeaderBlob {
@@ -457,8 +458,8 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
         @Override
         public InputStream getInputStream() throws IOException {
 
-            Path tempPath = path.resolveSibling(path.getName(path.getNameCount()-1) + "-" + UUID.randomUUID().toString());
-            try(
+            Path tempPath = path.resolveSibling(path.getName(path.getNameCount() - 1) + "-" + UUID.randomUUID().toString());
+            try (
                     InputStream is = remoteHeaderBlob.getInputStream();
                     OutputStream os = Files.newOutputStream(tempPath)
             ) {
@@ -474,8 +475,8 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
 
         @Override
         public File getFile() throws IOException {
-            Path tempPath = path.resolveSibling(path.getName(path.getNameCount()-1) + "-" + UUID.randomUUID().toString());
-            try(
+            Path tempPath = path.resolveSibling(path.getName(path.getNameCount() - 1) + "-" + UUID.randomUUID().toString());
+            try (
                     InputStream is = remoteHeaderBlob.getInputStream();
                     OutputStream os = Files.newOutputStream(tempPath)
             ) {
@@ -491,7 +492,7 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
     }
 
     private static class BlobForBackupToFilesystem extends HollowConsumer.Blob {
-        
+
         private final HollowConsumer.Blob remoteBlob;
         private final Path path;
 
@@ -504,8 +505,8 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
         @Override
         public InputStream getInputStream() throws IOException {
 
-            Path tempPath = path.resolveSibling(path.getName(path.getNameCount()-1) + "-" + UUID.randomUUID().toString());
-            try(
+            Path tempPath = path.resolveSibling(path.getName(path.getNameCount() - 1) + "-" + UUID.randomUUID().toString());
+            try (
                     InputStream is = remoteBlob.getInputStream();
                     OutputStream os = Files.newOutputStream(tempPath)
             ) {
@@ -522,8 +523,8 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
 
         @Override
         public File getFile() throws IOException {
-            Path tempPath = path.resolveSibling(path.getName(path.getNameCount()-1) + "-" + UUID.randomUUID().toString());
-            try(
+            Path tempPath = path.resolveSibling(path.getName(path.getNameCount() - 1) + "-" + UUID.randomUUID().toString());
+            try (
                     InputStream is = remoteBlob.getInputStream();
                     OutputStream os = Files.newOutputStream(tempPath)
             ) {
@@ -540,17 +541,17 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
         @Override
         public OptionalBlobPartInput getOptionalBlobPartInputs() throws IOException {
             OptionalBlobPartInput remoteOptionalParts = remoteBlob.getOptionalBlobPartInputs();
-            if(remoteOptionalParts == null)
+            if (remoteOptionalParts == null)
                 return null;
 
             OptionalBlobPartInput localOptionalParts = new OptionalBlobPartInput();
 
-            for(Map.Entry<String, InputStream> entry : remoteOptionalParts.getInputStreamsByPartName().entrySet()) {
-                Path tempPath = path.resolveSibling(path.getName(path.getNameCount()-1) + "_" + entry.getKey() + "-" + UUID.randomUUID().toString());
+            for (Map.Entry<String, InputStream> entry : remoteOptionalParts.getInputStreamsByPartName().entrySet()) {
+                Path tempPath = path.resolveSibling(path.getName(path.getNameCount() - 1) + "_" + entry.getKey() + "-" + UUID.randomUUID().toString());
                 Path destPath = getBlobType() == BlobType.SNAPSHOT ?
                         path.resolveSibling(getBlobType().getType() + "_" + entry.getKey() + "-" + getToVersion())
-                            : path.resolveSibling(getBlobType().getType() + "_" + entry.getKey() + "-" + getFromVersion() + "-" + getToVersion());
-                try(
+                        : path.resolveSibling(getBlobType().getType() + "_" + entry.getKey() + "-" + getFromVersion() + "-" + getToVersion());
+                try (
                         InputStream is = entry.getValue();
                         OutputStream os = Files.newOutputStream(tempPath)
                 ) {
@@ -560,7 +561,7 @@ public class HollowFilesystemBlobRetriever implements HollowConsumer.BlobRetriev
                         os.write(buf, 0, n);
                 }
                 Files.move(tempPath, destPath, REPLACE_EXISTING);
-                
+
                 localOptionalParts.addInput(entry.getKey(), new BufferedInputStream(Files.newInputStream(destPath)));
             }
 

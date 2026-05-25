@@ -39,10 +39,10 @@ public class FakeHollowIdentifierMapper implements HollowSchemaIdentifierMapper 
 
     @Override
     public int getSchemaId(HollowSchema schema) {
-        for(int i=0;i<allSchemas.size();i++)
-            if(allSchemas.get(i).equals(schema))
+        for (int i = 0; i < allSchemas.size(); i++)
+            if (allSchemas.get(i).equals(schema))
                 return i;
         allSchemas.add(schema);
-        return allSchemas.size()-1;
+        return allSchemas.size() - 1;
     }
 }

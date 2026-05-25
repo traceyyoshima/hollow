@@ -42,6 +42,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.write.objectmapper.HollowTypeName;
 import com.netflix.hollow.tools.stringifier.HollowRecordStringifier;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -64,8 +65,8 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
     private final boolean restrictApiToFieldType;
 
     public HollowObjectJavaGenerator(String packageName, String apiClassname, HollowObjectSchema schema, Set<String>
-            parameterizedTypes, boolean parameterizeClassNames, HollowErgonomicAPIShortcuts ergonomicShortcuts,
-            HollowDataset dataset, CodeGeneratorConfig config) {
+                                             parameterizedTypes, boolean parameterizeClassNames, HollowErgonomicAPIShortcuts ergonomicShortcuts,
+                                     HollowDataset dataset, CodeGeneratorConfig config) {
         super(packageName, computeSubPackageName(schema), dataset, config);
 
         this.apiClassname = apiClassname;
@@ -145,8 +146,8 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
     }
 
     private void appendAccessors(StringBuilder classBuilder) {
-        for(int i=0;i<schema.numFields();i++) {
-            switch(schema.getFieldType(i)) {
+        for (int i = 0; i < schema.numFields(); i++) {
+            switch (schema.getFieldType(i)) {
                 case BOOLEAN:
                     classBuilder.append(generateBooleanFieldAccessor(i));
                     break;
@@ -214,41 +215,41 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
 
         StringBuilder builder = new StringBuilder();
 
-        if(shortcut != null) {
-            switch(shortcut.getType()) {
-            case BOOLEAN:
-            case DOUBLE:
-            case FLOAT:
-            case INT:
-            case LONG:
-                String methodName = (shortcut.getType()==FieldType.BOOLEAN) ? generateBooleanAccessorMethodName(fieldName, useBooleanFieldErgonomics) : "get" + uppercase(fieldName);
-                builder.append("    public ").append(HollowCodeGenerationUtils.getJavaBoxedType(shortcut.getType())).append(" ").append(getterPrefix).append(methodName);
-                if(!restrictApiToFieldType) {
-                    builder.append("Boxed");
-                }
-                builder.append("() {\n");
-                builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
-                builder.append("    }\n\n");
-                if(!restrictApiToFieldType) {
-                    builder.append("    public ").append(HollowCodeGenerationUtils.getJavaScalarType(shortcut.getType())).append(" ").append(getterPrefix).append(methodName + "() {\n");
+        if (shortcut != null) {
+            switch (shortcut.getType()) {
+                case BOOLEAN:
+                case DOUBLE:
+                case FLOAT:
+                case INT:
+                case LONG:
+                    String methodName = (shortcut.getType() == FieldType.BOOLEAN) ? generateBooleanAccessorMethodName(fieldName, useBooleanFieldErgonomics) : "get" + uppercase(fieldName);
+                    builder.append("    public ").append(HollowCodeGenerationUtils.getJavaBoxedType(shortcut.getType())).append(" ").append(getterPrefix).append(methodName);
+                    if (!restrictApiToFieldType) {
+                        builder.append("Boxed");
+                    }
+                    builder.append("() {\n");
+                    builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
+                    builder.append("    }\n\n");
+                    if (!restrictApiToFieldType) {
+                        builder.append("    public ").append(HollowCodeGenerationUtils.getJavaScalarType(shortcut.getType())).append(" ").append(getterPrefix).append(methodName + "() {\n");
+                        builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
+                        builder.append("    }\n\n");
+                    }
+                    break;
+                case BYTES:
+                    builder.append("    public byte[] ").append(getterPrefix).append("get" + uppercase(fieldName) + "() {\n");
                     builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
                     builder.append("    }\n\n");
-                }
-                break;
-            case BYTES:
-                builder.append("    public byte[] ").append(getterPrefix).append("get" + uppercase(fieldName) + "() {\n");
-                builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
-                builder.append("    }\n\n");
-                break;
-            case STRING:
-                builder.append("    public String ").append(getterPrefix).append("get" + uppercase(fieldName) + "() {\n");
-                builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
-                builder.append("    }\n\n");
-                builder.append("    public boolean ").append(getterPrefix).append("is" + uppercase(fieldName) + "Equal(String testValue) {\n");
-                builder.append("        return delegate().is" + uppercase(fieldName) + "Equal(ordinal, testValue);\n");
-                builder.append("    }\n\n");
-                break;
-            default:
+                    break;
+                case STRING:
+                    builder.append("    public String ").append(getterPrefix).append("get" + uppercase(fieldName) + "() {\n");
+                    builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
+                    builder.append("    }\n\n");
+                    builder.append("    public boolean ").append(getterPrefix).append("is" + uppercase(fieldName) + "Equal(String testValue) {\n");
+                    builder.append("        return delegate().is" + uppercase(fieldName) + "Equal(ordinal, testValue);\n");
+                    builder.append("    }\n\n");
+                    break;
+                default:
             }
         }
 
@@ -261,10 +262,10 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
             methodName = getterPrefix + "get" + uppercase(fieldName) + "HollowReference";
         } else {
             boolean isBooleanRefType = Boolean.class.getSimpleName().equals(referencedType);
-            methodName = getterPrefix + (isBooleanRefType ?  generateBooleanAccessorMethodName(fieldName, useBooleanFieldErgonomics) : "get" + uppercase(fieldName));
+            methodName = getterPrefix + (isBooleanRefType ? generateBooleanAccessorMethodName(fieldName, useBooleanFieldErgonomics) : "get" + uppercase(fieldName));
         }
 
-        if(parameterize)
+        if (parameterize)
             builder.append("    public <T> T ").append(methodName).append("() {\n");
         else
             builder.append("    public ").append(hollowImplClassname(referencedType)).append(" ").append(methodName).append("() {\n");
@@ -287,7 +288,7 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
         builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
         builder.append("    }\n\n");
 
-        if(!restrictApiToFieldType) {
+        if (!restrictApiToFieldType) {
             builder.append("    public Float ").append(getterPrefix).append("get").append(uppercase(fieldName)).append("Boxed() {\n");
             builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
             builder.append("    }");
@@ -306,7 +307,7 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
         builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
         builder.append("    }\n\n");
 
-        if(!restrictApiToFieldType) {
+        if (!restrictApiToFieldType) {
             builder.append("    public Double ").append(getterPrefix).append("get").append(uppercase(fieldName)).append("Boxed() {\n");
             builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
             builder.append("    }");
@@ -324,7 +325,7 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
         builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
         builder.append("    }\n\n");
 
-        if(!restrictApiToFieldType) {
+        if (!restrictApiToFieldType) {
             builder.append("    public Long ").append(getterPrefix).append("get").append(uppercase(fieldName)).append("Boxed() {\n");
             builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
             builder.append("    }");
@@ -342,7 +343,7 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
         builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
         builder.append("    }\n\n");
 
-        if(!restrictApiToFieldType) {
+        if (!restrictApiToFieldType) {
             builder.append("    public Integer ").append(getterPrefix).append("get").append(uppercase(fieldName)).append("Boxed() {\n");
             builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
             builder.append("    }");
@@ -361,7 +362,7 @@ public class HollowObjectJavaGenerator extends HollowConsumerJavaFileGenerator {
         builder.append("        return delegate().get" + uppercase(fieldName) + "(ordinal);\n");
         builder.append("    }\n\n");
 
-        if(!restrictApiToFieldType) {
+        if (!restrictApiToFieldType) {
             builder.append("    public Boolean ").append(getterPrefix).append(methodName).append("Boxed() {\n");
             builder.append("        return delegate().get" + uppercase(fieldName) + "Boxed(ordinal);\n");
             builder.append("    }");

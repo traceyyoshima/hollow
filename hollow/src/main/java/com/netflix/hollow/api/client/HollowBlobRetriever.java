@@ -20,8 +20,8 @@ import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.core.HollowBlobHeader;
 
 /**
- * An interface which defines the necessary interactions of a {@link HollowClient} with a blob data store. 
- * 
+ * An interface which defines the necessary interactions of a {@link HollowClient} with a blob data store.
+ * <p>
  * Implementations will define how to retrieve blob data from a data store.
  *
  * @deprecated Implement the {@link HollowConsumer.BlobRetriever} for use with the {@link HollowConsumer} instead.

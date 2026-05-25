@@ -17,6 +17,7 @@
 package com.netflix.hollow.diffview.effigy.pairer;
 
 import com.netflix.hollow.diffview.effigy.HollowEffigy;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,12 +31,12 @@ public class HollowEffigyNullPartnerPairer extends HollowEffigyFieldPairer {
     public List<EffigyFieldPair> pair() {
         List<EffigyFieldPair> pairs = new ArrayList<EffigyFieldPair>();
 
-        if(from != null) {
-            for(int i=0;i<from.getFields().size();i++) {
+        if (from != null) {
+            for (int i = 0; i < from.getFields().size(); i++) {
                 pairs.add(new EffigyFieldPair(from.getFields().get(i), null, i, -1));
             }
-        } else if(to != null) {
-            for(int i=0;i<to.getFields().size();i++) {
+        } else if (to != null) {
+            for (int i = 0; i < to.getFields().size(); i++) {
                 pairs.add(new EffigyFieldPair(null, to.getFields().get(i), -1, i));
             }
         }

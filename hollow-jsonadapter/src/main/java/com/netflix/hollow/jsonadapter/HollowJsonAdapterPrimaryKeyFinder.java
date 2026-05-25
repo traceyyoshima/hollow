@@ -22,6 +22,7 @@ import com.fasterxml.jackson.core.JsonToken;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.Arrays;
@@ -44,13 +45,13 @@ public class HollowJsonAdapterPrimaryKeyFinder {
         this.hollowSchemas = new HashMap<String, HollowSchema>();
         this.typeName = typeName;
 
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             hollowSchemas.put(schema.getName(), schema);
         }
 
         this.keyElementArray = new Object[keyFieldPaths.length];
         this.keyFieldPathPositions = new HashMap<String, Integer>();
-        for(int i=0;i<keyFieldPaths.length;i++) {
+        for (int i = 0; i < keyFieldPaths.length; i++) {
             keyFieldPathPositions.put(keyFieldPaths[i], Integer.valueOf(i));
         }
     }
@@ -63,7 +64,7 @@ public class HollowJsonAdapterPrimaryKeyFinder {
 
     public Object[] findKey(JsonParser parser) throws IOException {
         parser.nextToken();
-        HollowObjectSchema schema = (HollowObjectSchema)hollowSchemas.get(typeName);
+        HollowObjectSchema schema = (HollowObjectSchema) hollowSchemas.get(typeName);
         addObject(parser, schema, new StringBuilder());
         return keyElementArray;
     }
@@ -84,19 +85,19 @@ public class HollowJsonAdapterPrimaryKeyFinder {
     }
 
     private void addObjectField(JsonParser parser, JsonToken token, HollowObjectSchema schema, String fieldName, StringBuilder currentFieldPath) throws IOException {
-        if(token != JsonToken.FIELD_NAME) {
+        if (token != JsonToken.FIELD_NAME) {
             int fieldPosition = schema.getPosition(fieldName);
 
-            if(fieldPosition == -1) {
+            if (fieldPosition == -1) {
                 skipObjectField(parser, token);
             } else {
                 int parentFieldPathLength = currentFieldPath.length();
-                if(parentFieldPathLength > 0)
+                if (parentFieldPathLength > 0)
                     currentFieldPath.append(".");
                 currentFieldPath.append(fieldName);
                 Integer keyFieldPosition = keyFieldPathPositions.get(currentFieldPath.toString());
 
-                switch(token) {
+                switch (token) {
                     case START_ARRAY:
                         skipSubArray(parser);
                         break;
@@ -104,8 +105,8 @@ public class HollowJsonAdapterPrimaryKeyFinder {
                         String referencedType = schema.getReferencedType(fieldName);
                         HollowSchema referencedSchema = hollowSchemas.get(referencedType);
 
-                        if(referencedSchema.getSchemaType() == SchemaType.OBJECT)
-                            addObject(parser, (HollowObjectSchema)referencedSchema, currentFieldPath);
+                        if (referencedSchema.getSchemaType() == SchemaType.OBJECT)
+                            addObject(parser, (HollowObjectSchema) referencedSchema, currentFieldPath);
                         else
                             skipObject(parser);
 
@@ -115,70 +116,70 @@ public class HollowJsonAdapterPrimaryKeyFinder {
                     case VALUE_NUMBER_INT:
                     case VALUE_NUMBER_FLOAT:
                     case VALUE_STRING:
-                        switch(schema.getFieldType(fieldPosition)) {
-                        case BOOLEAN:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = Boolean.valueOf(parser.getBooleanValue());
-                            break;
-                        case INT:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = Integer.valueOf(parser.getIntValue());
-                            break;
-                        case LONG:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = Long.valueOf(parser.getLongValue());
-                            break;
-                        case DOUBLE:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = Double.valueOf(parser.getDoubleValue());
-                            break;
-                        case FLOAT:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = Float.valueOf(parser.getFloatValue());
-                            break;
-                        case STRING:
-                            if(keyFieldPosition != null)
-                                keyElementArray[keyFieldPosition.intValue()] = parser.getValueAsString();
-                            break;
-                        case REFERENCE:
-                            if(keyFieldPosition != null)
-                                throw new IllegalStateException("Key elements must not be REFERENCE");
-                            HollowObjectSchema subSchema = (HollowObjectSchema) hollowSchemas.get(schema.getReferencedType(fieldPosition));
-                            currentFieldPath.append(".").append(subSchema.getFieldName(0));
-                            keyFieldPosition = keyFieldPathPositions.get(currentFieldPath.toString());
-                            if(keyFieldPosition != null) {
-                                switch(subSchema.getFieldType(0)) {
-                                case BOOLEAN:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = Boolean.valueOf(parser.getBooleanValue());
-                                    break;
-                                case INT:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = Integer.valueOf(parser.getIntValue());
-                                    break;
-                                case LONG:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = Long.valueOf(parser.getLongValue());
-                                    break;
-                                case DOUBLE:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = Double.valueOf(parser.getDoubleValue());
-                                    break;
-                                case FLOAT:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = Float.valueOf(parser.getFloatValue());
-                                    break;
-                                case STRING:
-                                    if(keyFieldPosition != null)
-                                        keyElementArray[keyFieldPosition.intValue()] = parser.getValueAsString();
-                                    break;
-                                case REFERENCE:
+                        switch (schema.getFieldType(fieldPosition)) {
+                            case BOOLEAN:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = Boolean.valueOf(parser.getBooleanValue());
+                                break;
+                            case INT:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = Integer.valueOf(parser.getIntValue());
+                                break;
+                            case LONG:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = Long.valueOf(parser.getLongValue());
+                                break;
+                            case DOUBLE:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = Double.valueOf(parser.getDoubleValue());
+                                break;
+                            case FLOAT:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = Float.valueOf(parser.getFloatValue());
+                                break;
+                            case STRING:
+                                if (keyFieldPosition != null)
+                                    keyElementArray[keyFieldPosition.intValue()] = parser.getValueAsString();
+                                break;
+                            case REFERENCE:
+                                if (keyFieldPosition != null)
                                     throw new IllegalStateException("Key elements must not be REFERENCE");
-                                default:
+                                HollowObjectSchema subSchema = (HollowObjectSchema) hollowSchemas.get(schema.getReferencedType(fieldPosition));
+                                currentFieldPath.append(".").append(subSchema.getFieldName(0));
+                                keyFieldPosition = keyFieldPathPositions.get(currentFieldPath.toString());
+                                if (keyFieldPosition != null) {
+                                    switch (subSchema.getFieldType(0)) {
+                                        case BOOLEAN:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = Boolean.valueOf(parser.getBooleanValue());
+                                            break;
+                                        case INT:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = Integer.valueOf(parser.getIntValue());
+                                            break;
+                                        case LONG:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = Long.valueOf(parser.getLongValue());
+                                            break;
+                                        case DOUBLE:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = Double.valueOf(parser.getDoubleValue());
+                                            break;
+                                        case FLOAT:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = Float.valueOf(parser.getFloatValue());
+                                            break;
+                                        case STRING:
+                                            if (keyFieldPosition != null)
+                                                keyElementArray[keyFieldPosition.intValue()] = parser.getValueAsString();
+                                            break;
+                                        case REFERENCE:
+                                            throw new IllegalStateException("Key elements must not be REFERENCE");
+                                        default:
+                                    }
                                 }
-                            }
 
-                        default:
+                            default:
                         }
                     case VALUE_NULL:
                         break;
@@ -207,9 +208,9 @@ public class HollowJsonAdapterPrimaryKeyFinder {
     private void skipSubArray(JsonParser parser) throws IOException {
         JsonToken token = parser.nextToken();
 
-        while(token != JsonToken.END_ARRAY) {
+        while (token != JsonToken.END_ARRAY) {
 
-            if(token == JsonToken.START_OBJECT) {
+            if (token == JsonToken.START_OBJECT) {
                 skipObject(parser);
             } else {
                 skipObjectField(parser, token);
@@ -220,20 +221,20 @@ public class HollowJsonAdapterPrimaryKeyFinder {
     }
 
     private void skipObjectField(JsonParser parser, JsonToken token) throws IOException {
-        switch(token) {
-        case START_ARRAY:
-            skipSubArray(parser);
-            break;
-        case START_OBJECT:
-            skipObject(parser);
-            break;
-        case VALUE_FALSE:
-        case VALUE_TRUE:
-        case VALUE_NUMBER_INT:
-        case VALUE_NUMBER_FLOAT:
-        case VALUE_STRING:
-        case VALUE_NULL:
-        default:
+        switch (token) {
+            case START_ARRAY:
+                skipSubArray(parser);
+                break;
+            case START_OBJECT:
+                skipObject(parser);
+                break;
+            case VALUE_FALSE:
+            case VALUE_TRUE:
+            case VALUE_NUMBER_INT:
+            case VALUE_NUMBER_FLOAT:
+            case VALUE_STRING:
+            case VALUE_NULL:
+            default:
         }
     }
 

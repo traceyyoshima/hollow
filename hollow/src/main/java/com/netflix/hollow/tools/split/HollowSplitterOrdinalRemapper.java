@@ -19,6 +19,7 @@ package com.netflix.hollow.tools.split;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,7 +32,7 @@ public class HollowSplitterOrdinalRemapper implements OrdinalRemapper {
     public HollowSplitterOrdinalRemapper(HollowReadStateEngine stateEngine, HollowSplitterShardCopier shardCopier) {
         this.shardCopier = shardCopier;
 
-        for(HollowTypeReadState typeState : stateEngine.getTypeStates()) {
+        for (HollowTypeReadState typeState : stateEngine.getTypeStates()) {
             String typeName = typeState.getSchema().getName();
             int ordinalRemapping[] = new int[typeState.maxOrdinal() + 1];
             Arrays.fill(ordinalRemapping, -1);
@@ -43,7 +44,7 @@ public class HollowSplitterOrdinalRemapper implements OrdinalRemapper {
     public int getMappedOrdinal(String type, int originalOrdinal) {
         int[] ordinalRemapping = typeMappings.get(type);
 
-        if(ordinalRemapping[originalOrdinal] == -1) {
+        if (ordinalRemapping[originalOrdinal] == -1) {
             ordinalRemapping[originalOrdinal] = shardCopier.copyRecord(type, originalOrdinal);
         }
 

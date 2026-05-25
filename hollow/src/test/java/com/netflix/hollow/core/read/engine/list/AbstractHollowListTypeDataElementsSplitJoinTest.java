@@ -10,11 +10,13 @@ import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowListSchema;
 import com.netflix.hollow.core.write.HollowListTypeWriteState;
 import com.netflix.hollow.core.write.HollowListWriteRecord;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import org.junit.Before;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -44,7 +46,7 @@ public class AbstractHollowListTypeDataElementsSplitJoinTest extends AbstractHol
     }
 
     protected void populateWriteStateEngineWithListRecords(int[][] listContents) {
-        for(int[] list : listContents) {
+        for (int[] list : listContents) {
             addRecord(Arrays.stream(list).toArray());
         }
     }
@@ -52,7 +54,7 @@ public class AbstractHollowListTypeDataElementsSplitJoinTest extends AbstractHol
     private void addRecord(int... ordinals) {
         HollowListWriteRecord rec = new HollowListWriteRecord();
 
-        for(int i=0;i<ordinals.length;i++) {
+        for (int i = 0; i < ordinals.length; i++) {
             rec.addElement(ordinals[i]);
         }
 
@@ -70,9 +72,9 @@ public class AbstractHollowListTypeDataElementsSplitJoinTest extends AbstractHol
 
     protected int[][] generateListContents(int numRecords) {
         int[][] listContents = new int[numRecords][];
-        for (int i=0;i<numRecords;i++) {
-            listContents[i] = new int[i+1];
-            for (int j=0;j<i+1;j++) {
+        for (int i = 0; i < numRecords; i++) {
+            listContents[i] = new int[i + 1];
+            for (int j = 0; j < i + 1; j++) {
                 listContents[i][j] = j;
             }
         }
@@ -84,11 +86,11 @@ public class AbstractHollowListTypeDataElementsSplitJoinTest extends AbstractHol
         if (typeState.getListener(PopulatedOrdinalListener.class) != null) {
             assertEquals(listContents.length, typeState.getPopulatedOrdinals().cardinality());
         }
-        for(int i=0;i<numListRecords;i++) {
+        for (int i = 0; i < numListRecords; i++) {
             List<Integer> expected = Arrays.stream(listContents[i]).boxed().collect(Collectors.toList());
             boolean matched = false;
             List<Integer> actual = null;
-            for (int listRecordOridnal=0; listRecordOridnal<=typeState.maxOrdinal(); listRecordOridnal++) {
+            for (int listRecordOridnal = 0; listRecordOridnal <= typeState.maxOrdinal(); listRecordOridnal++) {
                 HollowOrdinalIterator iter = typeState.ordinalIterator(listRecordOridnal);
                 actual = new ArrayList<>();
                 int o = iter.next();

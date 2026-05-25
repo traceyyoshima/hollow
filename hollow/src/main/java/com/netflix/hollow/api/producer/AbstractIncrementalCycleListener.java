@@ -20,14 +20,17 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Beta API subject to change.
- * @deprecated see {@link com.netflix.hollow.api.producer.listener.IncrementalPopulateListener}
+ *
  * @see com.netflix.hollow.api.producer.listener.IncrementalPopulateListener
+ * @deprecated see {@link com.netflix.hollow.api.producer.listener.IncrementalPopulateListener}
  */
 @Deprecated
 public class AbstractIncrementalCycleListener implements IncrementalCycleListener {
     @Override
-    public void onCycleComplete(IncrementalCycleStatus status, long elapsed, TimeUnit unit) { }
+    public void onCycleComplete(IncrementalCycleStatus status, long elapsed, TimeUnit unit) {
+    }
 
     @Override
-    public void onCycleFail(IncrementalCycleStatus status, long elapsed, TimeUnit unit) { }
+    public void onCycleFail(IncrementalCycleStatus status, long elapsed, TimeUnit unit) {
+    }
 }

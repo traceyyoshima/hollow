@@ -21,6 +21,7 @@ import com.netflix.hollow.api.objects.delegate.HollowRecordDelegate;
 import com.netflix.hollow.core.read.dataaccess.HollowMapTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowMapEntryOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowMapSchema;
+
 import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.Iterator;
@@ -72,23 +73,26 @@ public abstract class HollowMap<K, V> extends AbstractMap<K, V> implements Hollo
     public final boolean containsValue(Object value) {
         return delegate.containsValue(this, ordinal, value);
     }
-    
+
     public final K findKey(Object... hashKey) {
         return delegate.findKey(this, ordinal, hashKey);
     }
-    
+
     public final V findValue(Object... hashKey) {
         return delegate.findValue(this, ordinal, hashKey);
     }
-    
+
     public final Map.Entry<K, V> findEntry(Object... hashKey) {
         return delegate.findEntry(this, ordinal, hashKey);
     }
-    
+
 
     public abstract K instantiateKey(int keyOrdinal);
+
     public abstract V instantiateValue(int valueOrdinal);
+
     public abstract boolean equalsKey(int keyOrdinal, Object testObject);
+
     public abstract boolean equalsValue(int valueOrdinal, Object testObject);
 
     @Override
@@ -166,7 +170,7 @@ public abstract class HollowMap<K, V> extends AbstractMap<K, V> implements Hollo
         }
 
         private void positionNext() {
-            if(ordinalIterator.next()) {
+            if (ordinalIterator.next()) {
                 next = new OrdinalEntry<>(HollowMap.this, ordinalIterator.getKey(), ordinalIterator.getValue());
             } else {
                 next = null;
@@ -224,8 +228,8 @@ public abstract class HollowMap<K, V> extends AbstractMap<K, V> implements Hollo
             }
 
             Map.Entry<?, ?> that = (Map.Entry) o;
-            return Objects.equals(getKey(),that.getKey()) &&
-                    Objects.equals(getValue(),that.getValue());
+            return Objects.equals(getKey(), that.getKey()) &&
+                    Objects.equals(getValue(), that.getValue());
         }
     }
 }

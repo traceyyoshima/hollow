@@ -22,6 +22,7 @@ import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecord;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalNode;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.traversal.FlatRecordTraversalObjectNode;
+
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.HashSet;
@@ -84,10 +85,10 @@ public class HollowObjectMapper {
         }
         return (T) typeMapper.parseHollowRecord(record);
     }
-    
+
     public void writeFlat(Object o, FlatRecordWriter flatRecordWriter) {
-    	HollowTypeMapper typeMapper = getTypeMapper(o.getClass(), null, null);
-    	typeMapper.writeFlat(o, flatRecordWriter);
+        HollowTypeMapper typeMapper = getTypeMapper(o.getClass(), null, null);
+        typeMapper.writeFlat(o, flatRecordWriter);
     }
 
     public <T> T readFlat(FlatRecordTraversalNode node) {
@@ -104,7 +105,7 @@ public class HollowObjectMapper {
         FlatRecordTraversalNode node = new FlatRecordTraversalObjectNode(record);
         return readFlat(node);
     }
-    
+
     /**
      * Extracts the primary key from the specified POJO.
      *
@@ -197,7 +198,7 @@ public class HollowObjectMapper {
 
     private String findTypeName(Type type) {
         String typeName = typeNameMappers.get(type);
-        if(typeName == null) {
+        if (typeName == null) {
             typeName = HollowObjectTypeMapper.getDefaultTypeName(type);
             typeNameMappers.putIfAbsent(type, typeName);
         }

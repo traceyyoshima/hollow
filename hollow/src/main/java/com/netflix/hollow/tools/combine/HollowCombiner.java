@@ -38,6 +38,7 @@ import com.netflix.hollow.core.write.HollowTypeWriteState;
 import com.netflix.hollow.core.write.HollowWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.copy.HollowRecordCopier;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
@@ -94,7 +95,7 @@ public class HollowCombiner {
 
     /**
      * @param director a {@link HollowCombinerCopyDirector} which will specify which specific records to copy from the input(s).
-     * @param inputs the set of {@link HollowReadStateEngine} to combine data from.
+     * @param inputs   the set of {@link HollowReadStateEngine} to combine data from.
      */
     public HollowCombiner(HollowCombinerCopyDirector director, HollowReadStateEngine... inputs) {
         this(director, HollowWriteStateCreator.createWithSchemas(inputs[0].getSchemas()), inputs);
@@ -110,8 +111,8 @@ public class HollowCombiner {
 
     /**
      * @param copyDirector a {@link HollowCombinerCopyDirector} which will specify which specific records to copy from the input(s).
-     * @param output the {@link HollowWriteStateEngine} to use as the destination.
-     * @param inputs the set of {@link HollowReadStateEngine} to combine data from.
+     * @param output       the {@link HollowWriteStateEngine} to use as the destination.
+     * @param inputs       the set of {@link HollowReadStateEngine} to combine data from.
      */
     public HollowCombiner(HollowCombinerCopyDirector copyDirector, HollowWriteStateEngine output, HollowReadStateEngine... inputs) {
         Objects.requireNonNull(copyDirector);
@@ -132,7 +133,7 @@ public class HollowCombiner {
 
     private Set<String> getAllTypesWithDefinedHashCodes() {
         Set<String> unionOfTypesWithDefinedHashCodes = new HashSet<>();
-        for(HollowReadStateEngine input : inputs) {
+        for (HollowReadStateEngine input : inputs) {
             unionOfTypesWithDefinedHashCodes.addAll(input.getTypesWithDefinedHashCodes());
         }
         return unionOfTypesWithDefinedHashCodes;
@@ -140,11 +141,11 @@ public class HollowCombiner {
 
     /**
      * When provided, a set of {@link PrimaryKey} will ensure that no duplicate records are added to the destination state.
-     *
+     * <p>
      * If multiple records exist in the inputs matching a single value for any of the supplied primary keys, then only one such record
      * will be copied to the destination.  The specific record which is copied will be the record from the input which was supplied first in the constructor
      * of this HollowCombiner.
-     *
+     * <p>
      * Further, if any record <i>references</i> another record which was omitted because it would have been duplicate based on this rule, then that reference is
      * remapped in the destination state to the matching record which was chosen to be included.
      *
@@ -178,7 +179,7 @@ public class HollowCombiner {
     public List<PrimaryKey> getPrimaryKeys() {
         return this.primaryKeys;
     }
-    
+
     private void initializePrimaryKeys() {
         if (inputs.length == 1) {
             this.primaryKeys = new ArrayList<>();
@@ -193,10 +194,10 @@ public class HollowCombiner {
                     keys.add(pk);
             }
         }
-        
+
         this.primaryKeys = sortPrimaryKeys(keys);
     }
-    
+
     private List<PrimaryKey> sortPrimaryKeys(List<PrimaryKey> primaryKeys) {
         final List<HollowSchema> dependencyOrderedSchemas = HollowSchemaSorter.dependencyOrderedSchemaList(output.getSchemas());
         primaryKeys.sort(new Comparator<PrimaryKey>() {
@@ -212,7 +213,7 @@ public class HollowCombiner {
                 throw new IllegalArgumentException("Primary key defined for non-existent type: " + key.getType());
             }
         });
-        
+
         return primaryKeys;
     }
 
@@ -223,7 +224,7 @@ public class HollowCombiner {
      * @param typeNames the type names to be ignored
      */
     public void addIgnoredTypes(String... typeNames) {
-        for(String typeName : typeNames)
+        for (String typeName : typeNames)
             ignoredTypes.add(typeName);
     }
 
@@ -241,12 +242,12 @@ public class HollowCombiner {
         final Set<PrimaryKey> processedPrimaryKeys = new HashSet<>();
         final Set<PrimaryKey> selectedPrimaryKeys = new HashSet<>();
 
-        while(processedTypes.size() < output.getOrderedTypeStates().size()){
+        while (processedTypes.size() < output.getOrderedTypeStates().size()) {
 
             /// find the next primary keys
-            for(PrimaryKey key : primaryKeys) {
+            for (PrimaryKey key : primaryKeys) {
                 if (!processedPrimaryKeys.contains(key) && !ignoredTypes.contains(key.getType())) {
-                    if(!isAnySelectedPrimaryKeyADependencyOf(key.getType(), selectedPrimaryKeys)) {
+                    if (!isAnySelectedPrimaryKeyADependencyOf(key.getType(), selectedPrimaryKeys)) {
                         selectedPrimaryKeys.add(key);
                     }
                 }
@@ -256,32 +257,32 @@ public class HollowCombiner {
             final Map<String, HollowPrimaryKeyIndex[]> primaryKeyIndexes = new HashMap<>();
             final HollowCombinerExcludePrimaryKeysCopyDirector primaryKeyCopyDirector = new HollowCombinerExcludePrimaryKeysCopyDirector(copyDirector);
 
-            for(HollowSchema schema : output.getSchemas()) {
-                if(!processedTypes.contains(schema.getName()) && !ignoredTypes.contains(schema.getName())) {
-                    if(selectedPrimaryKeys.isEmpty() || isAnySelectedPrimaryKeyDependentOn(schema.getName(), selectedPrimaryKeys)) {
-                        for(PrimaryKey pk : selectedPrimaryKeys) {
-                            if(pk.getType().equals(schema.getName())) {
+            for (HollowSchema schema : output.getSchemas()) {
+                if (!processedTypes.contains(schema.getName()) && !ignoredTypes.contains(schema.getName())) {
+                    if (selectedPrimaryKeys.isEmpty() || isAnySelectedPrimaryKeyDependentOn(schema.getName(), selectedPrimaryKeys)) {
+                        for (PrimaryKey pk : selectedPrimaryKeys) {
+                            if (pk.getType().equals(schema.getName())) {
                                 HollowPrimaryKeyIndex[] indexes = new HollowPrimaryKeyIndex[inputs.length];
-                                for(int i=0;i<indexes.length;i++) {
-                                    if(inputs[i].getTypeState(pk.getType()) != null)
+                                for (int i = 0; i < indexes.length; i++) {
+                                    if (inputs[i].getTypeState(pk.getType()) != null)
                                         indexes[i] = new HollowPrimaryKeyIndex(inputs[i], pk);
                                 }
 
-                                for(int i=0;i<indexes.length;i++) {
+                                for (int i = 0; i < indexes.length; i++) {
                                     HollowTypeReadState typeState = inputs[i].getTypeState(pk.getType());
-                                    if(typeState != null) {
+                                    if (typeState != null) {
                                         BitSet populatedOrdinals = typeState.getListener(PopulatedOrdinalListener.class).getPopulatedOrdinals();
-    
+
                                         int ordinal = populatedOrdinals.nextSetBit(0);
-                                        while(ordinal != -1) {
-                                            if(primaryKeyCopyDirector.shouldCopy(typeState, ordinal)) {
+                                        while (ordinal != -1) {
+                                            if (primaryKeyCopyDirector.shouldCopy(typeState, ordinal)) {
                                                 Object[] recordKey = indexes[i].getRecordKey(ordinal);
-    
-                                                for(int j=i+1;j<indexes.length;j++) {
+
+                                                for (int j = i + 1; j < indexes.length; j++) {
                                                     primaryKeyCopyDirector.excludeKey(indexes[j], recordKey);
                                                 }
                                             }
-    
+
                                             ordinal = populatedOrdinals.nextSetBit(ordinal + 1);
                                         }
                                     }
@@ -296,13 +297,13 @@ public class HollowCombiner {
                 }
             }
 
-            if(typesToProcessThisIteration.isEmpty())
+            if (typesToProcessThisIteration.isEmpty())
                 break;
 
-            for(int i=0;i<numThreads;i++) {
+            for (int i = 0; i < numThreads; i++) {
                 final int threadNumber = i;
                 executor.execute(() -> {
-                    for(int i1 =0; i1 <inputs.length; i1++) {
+                    for (int i1 = 0; i1 < inputs.length; i1++) {
                         HollowCombinerCopyDirector copyDirector = selectedPrimaryKeys.isEmpty()
                                 ? HollowCombiner.this.copyDirector
                                 : primaryKeyCopyDirector;
@@ -315,7 +316,7 @@ public class HollowCombiner {
                         Map<String, HollowCombinerCopier> copierMap = new HashMap<>();
                         List<HollowCombinerCopier> copierList = new ArrayList<>();
 
-                        for(String typeName : typesToProcessThisIteration) {
+                        for (String typeName : typesToProcessThisIteration) {
                             HollowTypeReadState readState = inputEngine.getTypeState(typeName);
                             HollowTypeWriteState writeState = output.getTypeState(typeName);
                             if (readState != null && writeState != null) {
@@ -325,7 +326,7 @@ public class HollowCombiner {
                             }
                         }
 
-                        for(String typeName : processedTypes) {
+                        for (String typeName : processedTypes) {
                             HollowTypeReadState readState = inputEngine.getTypeState(typeName);
                             HollowTypeWriteState writeState = output.getTypeState(typeName);
                             if (readState != null && writeState != null) {
@@ -338,7 +339,7 @@ public class HollowCombiner {
 
                         int currentOrdinal = threadNumber;
 
-                        while(!copierList.isEmpty()) {
+                        while (!copierList.isEmpty()) {
                             copyOrdinalForAllStates(currentOrdinal, copierList, ordinalRemapper, copyDirector);
 
                             currentOrdinal += numThreads;
@@ -350,7 +351,7 @@ public class HollowCombiner {
 
             try {
                 executor.awaitSuccessfulCompletionOfCurrentTasks();
-            } catch(Throwable th) {
+            } catch (Throwable th) {
                 throw new RuntimeException(th);
             }
 
@@ -363,16 +364,16 @@ public class HollowCombiner {
     }
 
     private boolean isAnySelectedPrimaryKeyADependencyOf(String type, Set<PrimaryKey> selectedPrimaryKeys) {
-        for(PrimaryKey selectedKey : selectedPrimaryKeys) {
-            if(HollowSchemaSorter.typeIsTransitivelyDependent(output, type, selectedKey.getType()))
+        for (PrimaryKey selectedKey : selectedPrimaryKeys) {
+            if (HollowSchemaSorter.typeIsTransitivelyDependent(output, type, selectedKey.getType()))
                 return true;
         }
         return false;
     }
 
     private boolean isAnySelectedPrimaryKeyDependentOn(String type, Set<PrimaryKey> selectedPrimaryKeys) {
-        for(PrimaryKey selectedKey : selectedPrimaryKeys) {
-            if(HollowSchemaSorter.typeIsTransitivelyDependent(output, selectedKey.getType(), type))
+        for (PrimaryKey selectedKey : selectedPrimaryKeys) {
+            if (HollowSchemaSorter.typeIsTransitivelyDependent(output, selectedKey.getType(), type))
                 return true;
         }
         return false;
@@ -387,14 +388,14 @@ public class HollowCombiner {
     }
 
     void copyOrdinalForAllStates(int currentOrdinal, List<HollowCombinerCopier> copiers,
-            OrdinalRemapper ordinalRemapper, HollowCombinerCopyDirector copyDirector) {
+                                 OrdinalRemapper ordinalRemapper, HollowCombinerCopyDirector copyDirector) {
         Iterator<HollowCombinerCopier> iter = copiers.iterator();
-        while(iter.hasNext()) {
+        while (iter.hasNext()) {
             HollowCombinerCopier copier = iter.next();
             HollowTypeReadState readTypeState = copier.getReadTypeState();
 
-            if(currentOrdinal <= readTypeState.maxOrdinal()) {
-                if(copyDirector.shouldCopy(readTypeState, currentOrdinal))
+            if (currentOrdinal <= readTypeState.maxOrdinal()) {
+                if (copyDirector.shouldCopy(readTypeState, currentOrdinal))
                     copier.copy(currentOrdinal);
             } else {
                 iter.remove();
@@ -410,25 +411,25 @@ public class HollowCombiner {
     }
 
     private OrdinalRemapper[] createOrdinalRemappers() {
-        for(int i=0;i<ordinalRemappers.length;i++)
+        for (int i = 0; i < ordinalRemappers.length; i++)
             ordinalRemappers[i] = new HollowCombinerOrdinalRemapper(this, inputs[i]);
 
         return ordinalRemappers;
     }
 
     private void createHashOrderIndependentOrdinalMaps() {
-        for(HollowSchema schema : output.getSchemas()) {
-            if(isDefinedHashCode(schema)) {
+        for (HollowSchema schema : output.getSchemas()) {
+            if (isDefinedHashCode(schema)) {
                 hashOrderIndependentOrdinalMaps.put(schema.getName(), new ByteArrayOrdinalMap());
             }
         }
     }
 
     private boolean isDefinedHashCode(HollowSchema schema) {
-        if(schema instanceof HollowSetSchema)
-            return typeNamesWithDefinedHashCodes.contains(((HollowSetSchema)schema).getElementType());
-        if(schema instanceof HollowMapSchema)
-            return typeNamesWithDefinedHashCodes.contains(((HollowMapSchema)schema).getKeyType());
+        if (schema instanceof HollowSetSchema)
+            return typeNamesWithDefinedHashCodes.contains(((HollowSetSchema) schema).getElementType());
+        if (schema instanceof HollowMapSchema)
+            return typeNamesWithDefinedHashCodes.contains(((HollowMapSchema) schema).getKeyType());
         return false;
     }
 
@@ -450,24 +451,24 @@ public class HollowCombiner {
         }
 
         int copy(int ordinal) {
-            if(isOrdinalPopulated(ordinal)) {
-                if(!ordinalRemapper.ordinalIsMapped(getType(), ordinal)) {
+            if (isOrdinalPopulated(ordinal)) {
+                if (!ordinalRemapper.ordinalIsMapped(getType(), ordinal)) {
                     HollowWriteRecord rec = copier.copy(ordinal);
 
-                    if(hashOrderIndependentOrdinalMap == null) {
+                    if (hashOrderIndependentOrdinalMap == null) {
                         int outputOrdinal = writeState.add(rec);
                         ordinalRemapper.remapOrdinal(getType(), ordinal, outputOrdinal);
                         return outputOrdinal;
                     } else {
                         scratch.reset();
-                        ((HollowHashableWriteRecord)rec).writeDataTo(scratch, HashBehavior.IGNORED_HASHES);
+                        ((HollowHashableWriteRecord) rec).writeDataTo(scratch, HashBehavior.IGNORED_HASHES);
                         int outputOrdinal = hashOrderIndependentOrdinalMap.get(scratch);
-                        if(outputOrdinal != -1)
+                        if (outputOrdinal != -1)
                             return outputOrdinal;
 
-                        synchronized(hashOrderIndependentOrdinalMap) {
+                        synchronized (hashOrderIndependentOrdinalMap) {
                             outputOrdinal = hashOrderIndependentOrdinalMap.get(scratch);
-                            if(outputOrdinal != -1)
+                            if (outputOrdinal != -1)
                                 return outputOrdinal;
 
                             outputOrdinal = writeState.add(rec);

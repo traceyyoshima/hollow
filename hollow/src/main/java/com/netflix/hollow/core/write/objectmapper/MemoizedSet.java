@@ -21,7 +21,7 @@ import java.util.HashSet;
 
 /**
  * A MemoizedSet is a java.util.HashSet which is expected to be memoized during a producer cycle.
- * 
+ * <p>
  * When a HollowObjectMapper adds a MemoizedSet to the HollowWriteStateEngine, it will tag it with the ordinal
  * which the corresponding record is assigned.  If the same MemoizedSet instance is encountered during the same cycle,
  * then it will short-circuit the process of serializing the set -- returning the previously memoized ordinal.
@@ -37,7 +37,7 @@ public class MemoizedSet<E> extends HashSet<E> {
     public MemoizedSet(int initialCapacity) {
         super(initialCapacity);
     }
-    
+
     public MemoizedSet(int initialCapacity, float loadFactor) {
         super(initialCapacity, loadFactor);
     }

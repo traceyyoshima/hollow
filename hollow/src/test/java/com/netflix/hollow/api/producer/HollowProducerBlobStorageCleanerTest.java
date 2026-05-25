@@ -19,10 +19,12 @@ package com.netflix.hollow.api.producer;
 import com.netflix.hollow.api.producer.fs.HollowFilesystemBlobStorageCleaner;
 import com.netflix.hollow.api.producer.fs.HollowFilesystemPublisher;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -45,9 +47,9 @@ public class HollowProducerBlobStorageCleanerTest {
         HollowProducer.Publisher publisher = new HollowFilesystemPublisher(publishDir.toPath());
         HollowProducer.BlobStorageCleaner blobStorageCleaner = new HollowFilesystemBlobStorageCleaner(publishDir);
         HollowProducer producer = HollowProducer.withPublisher(publisher)
-                                                .withBlobStorageCleaner(blobStorageCleaner)
-                                                .withVersionMinter(new TestVersionMinter())
-                                                .build();
+                .withBlobStorageCleaner(blobStorageCleaner)
+                .withVersionMinter(new TestVersionMinter())
+                .build();
 
         /// initialize the data -- classic producer creates the first state in the delta chain. 
         producer.runCycle(state -> state.add(new TypeA(1, "one", 1)));
@@ -80,7 +82,7 @@ public class HollowProducerBlobStorageCleanerTest {
     }
 
     @SuppressWarnings("unused")
-    @HollowPrimaryKey(fields = { "id1", "id2" })
+    @HollowPrimaryKey(fields = {"id1", "id2"})
     private static class TypeA {
         int id1;
         String id2;
@@ -99,7 +101,7 @@ public class HollowProducerBlobStorageCleanerTest {
 
     private List<String> getFileNames(File[] files) {
         List<String> fileNames = new ArrayList<>();
-        for(File file : files) {
+        for (File file : files) {
             fileNames.add(file.getName());
         }
         return fileNames;
@@ -110,7 +112,7 @@ public class HollowProducerBlobStorageCleanerTest {
         Arrays.stream(publishDir.listFiles()).forEach(File::delete);
     }
 
-    private static final class TestVersionMinter implements HollowProducer.VersionMinter  {
+    private static final class TestVersionMinter implements HollowProducer.VersionMinter {
         private static int versionCounter = 1;
 
         @Override

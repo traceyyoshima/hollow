@@ -19,6 +19,7 @@ package com.netflix.hollow.api.testdata;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -36,7 +37,7 @@ public abstract class HollowTestSetRecord<T> extends HollowTestRecord<T> {
 
     public HollowWriteRecord toWriteRecord(HollowWriteStateEngine writeEngine) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
-        for(HollowTestRecord<?> e : elements) {
+        for (HollowTestRecord<?> e : elements) {
             rec.addElement(e.addTo(writeEngine));
         }
         return rec;

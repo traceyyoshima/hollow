@@ -39,7 +39,7 @@ public class LongList {
     }
 
     public void add(long value) {
-        if(values.length == size)
+        if (values.length == size)
             values = Arrays.copyOf(values, (values.length * 3) / 2);
         values[size++] = value;
     }
@@ -58,11 +58,11 @@ public class LongList {
 
     @Override
     public boolean equals(Object other) {
-        if(other instanceof LongList) {
-            LongList that = (LongList)other;
-            if(this.size() == that.size()) {
-                for(int i=0;i<size;i++) {
-                    if(this.get(i) != that.get(i))
+        if (other instanceof LongList) {
+            LongList that = (LongList) other;
+            if (this.size() == that.size()) {
+                for (int i = 0; i < size; i++) {
+                    if (this.get(i) != that.get(i))
                         return false;
                 }
                 return true;

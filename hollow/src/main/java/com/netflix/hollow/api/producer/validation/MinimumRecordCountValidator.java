@@ -2,6 +2,7 @@ package com.netflix.hollow.api.producer.validation;
 
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.util.function.Supplier;
 
 public class MinimumRecordCountValidator implements ValidatorListener {
@@ -35,7 +36,7 @@ public class MinimumRecordCountValidator implements ValidatorListener {
 
         Integer minRecordCount = minRecordCountSupplier.get();
         // 1<<29 is the max no. of records supported in a Hollow type
-        if (minRecordCount == null || minRecordCount < 0 || minRecordCount > (1<<29)) {
+        if (minRecordCount == null || minRecordCount < 0 || minRecordCount > (1 << 29)) {
             String message = String.format(INVALID_THRESHOLD, typeName, minRecordCount);
             return vrb.error(new IllegalArgumentException(message));
         }

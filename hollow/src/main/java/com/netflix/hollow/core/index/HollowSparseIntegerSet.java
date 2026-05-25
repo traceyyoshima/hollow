@@ -18,6 +18,7 @@ package com.netflix.hollow.core.index;
 
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
+
 import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Set;
@@ -54,8 +55,8 @@ public class HollowSparseIntegerSet implements HollowTypeStateListener {
      * Create a index for integer values pointed by the given field path.
      *
      * @param readStateEngine the read state
-     * @param type the type name
-     * @param fieldPath the field path
+     * @param type            the type name
+     * @param fieldPath       the field path
      */
     public HollowSparseIntegerSet(HollowReadStateEngine readStateEngine, String type, String fieldPath) {
         this(readStateEngine, type, fieldPath, DEFAULT_PREDICATE);

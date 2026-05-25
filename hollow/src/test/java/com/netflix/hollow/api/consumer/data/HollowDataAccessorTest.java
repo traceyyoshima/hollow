@@ -27,10 +27,12 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -132,9 +134,9 @@ public class HollowDataAccessorTest extends AbstractStateEngineTest {
 
         Assert.assertEquals(1, typeState.maxOrdinal());
         assertObject(typeState, 0, 634, "six hundred thirty four"); /// now, since all records were removed, we can recycle the ordinal "0", even
-                                                                    /// though it was a "ghost" in the last cycle.
+        /// though it was a "ghost" in the last cycle.
         assertObject(typeState, 1, 0, "zero"); /// even though "zero" had an equivalent record in the previous cycle at ordinal "4", it is now
-                                               /// assigned to recycled ordinal "1".
+        /// assigned to recycled ordinal "1".
     }
 
     @Test
@@ -176,11 +178,14 @@ public class HollowDataAccessorTest extends AbstractStateEngineTest {
         String typeName = "ThisTypeDoesNotExist";
         assertThatThrownBy(() -> {
             new AbstractHollowDataAccessor<Object>(readStateEngine, typeName) {
-                @Override public Object getRecord(int ordinal) { return null; }
+                @Override
+                public Object getRecord(int ordinal) {
+                    return null;
+                }
             };
         }).isInstanceOf(NullPointerException.class)
-          .hasMessageContaining(typeName)
-          .hasMessageContaining("not loaded");
+                .hasMessageContaining(typeName)
+                .hasMessageContaining("not loaded");
     }
 
     private void addRecord(int intVal, String strVal) {

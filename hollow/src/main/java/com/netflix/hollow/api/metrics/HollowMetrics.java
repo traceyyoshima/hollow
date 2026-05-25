@@ -18,6 +18,7 @@ package com.netflix.hollow.api.metrics;
 
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -40,6 +41,7 @@ public abstract class HollowMetrics {
 
     /**
      * Calculates the memory heap footprint and populated ordinals per type and total
+     *
      * @param hollowReadStateEngine
      */
     void calculateTypeMetrics(HollowReadStateEngine hollowReadStateEngine) {
@@ -81,5 +83,7 @@ public abstract class HollowMetrics {
         return this.totalPopulatedOrdinals;
     }
 
-    public void setCurrentVersion(long version) { this.currentVersion = version; }
+    public void setCurrentVersion(long version) {
+        this.currentVersion = version;
+    }
 }

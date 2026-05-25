@@ -8,7 +8,9 @@ import com.netflix.hollow.core.read.engine.AbstractHollowTypeDataElementsSplitJo
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.util.StateEngineRoundTripper;
+
 import java.io.IOException;
+
 import org.junit.Before;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -59,11 +61,11 @@ public class AbstractHollowObjectTypeDataElementsSplitJoinTest extends AbstractH
     }
 
     protected void assertDataUnchanged(HollowObjectTypeReadState typeState, int numRecords) {
-        for(int i=0;i<numRecords;i++) {
+        for (int i = 0; i < numRecords; i++) {
             GenericHollowObject obj = new GenericHollowObject(typeState, i);
             assertEquals(i, obj.getLong("longField"));
-            assertEquals("Value"+i, obj.getString("stringField"));
-            assertEquals((double)i, obj.getDouble("doubleField"), 0);
+            assertEquals("Value" + i, obj.getString("stringField"));
+            assertEquals((double) i, obj.getDouble("doubleField"), 0);
             if (typeState.getSchema().numFields() == 4) {   // filtered
                 assertEquals(i, obj.getInt("intField"));
             }

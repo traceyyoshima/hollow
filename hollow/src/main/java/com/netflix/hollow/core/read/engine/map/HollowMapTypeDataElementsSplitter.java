@@ -19,17 +19,17 @@ public class HollowMapTypeDataElementsSplitter extends HollowTypeDataElementsSpl
     @Override
     public void initToElements() {
         this.to = new HollowMapTypeDataElements[numSplits];
-        for(int i=0;i<to.length;i++) {
+        for (int i = 0; i < to.length; i++) {
             to[i] = new HollowMapTypeDataElements(from.memoryMode, from.memoryRecycler);
         }
     }
 
     @Override
     public void populateStats() {
-        long[] shardTotalOfMapBuckets  = new long[numSplits];
+        long[] shardTotalOfMapBuckets = new long[numSplits];
         long maxShardTotalOfMapBuckets = 0;
 
-        for(int ordinal=0;ordinal<=from.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= from.maxOrdinal; ordinal++) {
             int toIndex = ordinal & toMask;
             int toOrdinal = ordinal >> toOrdinalShift;
             to[toIndex].maxOrdinal = toOrdinal;
@@ -39,12 +39,12 @@ public class HollowMapTypeDataElementsSplitter extends HollowTypeDataElementsSpl
             long numBuckets = endBucket - startBucket;
 
             shardTotalOfMapBuckets[toIndex] += numBuckets;
-            if(shardTotalOfMapBuckets[toIndex] > maxShardTotalOfMapBuckets) {
+            if (shardTotalOfMapBuckets[toIndex] > maxShardTotalOfMapBuckets) {
                 maxShardTotalOfMapBuckets = shardTotalOfMapBuckets[toIndex];
             }
         }
 
-        for(int toIndex=0;toIndex<numSplits;toIndex++) {
+        for (int toIndex = 0; toIndex < numSplits; toIndex++) {
             HollowMapTypeDataElements target = to[toIndex];
             // retained
             target.bitsPerKeyElement = from.bitsPerKeyElement;
@@ -65,13 +65,13 @@ public class HollowMapTypeDataElementsSplitter extends HollowTypeDataElementsSpl
         int numSplits = to.length;
         long bucketCounter[] = new long[numSplits];
 
-        for(int toIndex=0;toIndex<numSplits;toIndex++) {
+        for (int toIndex = 0; toIndex < numSplits; toIndex++) {
             HollowMapTypeDataElements target = to[toIndex];
-            target.mapPointerAndSizeData = FixedLengthDataFactory.get((long)(target.maxOrdinal + 1) * target.bitsPerFixedLengthMapPortion, target.memoryMode, target.memoryRecycler);
+            target.mapPointerAndSizeData = FixedLengthDataFactory.get((long) (target.maxOrdinal + 1) * target.bitsPerFixedLengthMapPortion, target.memoryMode, target.memoryRecycler);
             target.entryData = FixedLengthDataFactory.get(target.totalNumberOfBuckets * target.bitsPerMapEntry, target.memoryMode, target.memoryRecycler);
         }
 
-        for(int ordinal=0;ordinal<=from.maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= from.maxOrdinal; ordinal++) {
             int toIndex = ordinal & toMask;
             int toOrdinal = ordinal >> toOrdinalShift;
 
@@ -83,9 +83,9 @@ public class HollowMapTypeDataElementsSplitter extends HollowTypeDataElementsSpl
             target.copyBucketsFrom(bucketCounter[toIndex], from, startBucket, endBucket);
             bucketCounter[toIndex] += numBuckets;
 
-            target.mapPointerAndSizeData.setElementValue((long)toOrdinal * target.bitsPerFixedLengthMapPortion, target.bitsPerMapPointer, bucketCounter[toIndex]);
-            long mapSize = from.mapPointerAndSizeData.getElementValue(((long)ordinal * from.bitsPerFixedLengthMapPortion) + from.bitsPerMapPointer, from.bitsPerMapSizeValue);
-            target.mapPointerAndSizeData.setElementValue(((long)toOrdinal * target.bitsPerFixedLengthMapPortion) + target.bitsPerMapPointer, target.bitsPerMapSizeValue, mapSize);
+            target.mapPointerAndSizeData.setElementValue((long) toOrdinal * target.bitsPerFixedLengthMapPortion, target.bitsPerMapPointer, bucketCounter[toIndex]);
+            long mapSize = from.mapPointerAndSizeData.getElementValue(((long) ordinal * from.bitsPerFixedLengthMapPortion) + from.bitsPerMapPointer, from.bitsPerMapSizeValue);
+            target.mapPointerAndSizeData.setElementValue(((long) toOrdinal * target.bitsPerFixedLengthMapPortion) + target.bitsPerMapPointer, target.bitsPerMapSizeValue, mapSize);
         }
     }
 }

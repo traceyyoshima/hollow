@@ -13,7 +13,7 @@ public class AwardDataAccessor extends AbstractHollowDataAccessor<Award> {
 
     public AwardDataAccessor(HollowConsumer consumer) {
         super(consumer, TYPE);
-        this.api = (AwardsAPI)consumer.getAPI();
+        this.api = (AwardsAPI) consumer.getAPI();
     }
 
     public AwardDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api) {
@@ -21,7 +21,7 @@ public class AwardDataAccessor extends AbstractHollowDataAccessor<Award> {
         this.api = api;
     }
 
-    public AwardDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api, String ... fieldPaths) {
+    public AwardDataAccessor(HollowReadStateEngine rStateEngine, AwardsAPI api, String... fieldPaths) {
         super(rStateEngine, TYPE, fieldPaths);
         this.api = api;
     }
@@ -31,7 +31,8 @@ public class AwardDataAccessor extends AbstractHollowDataAccessor<Award> {
         this.api = api;
     }
 
-    @Override public Award getRecord(int ordinal){
+    @Override
+    public Award getRecord(int ordinal) {
         return api.getAward(ordinal);
     }
 

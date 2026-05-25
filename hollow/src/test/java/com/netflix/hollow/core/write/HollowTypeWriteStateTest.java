@@ -15,12 +15,14 @@ import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowShardLargeType;
 import com.netflix.hollow.test.InMemoryBlobStore;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.Test;
 
 public class HollowTypeWriteStateTest {
@@ -31,11 +33,11 @@ public class HollowTypeWriteStateTest {
         testSchema.addField("test1", HollowObjectSchema.FieldType.INT);
         HollowObjectTypeWriteState testState = new HollowObjectTypeWriteState(testSchema);
 
-        assertTrue(Arrays.equals(new int[] {-1, -1, -1, -1}, testState.calcMaxShardOrdinal(-1, 4)));
-        assertTrue(Arrays.equals(new int[] {0, -1, -1, -1}, testState.calcMaxShardOrdinal(0, 4)));
-        assertTrue(Arrays.equals(new int[] {0, 0, -1, -1}, testState.calcMaxShardOrdinal(1, 4)));
-        assertTrue(Arrays.equals(new int[] {0, 0, 0, 0}, testState.calcMaxShardOrdinal(3, 4)));
-        assertTrue(Arrays.equals(new int[] {1, 1, 1, 1}, testState.calcMaxShardOrdinal(7, 4)));
+        assertTrue(Arrays.equals(new int[]{-1, -1, -1, -1}, testState.calcMaxShardOrdinal(-1, 4)));
+        assertTrue(Arrays.equals(new int[]{0, -1, -1, -1}, testState.calcMaxShardOrdinal(0, 4)));
+        assertTrue(Arrays.equals(new int[]{0, 0, -1, -1}, testState.calcMaxShardOrdinal(1, 4)));
+        assertTrue(Arrays.equals(new int[]{0, 0, 0, 0}, testState.calcMaxShardOrdinal(3, 4)));
+        assertTrue(Arrays.equals(new int[]{1, 1, 1, 1}, testState.calcMaxShardOrdinal(7, 4)));
     }
 
     @Test
@@ -55,7 +57,9 @@ public class HollowTypeWriteStateTest {
                     new CustomReferenceType(5l),
                     new HashSet<>(Arrays.asList("e1")),
                     Arrays.asList(1, 2, 3),
-                    new HashMap<String, Long>(){{put("k1", 1L);}}
+                    new HashMap<String, Long>() {{
+                        put("k1", 1L);
+                    }}
             );
             state.add(o1);
         });
@@ -66,6 +70,7 @@ public class HollowTypeWriteStateTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -101,13 +106,15 @@ public class HollowTypeWriteStateTest {
         p1.initializeDataModel(HasAllTypeStates.class);
         long v1 = p1.runCycle(ws -> {
             ws.add("A");
-            for (int i=0; i<50; i++) { // results in 2 shards at shard size 32
+            for (int i = 0; i < 50; i++) { // results in 2 shards at shard size 32
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -118,6 +125,7 @@ public class HollowTypeWriteStateTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -159,13 +167,15 @@ public class HollowTypeWriteStateTest {
 
         long v4 = p1.runCycle(ws -> {
             ws.add("A");
-            for (int i=0; i<50; i++) { // back up to the original shard counts
+            for (int i = 0; i < 50; i++) { // back up to the original shard counts
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -207,12 +217,14 @@ public class HollowTypeWriteStateTest {
                 .withTargetMaxTypeShardSize(32).build();
         p1.initializeDataModel(HasAllTypesWithPinnedNumShards.class);
         long v1 = p1.runCycle(ws -> {
-            for (int i=0; i<5; i++) {
+            for (int i = 0; i < 5; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypesWithPinnedNumShards(
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -223,6 +235,7 @@ public class HollowTypeWriteStateTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -237,7 +250,7 @@ public class HollowTypeWriteStateTest {
         assertEquals(32, consumer.getStateEngine().getTypeState("ListOfInteger").numShards());
         assertEquals(32, consumer.getStateEngine().getTypeState("MapOfStringToLong").numShards());
 
-        for (boolean allowTypeResharding : new boolean[] {false, true}) {
+        for (boolean allowTypeResharding : new boolean[]{false, true}) {
             HollowProducer p2 = HollowProducer.withPublisher(blobStore).withBlobStager(blobStager)
                     .withTypeResharding(allowTypeResharding).withTargetMaxTypeShardSize(32).build();
             p2.initializeDataModel(HasAllTypesWithPinnedNumShards.class);
@@ -249,12 +262,14 @@ public class HollowTypeWriteStateTest {
             assertEquals(32, consumer.getStateEngine().getTypeState("MapOfStringToLong").numShards());
 
             long v2 = p2.runCycle(ws -> {
-                for (int i=0; i<5000; i++) { // results in more than 32 shards at same shard size if resharding allowed
+                for (int i = 0; i < 5000; i++) { // results in more than 32 shards at same shard size if resharding allowed
                     final long val = new Long(i);
                     ws.add(new HasAllTypesWithPinnedNumShards(
                             new HashSet<>(Arrays.asList("e" + val)),
                             Arrays.asList(i),
-                            new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                            new HashMap<String, Long>() {{
+                                put("k" + val, new Long(val));
+                            }}
                     ));
                 }
             });
@@ -265,6 +280,7 @@ public class HollowTypeWriteStateTest {
                         public boolean allowDoubleSnapshot() {
                             return false;
                         }
+
                         @Override
                         public int maxDeltasBeforeDoubleSnapshot() {
                             return Integer.MAX_VALUE;
@@ -297,13 +313,15 @@ public class HollowTypeWriteStateTest {
                 .withTargetMaxTypeShardSize(32).build();
         p1.initializeDataModel(HasAllTypeStates.class);
         long v1 = p1.runCycle(ws -> {
-            for (int i=0; i<50; i++) {
+            for (int i = 0; i < 50; i++) {
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -314,6 +332,7 @@ public class HollowTypeWriteStateTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -344,13 +363,15 @@ public class HollowTypeWriteStateTest {
         }
 
         long v2 = p2.runCycle(ws -> {
-            for (int i=0; i<1000; i++) { // results more shards at same shard size
+            for (int i = 0; i < 1000; i++) { // results more shards at same shard size
                 final long val = new Long(i);
                 ws.add(new HasAllTypeStates(
                         new CustomReferenceType(val),
                         new HashSet<>(Arrays.asList("e" + val)),
                         Arrays.asList(i),
-                        new HashMap<String, Long>(){{put("k"+val, new Long(val));}}
+                        new HashMap<String, Long>() {{
+                            put("k" + val, new Long(val));
+                        }}
                 ));
             }
         });
@@ -361,6 +382,7 @@ public class HollowTypeWriteStateTest {
                     public boolean allowDoubleSnapshot() {
                         return false;
                     }
+
                     @Override
                     public int maxDeltasBeforeDoubleSnapshot() {
                         return Integer.MAX_VALUE;
@@ -446,7 +468,7 @@ public class HollowTypeWriteStateTest {
                 writeState.maxOrdinal, maxSeen);
     }
 
-    @HollowShardLargeType(numShards=32)
+    @HollowShardLargeType(numShards = 32)
     public class HasAllTypesWithPinnedNumShards {
         @HollowShardLargeType(numShards = 32)
         Set<String> setOfStrings;

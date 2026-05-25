@@ -31,8 +31,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * A convenience wrapper around ThreadPoolExecutor. Provides sane defaults to
  * constructor arguments and allows for awaitUninterruptibly().
- * 
- * <p><strong>Internal Use:</strong> This class is intended for internal 
+ *
+ * <p><strong>Internal Use:</strong> This class is intended for internal
  * framework use and is not meant for external consumption.
  */
 public class SimultaneousExecutor extends ThreadPoolExecutor {
@@ -68,7 +68,7 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * specified factor.
      *
      * @param threadsPerCpu calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context used to name created threads
+     * @param context       used to name created threads
      */
     public SimultaneousExecutor(double threadsPerCpu, Class<?> context) {
         this(threadsPerCpu, context, DEFAULT_THREAD_NAME);
@@ -79,7 +79,6 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * specified factor.
      *
      * @param threadsPerCpu calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
-     *
      * @deprecated use {@link #SimultaneousExecutor(double, Class)}
      */
     @Deprecated
@@ -92,8 +91,8 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * specified factor and threads named according to {@code context} and {@code description}.
      *
      * @param threadsPerCpu calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context combined with {@code description} to name created threads
-     * @param description brief description used to name created threads; combined with {@code context}
+     * @param context       combined with {@code description} to name created threads
+     * @param description   brief description used to name created threads; combined with {@code context}
      */
     public SimultaneousExecutor(double threadsPerCpu, Class<?> context, String description) {
         this((int) ((double) Runtime.getRuntime().availableProcessors() * threadsPerCpu), context, description);
@@ -104,8 +103,7 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * specified factor and threads named according to {@code description}.
      *
      * @param threadsPerCpu calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param description brief description used to name created threads
-     *
+     * @param description   brief description used to name created threads
      * @deprecated use {@link #SimultaneousExecutor(double, Class, String)}
      */
     @Deprecated
@@ -118,7 +116,7 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * according to {@code context}.
      *
      * @param numThreads used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context used to name created threads
+     * @param context    used to name created threads
      */
     public SimultaneousExecutor(int numThreads, Class<?> context) {
         this(numThreads, context, DEFAULT_THREAD_NAME);
@@ -128,7 +126,6 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * Creates an executor with the specified number of threads.
      *
      * @param numThreads used as {@code corePoolSize} and {@code maximumPoolSize}
-     *
      * @deprecated use {@link #SimultaneousExecutor(int, Class)}
      */
     @Deprecated
@@ -140,8 +137,8 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * Creates an executor with the specified number of threads and threads named
      * according to {@code context} and {@code description}.
      *
-     * @param numThreads used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context combined with {@code description} to name created threads
+     * @param numThreads  used as {@code corePoolSize} and {@code maximumPoolSize}
+     * @param context     combined with {@code description} to name created threads
      * @param description brief description used to name created threads; combined with {@code context}
      */
     public SimultaneousExecutor(int numThreads, Class<?> context, String description) {
@@ -153,9 +150,9 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * Creates an executor with number of threads calculated from the
      * specified factor and threads named according to {@code context} and {@code description}.
      *
-     * @param threadsPerCpu calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context combined with {@code description} to name created threads
-     * @param description brief description used to name created threads; combined with {@code context}
+     * @param threadsPerCpu  calculated as {@code processors * threadsPerCpu} then used as {@code corePoolSize} and {@code maximumPoolSize}
+     * @param context        combined with {@code description} to name created threads
+     * @param description    brief description used to name created threads; combined with {@code context}
      * @param threadPriority the priority set to each thread
      */
     public SimultaneousExecutor(double threadsPerCpu, Class<?> context, String description, int threadPriority) {
@@ -166,9 +163,9 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * Creates an executor with the specified number of threads and threads named
      * according to {@code context} and {@code description}.
      *
-     * @param numThreads used as {@code corePoolSize} and {@code maximumPoolSize}
-     * @param context combined with {@code description} to name created threads
-     * @param description brief description used to name created threads; combined with {@code context}
+     * @param numThreads     used as {@code corePoolSize} and {@code maximumPoolSize}
+     * @param context        combined with {@code description} to name created threads
+     * @param description    brief description used to name created threads; combined with {@code context}
      * @param threadPriority the priority set to each thread
      */
     public SimultaneousExecutor(int numThreads, Class<?> context, String description, int threadPriority) {
@@ -183,9 +180,8 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
      * Creates an executor with the specified number of threads and threads named
      * according to {@code description}.
      *
-     * @param numThreads used as {@code corePoolSize} and {@code maximumPoolSize}
+     * @param numThreads  used as {@code corePoolSize} and {@code maximumPoolSize}
      * @param description brief description used to name created threads
-     *
      * @deprecated use {@link #SimultaneousExecutor(int, Class, String)}
      */
     @Deprecated
@@ -195,7 +191,7 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
 
     @Override
     public void execute(Runnable command) {
-        if(command instanceof RunnableFuture) {
+        if (command instanceof RunnableFuture) {
             super.execute(command);
         } else {
             super.execute(newTaskFor(command, Boolean.TRUE));
@@ -204,7 +200,7 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
 
     /**
      * Awaits completion of all submitted tasks.
-     *
+     * <p>
      * After this call completes, the thread pool will be shut down.
      */
     public void awaitUninterruptibly() {
@@ -212,7 +208,8 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
         while (!isTerminated()) {
             try {
                 awaitTermination(1, TimeUnit.DAYS);
-            } catch (final InterruptedException e) { }
+            } catch (final InterruptedException e) {
+            }
         }
     }
 
@@ -233,13 +230,13 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
     /**
      * Await successful completion of all submitted tasks. Throw exception of the first failed task
      * if 1 or more tasks failed.
-     *
+     * <p>
      * After this call completes, the thread pool will be shut down.
      *
-     * @throws ExecutionException if a computation threw an
-     * exception
+     * @throws ExecutionException   if a computation threw an
+     *                              exception
      * @throws InterruptedException if the current thread was interrupted
-     * while waiting
+     *                              while waiting
      */
     public void awaitSuccessfulCompletion() throws InterruptedException, ExecutionException {
         awaitUninterruptibly();
@@ -251,17 +248,17 @@ public class SimultaneousExecutor extends ThreadPoolExecutor {
     /**
      * Await successful completion of all previously submitted tasks.  Throw exception of the first failed task
      * if 1 or more tasks failed.
-     *
+     * <p>
      * After this call completes, the thread pool will <i>not</i> be shut down and can be reused.
-     * 
-     * If tasks are being submitted concurrently from other threads while this method executes, 
-     * the iteration over futures is weakly consistent and may not include all concurrently submitted 
+     * <p>
+     * If tasks are being submitted concurrently from other threads while this method executes,
+     * the iteration over futures is weakly consistent and may not include all concurrently submitted
      * tasks. Ideally this method should be called after all the tasks are submitted.
      *
-     * @throws ExecutionException if a computation threw an
-     * exception
+     * @throws ExecutionException   if a computation threw an
+     *                              exception
      * @throws InterruptedException if the current thread was interrupted
-     * while waiting
+     *                              while waiting
      */
     public void awaitSuccessfulCompletionOfCurrentTasks() throws InterruptedException, ExecutionException {
         Future<?> f;

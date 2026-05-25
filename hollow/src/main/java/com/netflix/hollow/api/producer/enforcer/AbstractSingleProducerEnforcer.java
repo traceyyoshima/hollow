@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.producer.enforcer;
 
 import com.netflix.hollow.api.producer.AbstractHollowProducerListener;
+
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -89,10 +90,12 @@ public abstract class AbstractSingleProducerEnforcer extends AbstractHollowProdu
         lock.lock();
     }
 
-    @Override public void unlock() {
+    @Override
+    public void unlock() {
         lock.unlock();
 
     }
+
     @Override
     public void onCycleStart(long version) {
         hasCycleStarted = true;

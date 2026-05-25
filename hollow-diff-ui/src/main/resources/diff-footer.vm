@@ -12,19 +12,25 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
-<p/><hr/>
+<p/>
+<hr/>
 
 <h3>Blob Information:</h3>
 
 <table border="1" cellpadding="5">
-    <tr><th>#</th><th>Header Name</th><th>FROM_Blob</th><th>TO_Blob</th></tr>
-    
+    <tr>
+        <th>#</th>
+        <th>Header Name</th>
+        <th>FROM_Blob</th>
+        <th>TO_Blob</th>
+    </tr>
+
     #foreach($headerEntry in $headerEntries)
         <tr bgcolor="$headerEntry.getBgColor()">
             <td align="right">$headerEntry.getIdx()</td>
-            <td>$headerEntry.getKey()</td>            
+            <td>$headerEntry.getKey()</td>
             <td>$headerEntry.getFromValue()</td>
             <td>$headerEntry.getToValue()</td>
         </tr>

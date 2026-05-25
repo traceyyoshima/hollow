@@ -26,11 +26,13 @@ import com.netflix.hollow.diff.ui.model.HollowUnmatchedObject;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.tools.diff.count.HollowFieldDiff;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class DiffTypePage extends DiffPage {
@@ -70,17 +72,17 @@ public class DiffTypePage extends DiffPage {
         ctx.put("fieldDiffs", getDisplayDiffs(typeDiff));
         ctx.put("numObjectsDiff", pairs.size());
 
-        if(diffPairBeginIdx > 0)
+        if (diffPairBeginIdx > 0)
             ctx.put("previousDiffPairPageBeginIdx", diffPairBeginIdx - diffPairPageSize);
-        if((diffPairBeginIdx + diffPairPageSize) < pairs.size())
+        if ((diffPairBeginIdx + diffPairPageSize) < pairs.size())
             ctx.put("nextDiffPairPageBeginIdx", diffPairBeginIdx + diffPairPageSize);
-        if(unmatchedFromBeginIdx > 0)
+        if (unmatchedFromBeginIdx > 0)
             ctx.put("previousUnmatchedFromPageBeginIdx", unmatchedFromBeginIdx - unmatchedPageSize);
-        if((unmatchedFromBeginIdx + unmatchedPageSize) < unmatchedFrom.size())
+        if ((unmatchedFromBeginIdx + unmatchedPageSize) < unmatchedFrom.size())
             ctx.put("nextUnmatchedFromPageBeginIdx", unmatchedFromBeginIdx + unmatchedPageSize);
-        if(unmatchedToBeginIdx > 0)
+        if (unmatchedToBeginIdx > 0)
             ctx.put("previousUnmatchedToPageBeginIdx", unmatchedToBeginIdx - unmatchedPageSize);
-        if((unmatchedToBeginIdx + unmatchedPageSize) < unmatchedTo.size())
+        if ((unmatchedToBeginIdx + unmatchedPageSize) < unmatchedTo.size())
             ctx.put("nextUnmatchedToPageBeginIdx", unmatchedToBeginIdx + unmatchedPageSize);
         ctx.put("showFields", showFields);
 
@@ -88,10 +90,10 @@ public class DiffTypePage extends DiffPage {
     }
 
     private <T> List<T> sublist(List<T> list, int fromIndex, int pageSize) {
-        if(fromIndex >= list.size())
+        if (fromIndex >= list.size())
             fromIndex = 0;
 
-        if(fromIndex + pageSize >= list.size())
+        if (fromIndex + pageSize >= list.size())
             pageSize = list.size() - fromIndex;
 
         return list.subList(fromIndex, fromIndex + pageSize);
@@ -101,16 +103,16 @@ public class DiffTypePage extends DiffPage {
         List<HollowFieldDiff> fieldDiffs = typeDiff.getFieldDiffs();
         List<HollowFieldDiffScore> displayDiffs = new ArrayList<HollowFieldDiffScore>();
 
-        for(int i=0;i<fieldDiffs.size();i++) {
+        for (int i = 0; i < fieldDiffs.size(); i++) {
             HollowFieldDiff fieldDiff = fieldDiffs.get(i);
             displayDiffs.add(
-                new HollowFieldDiffScore(
-                        typeDiff.getTypeName(),
-                        i,
-                        fieldDiff.getFieldIdentifier().toString(),
-                        fieldDiff.getNumDiffs(),
-                        typeDiff.getTotalNumberOfMatches(),
-                        fieldDiff.getTotalDiffScore())
+                    new HollowFieldDiffScore(
+                            typeDiff.getTypeName(),
+                            i,
+                            fieldDiff.getFieldIdentifier().toString(),
+                            fieldDiff.getNumDiffs(),
+                            typeDiff.getTotalNumberOfMatches(),
+                            fieldDiff.getTotalDiffScore())
             );
         }
 
@@ -122,7 +124,7 @@ public class DiffTypePage extends DiffPage {
     private List<HollowObjectPairDiffScore> lazyGetDiffScorePairs(HollowTypeDiff typeDiff) {
         List<HollowObjectPairDiffScore> scores = typeObjectPairScores.get(typeDiff.getTypeName());
 
-        if(scores != null) {
+        if (scores != null) {
             return scores;
         }
 
@@ -134,17 +136,17 @@ public class DiffTypePage extends DiffPage {
 
     private List<HollowObjectPairDiffScore> aggregateFieldDiffScores(HollowTypeDiff typeDiff) {
         // Handle from State missing Type
-        if (typeDiff.getFromTypeState()==null) return Collections.emptyList();
+        if (typeDiff.getFromTypeState() == null) return Collections.emptyList();
 
         List<HollowObjectPairDiffScore> scores;
         int maxFromOrdinal = typeDiff.getFromTypeState().maxOrdinal();
         HollowObjectPairDiffScore[] allDiffPairsIndexedByFromOrdinal = new HollowObjectPairDiffScore[maxFromOrdinal + 1];
         int diffPairCounts = 0;
 
-        for(HollowFieldDiff fieldDiff : typeDiff.getFieldDiffs()) {
-            for(int i=0;i<fieldDiff.getNumDiffs();i++) {
+        for (HollowFieldDiff fieldDiff : typeDiff.getFieldDiffs()) {
+            for (int i = 0; i < fieldDiff.getNumDiffs(); i++) {
                 int fromOrdinal = fieldDiff.getFromOrdinal(i);
-                if(allDiffPairsIndexedByFromOrdinal[fromOrdinal] == null) {
+                if (allDiffPairsIndexedByFromOrdinal[fromOrdinal] == null) {
                     String displayKey = typeDiff.getMatcher().getKeyDisplayString(typeDiff.getFromTypeState(), fromOrdinal);
                     allDiffPairsIndexedByFromOrdinal[fromOrdinal] = new HollowObjectPairDiffScore(displayKey, fromOrdinal, fieldDiff.getToOrdinal(i));
                     diffPairCounts++;
@@ -155,8 +157,8 @@ public class DiffTypePage extends DiffPage {
 
         scores = new ArrayList<HollowObjectPairDiffScore>(diffPairCounts);
 
-        for(HollowObjectPairDiffScore score : allDiffPairsIndexedByFromOrdinal) {
-            if(score != null)
+        for (HollowObjectPairDiffScore score : allDiffPairsIndexedByFromOrdinal) {
+            if (score != null)
                 scores.add(score);
         }
 
@@ -178,14 +180,14 @@ public class DiffTypePage extends DiffPage {
             HollowObjectTypeReadState typeState,
             IntList unmatchedOrdinals) {
         // Handle typeState missing from either from or to
-        if (typeState==null) return Collections.emptyList();
+        if (typeState == null) return Collections.emptyList();
 
         List<HollowUnmatchedObject> list = cache.get(typeDiff.getTypeName());
-        if(list != null)
+        if (list != null)
             return list;
 
         list = new ArrayList<HollowUnmatchedObject>();
-        for(int i=0;i<unmatchedOrdinals.size();i++) {
+        for (int i = 0; i < unmatchedOrdinals.size(); i++) {
             int ordinal = unmatchedOrdinals.get(i);
             String keyDisplay = typeDiff.getMatcher().getKeyDisplayString(typeState, ordinal);
             list.add(new HollowUnmatchedObject(keyDisplay, ordinal));

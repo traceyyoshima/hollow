@@ -78,7 +78,7 @@ public class HollowTopLevelTypesTest {
     }
 
     private static class TypeWithReference {
-        private final TypeWithPrimitive primitive ;
+        private final TypeWithPrimitive primitive;
 
         public TypeWithReference() {
             this.primitive = new TypeWithPrimitive();

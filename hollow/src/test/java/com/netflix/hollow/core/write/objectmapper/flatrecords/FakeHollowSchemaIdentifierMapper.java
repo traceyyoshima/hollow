@@ -22,6 +22,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
+
 import java.util.List;
 
 public class FakeHollowSchemaIdentifierMapper implements HollowSchemaIdentifierMapper {

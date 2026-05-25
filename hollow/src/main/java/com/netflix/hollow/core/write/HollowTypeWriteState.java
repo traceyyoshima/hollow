@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.write.HollowHashableWriteRecord.HashBehavior;
 import com.netflix.hollow.core.write.copy.HollowRecordCopier;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
@@ -111,23 +112,24 @@ public abstract class HollowTypeWriteState {
         this.isNumShardsPinned = (numShards != -1);
         this.resetToLastNumShards = numShards;
 
-        if(numShards != -1 && ((numShards & (numShards - 1)) != 0 || numShards <= 0))
+        if (numShards != -1 && ((numShards & (numShards - 1)) != 0 || numShards <= 0))
             throw new IllegalArgumentException("Number of shards must be a power of 2!  Check configuration for type " + schema.getName());
     }
-    
+
     /**
      * Add an object to this state.  We will create a serialized representation of this object, then
      * assign or retrieve the ordinal for this serialized representation in our {@link ByteArrayOrdinalMap}.
+     *
      * @param rec the record to add to this state
      * @return the ordinal of the added record
      */
     public int add(HollowWriteRecord rec) {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
         int ordinal;
 
-        if(restoredMaps == null) {
+        if (restoredMaps == null) {
             ordinal = assignOrdinal(rec);
         } else {
             ordinal = reuseOrdinalFromRestoredState(rec);
@@ -140,6 +142,7 @@ public abstract class HollowTypeWriteState {
 
     /**
      * Search all maps in the given array for a record matching the scratch bytes.
+     *
      * @return the global ordinal if found, or -1 if not found
      */
     private int searchAllMaps(ByteArrayOrdinalMap[] maps, ByteDataArray scratch, int hash) {
@@ -196,9 +199,9 @@ public abstract class HollowTypeWriteState {
         int preferredGlobal;
         // Special handling for potential schema change -- use the restored schema so that the same records can be
         // properly found from the restoreMaps, even if some new fields get added.
-        if(restoredSchema instanceof HollowObjectSchema) {
-            ((HollowObjectWriteRecord)rec).writeDataTo(scratch, (HollowObjectSchema)restoredSchema);
-        } else if(rec instanceof HollowHashableWriteRecord) {
+        if (restoredSchema instanceof HollowObjectSchema) {
+            ((HollowObjectWriteRecord) rec).writeDataTo(scratch, (HollowObjectSchema) restoredSchema);
+        } else if (rec instanceof HollowHashableWriteRecord) {
             ((HollowHashableWriteRecord) rec).writeDataTo(scratch, IGNORED_HASHES);
         } else {
             rec.writeDataTo(scratch);
@@ -206,7 +209,7 @@ public abstract class HollowTypeWriteState {
         preferredGlobal = searchAllMaps(restoredMaps, scratch, HashCodes.hashCode(scratch));
 
         // Re-serialize with current schema if it could differ from the restored format
-        if(restoredSchema instanceof HollowObjectSchema || rec instanceof HollowHashableWriteRecord) {
+        if (restoredSchema instanceof HollowObjectSchema || rec instanceof HollowHashableWriteRecord) {
             scratch.reset();
             rec.writeDataTo(scratch);
         }
@@ -223,11 +226,11 @@ public abstract class HollowTypeWriteState {
     private int assignToPreferredMap(ByteDataArray scratch, int preferredGlobal) {
         int hash = HashCodes.hashCode(scratch);
         int mapIndex = preferredGlobal != -1
-            ? (preferredGlobal & ordinalMapIndexMask)
-            : (hash & ordinalMapIndexMask);
+                ? (preferredGlobal & ordinalMapIndexMask)
+                : (hash & ordinalMapIndexMask);
         int preferredLocal = preferredGlobal != -1
-            ? (preferredGlobal >>> ordinalMapIndexBits)
-            : -1;
+                ? (preferredGlobal >>> ordinalMapIndexBits)
+                : -1;
         int newLocal = ordinalMaps[mapIndex].getOrAssignOrdinal(scratch, hash, preferredLocal);
         return (newLocal << ordinalMapIndexBits) | mapIndex;
     }
@@ -237,7 +240,7 @@ public abstract class HollowTypeWriteState {
      */
     public void resetToLastPrepareForNextCycle() {
         numShards = resetToLastNumShards;
-        if(restoredReadState == null) {
+        if (restoredReadState == null) {
             currentCyclePopulated.clearAll();
             for (int i = 0; i < ordinalMapNum; i++) {
                 ordinalMaps[i].compact(previousCyclePopulated, numShards, stateEngine.isFocusHoleFillInFewestShards(), i, ordinalMapIndexBits);
@@ -261,53 +264,53 @@ public abstract class HollowTypeWriteState {
     }
 
     public void addAllObjectsFromPreviousCycle() {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
         currentCyclePopulated = ThreadSafeBitSet.orAll(previousCyclePopulated, currentCyclePopulated);
     }
 
     public void addOrdinalFromPreviousCycle(int ordinal) {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
-        if(!previousCyclePopulated.get(ordinal))
+        if (!previousCyclePopulated.get(ordinal))
             throw new IllegalArgumentException("Ordinal " + ordinal + " was not present in the previous cycle");
 
         currentCyclePopulated.set(ordinal);
     }
 
     public void removeOrdinalFromThisCycle(int ordinalToRemove) {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
         currentCyclePopulated.clear(ordinalToRemove);
     }
 
     public void removeAllOrdinalsFromThisCycle() {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
         currentCyclePopulated.clearAll();
     }
-    
+
     /**
-     * Put an object in this state with a specific ordinal, and update the currentCyclePopulated bitset.  
-     * 
+     * Put an object in this state with a specific ordinal, and update the currentCyclePopulated bitset.
+     * <p>
      * WARNING: This method is not thread safe.
      * WARNING: This method may result in duplicate records getting added into the state engine.  Do not add
      * records using this method which have already been added to this write state in the current cycle.
-     * WARNING: This method will not automatically update the ByteArrayOrdinalMap's free ordinals.  This will corrupt 
+     * WARNING: This method will not automatically update the ByteArrayOrdinalMap's free ordinals.  This will corrupt
      * the state unless all remapped ordinals are *also* removed from the free ordinal list using recalculateFreeOrdinals()
      * after all calls to mapOrdinal() are complete.
      *
-     * @param rec the record
-     * @param newOrdinal the new ordinal
+     * @param rec               the record
+     * @param newOrdinal        the new ordinal
      * @param markPreviousCycle true if the previous populated cycle should be updated
-     * @param markCurrentCycle true if the current populated cycle should be updated
+     * @param markCurrentCycle  true if the current populated cycle should be updated
      */
     public void mapOrdinal(HollowWriteRecord rec, int newOrdinal, boolean markPreviousCycle, boolean markCurrentCycle) {
-        if(!ordinalMaps[0].isReadyForAddingObjects())
+        if (!ordinalMaps[0].isReadyForAddingObjects())
             throw new RuntimeException("The HollowWriteStateEngine is not ready to add more Objects.  Did you remember to call stateEngine.prepareForNextCycle()?");
 
         ByteDataArray scratch = scratch();
@@ -318,13 +321,13 @@ public abstract class HollowTypeWriteState {
         int localOrdinal = newOrdinal >>> ordinalMapIndexBits;
 
         ordinalMaps[mapIndex].put(scratch, localOrdinal);
-        if(markPreviousCycle)
+        if (markPreviousCycle)
             previousCyclePopulated.set(newOrdinal);
-        if(markCurrentCycle)
+        if (markCurrentCycle)
             currentCyclePopulated.set(newOrdinal);
         scratch.reset();
     }
-    
+
     /**
      * Correct the free ordinal list after using mapOrdinal()
      */
@@ -341,11 +344,11 @@ public abstract class HollowTypeWriteState {
     public ThreadSafeBitSet getPreviousCyclePopulatedBitSet() {
         return previousCyclePopulated;
     }
-    
+
     public HollowSchema getSchema() {
         return schema;
     }
-    
+
     public int getOrdinalMapIndexBits() {
         return ordinalMapIndexBits;
     }
@@ -363,10 +366,10 @@ public abstract class HollowTypeWriteState {
     }
 
     public void setNumShards(int numShards) {
-        if(this.numShards == -1) {
+        if (this.numShards == -1) {
             this.numShards = numShards;
             this.resetToLastNumShards = numShards;
-        } else if(this.numShards != numShards) {
+        } else if (this.numShards != numShards) {
             throw new IllegalStateException("The number of shards for type " + schema.getName() + " is already fixed to " + this.numShards + ".  Cannot reset to " + numShards + ".");
         }
     }
@@ -380,7 +383,7 @@ public abstract class HollowTypeWriteState {
 
     /**
      * Called to perform a state transition.<p>
-     *
+     * <p>
      * Precondition: We are writing the previously added objects to a FastBlob.<br>
      * Postcondition: We are ready to add objects to this state engine for the next server cycle.
      */
@@ -411,7 +414,7 @@ public abstract class HollowTypeWriteState {
     public void prepareForWrite(boolean canReshard) {
         /// write all of the unused objects to the current ordinalMap, without updating the current cycle bitset,
         /// this way we can do a reverse delta.
-        if(isRestored() && !wroteData) {
+        if (isRestored() && !wroteData) {
             HollowRecordCopier copier = HollowRecordCopier.createCopier(restoredReadState, schema);
 
             // Process unused ordinals for each map
@@ -420,7 +423,7 @@ public abstract class HollowTypeWriteState {
                 if (unusedPreviousOrdinals != null) {
                     int localOrdinal = unusedPreviousOrdinals.nextSetBit(0);
 
-                    while(localOrdinal != -1) {
+                    while (localOrdinal != -1) {
                         // Convert local ordinal to global interleaved ordinal
                         int globalOrdinal = (localOrdinal << ordinalMapIndexBits) | mapIdx;
                         restoreOrdinal(globalOrdinal, copier, ordinalMaps[mapIdx], UNMIXED_HASHES);
@@ -443,13 +446,13 @@ public abstract class HollowTypeWriteState {
             return true;
         }
         if (numShards != revNumShards // see {@code testChangingNumShardsWithoutChangesInPopulatedOrdinals}
-            && revNumShards != 0) {
+                && revNumShards != 0) {
             return true;
         }
         return false;
 
     }
-    
+
     public boolean isRestored() {
         // Check if any map has unused previous ordinals
         for (int i = 0; i < ordinalMapNum; i++) {
@@ -487,15 +490,15 @@ public abstract class HollowTypeWriteState {
     public abstract void writeCalculatedDelta(DataOutputStream os, boolean isReverse, int[] maxShardOrdinal) throws IOException;
 
     protected void restoreFrom(HollowTypeReadState readState) {
-        if(previousCyclePopulated.cardinality() != 0 || currentCyclePopulated.cardinality() != 0)
+        if (previousCyclePopulated.cardinality() != 0 || currentCyclePopulated.cardinality() != 0)
             throw new IllegalStateException("Attempting to restore into a non-empty state (type " + schema.getName() + ")");
 
         PopulatedOrdinalListener listener = readState.getListener(PopulatedOrdinalListener.class);
         BitSet populatedOrdinals = listener.getPopulatedOrdinals();
 
         restoredReadState = readState;
-        if(schema instanceof HollowObjectSchema)
-            restoredSchema = ((HollowObjectSchema)schema).findCommonSchema((HollowObjectSchema)readState.getSchema());
+        if (schema instanceof HollowObjectSchema)
+            restoredSchema = ((HollowObjectSchema) schema).findCommonSchema((HollowObjectSchema) readState.getSchema());
         else
             restoredSchema = readState.getSchema();
         HollowRecordCopier copier = HollowRecordCopier.createCopier(restoredReadState, restoredSchema);
@@ -510,7 +513,7 @@ public abstract class HollowTypeWriteState {
 
         // Restore ordinals to appropriate maps
         int globalOrdinal = populatedOrdinals.nextSetBit(0);
-        while(globalOrdinal != -1) {
+        while (globalOrdinal != -1) {
             previousCyclePopulated.set(globalOrdinal);
 
             // Decode which map this ordinal belongs to
@@ -522,7 +525,7 @@ public abstract class HollowTypeWriteState {
 
         // Resize the ordinal maps to avoid resizing when populating
         for (int i = 0; i < ordinalMapNum; i++) {
-            ordinalMaps[i].resize(size  >>> ordinalMapIndexBits);
+            ordinalMaps[i].resize(size >>> ordinalMapIndexBits);
 
             // Create a bitset with only the ordinals for this map
             BitSet mapSpecificOrdinals = new BitSet();
@@ -538,17 +541,17 @@ public abstract class HollowTypeWriteState {
     /**
      * Restore an ordinal from the read state into a destination map.
      *
-     * @param globalOrdinal the global ordinal to restore
-     * @param copier the record copier
+     * @param globalOrdinal  the global ordinal to restore
+     * @param copier         the record copier
      * @param destinationMap the destination ByteArrayOrdinalMap
-     * @param hashBehavior the hash behavior for hashable records
+     * @param hashBehavior   the hash behavior for hashable records
      */
     protected void restoreOrdinal(int globalOrdinal, HollowRecordCopier copier, ByteArrayOrdinalMap destinationMap, HashBehavior hashBehavior) {
         HollowWriteRecord rec = copier.copy(globalOrdinal);
 
         ByteDataArray scratch = scratch();
-        if(rec instanceof HollowHashableWriteRecord)
-            ((HollowHashableWriteRecord)rec).writeDataTo(scratch, hashBehavior);
+        if (rec instanceof HollowHashableWriteRecord)
+            ((HollowHashableWriteRecord) rec).writeDataTo(scratch, hashBehavior);
         else
             rec.writeDataTo(scratch);
 
@@ -560,6 +563,7 @@ public abstract class HollowTypeWriteState {
 
     /**
      * Get the pointer to the data for a given ordinal by routing to the correct ordinal map.
+     *
      * @param ordinal the global ordinal
      * @return the pointer to the data
      */
@@ -571,6 +575,7 @@ public abstract class HollowTypeWriteState {
 
     /**
      * Get the SegmentedByteArray for a given ordinal by routing to the correct ordinal map.
+     *
      * @param ordinal the global ordinal across ordinalMaps
      * @return the SegmentedByteArray containing the serialized data
      */
@@ -582,21 +587,22 @@ public abstract class HollowTypeWriteState {
     /**
      * Get or create a scratch byte array.  Each thread will need its own array, so these
      * are referenced via a ThreadLocal variable.
+     *
      * @return the scratch byte array
      */
     protected ByteDataArray scratch() {
         ByteDataArray scratch = serializedScratchSpace.get();
-        if(scratch == null) {
+        if (scratch == null) {
             scratch = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
             serializedScratchSpace.set(scratch);
         }
         return scratch;
     }
-    
+
     void setStateEngine(HollowWriteStateEngine writeEngine) {
         this.stateEngine = writeEngine;
     }
-    
+
     public HollowWriteStateEngine getStateEngine() {
         return stateEngine;
     }
@@ -604,7 +610,7 @@ public abstract class HollowTypeWriteState {
     protected static int[] calcMaxShardOrdinal(int maxOrdinal, int numShards) {
         int[] maxShardOrdinal = new int[numShards];
         int minRecordLocationsPerShard = (maxOrdinal + 1) / numShards;
-        for(int i=0;i<numShards;i++)
+        for (int i = 0; i < numShards; i++)
             maxShardOrdinal[i] = (i < ((maxOrdinal + 1) & (numShards - 1))) ? minRecordLocationsPerShard : minRecordLocationsPerShard - 1;
         return maxShardOrdinal;
     }
@@ -614,8 +620,8 @@ public abstract class HollowTypeWriteState {
         if (isAllowed) {
             if (isNumShardsPinned()) {
                 LOG.warning(String.format("The num shards for type %s is pinned (likely using the @HollowShardLargeType annotation " +
-                        "in the data model) but this producer is also configured for dynamically adjusting the num shards based on " +
-                        "data size during the course of the delta chain, so the pin for num shards will not be honored and it can be dropped",
+                                "in the data model) but this producer is also configured for dynamically adjusting the num shards based on " +
+                                "data size during the course of the delta chain, so the pin for num shards will not be honored and it can be dropped",
                         schema.getName()));
             }
         }
@@ -623,7 +629,7 @@ public abstract class HollowTypeWriteState {
     }
 
     public void gatherShardingStats(int maxOrdinal, boolean canReshard) {
-        if(numShards == -1) {
+        if (numShards == -1) {
             numShards = typeStateNumShards(maxOrdinal);
             revNumShards = numShards;
         } else {

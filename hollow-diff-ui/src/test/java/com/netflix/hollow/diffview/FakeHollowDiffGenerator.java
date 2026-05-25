@@ -36,6 +36,7 @@ import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
@@ -91,17 +92,17 @@ public class FakeHollowDiffGenerator {
                         c(1003, true)
                 ),
                 dSet(
-                        d(1.001f, 1.00001d, new byte[]{ 1, 1 }),
-                        d(1.002f, 1.00002d, new byte[]{ 1, 2 })
+                        d(1.001f, 1.00001d, new byte[]{1, 1}),
+                        d(1.002f, 1.00002d, new byte[]{1, 2})
                 ),
                 map(
                         entry(
                                 c(1001, true),
-                                d(1.001f, 1.00001d, new byte[]{ 1, 1 })
+                                d(1.001f, 1.00001d, new byte[]{1, 1})
                         ),
                         entry(
                                 c(1002, true),
-                                d(1.002f, 1.00002d, new byte[]{ 1, 2 })
+                                d(1.002f, 1.00002d, new byte[]{1, 2})
                         )
                 ));
 
@@ -113,17 +114,17 @@ public class FakeHollowDiffGenerator {
                         c(1003, false)  // now false instead of true
                 ),
                 dSet(
-                        d(1.001f, 1.00001d, new byte[]{ 1, 9 }), /// 9 instead of 1
-                        d(1.002f, 1.00002d, new byte[]{ 1, 2 })
+                        d(1.001f, 1.00001d, new byte[]{1, 9}), /// 9 instead of 1
+                        d(1.002f, 1.00002d, new byte[]{1, 2})
                 ),
                 map(
                         entry(
                                 c(1001, true),
-                                d(1.001f, 1.00001d, new byte[]{ 1, 9 }) /// 9 instead of 1
+                                d(1.001f, 1.00001d, new byte[]{1, 9}) /// 9 instead of 1
                         ),
                         entry(
                                 c(1002, true),
-                                d(1.002f, 1.00002d, new byte[]{ 1, 2 })
+                                d(1.002f, 1.00002d, new byte[]{1, 2})
                         )
                 ));
 
@@ -136,17 +137,17 @@ public class FakeHollowDiffGenerator {
                         c(2003, true)
                 ),
                 dSet(
-                        d(2.001f, 2.00001d, new byte[]{ 2, 1 }),
-                        d(2.002f, 2.00002d, new byte[]{ 2, 2 })
+                        d(2.001f, 2.00001d, new byte[]{2, 1}),
+                        d(2.002f, 2.00002d, new byte[]{2, 2})
                 ),
                 map(
                         entry(
                                 c(2001, true),
-                                d(2.001f, 2.00001d, new byte[]{ 2, 1 })
+                                d(2.001f, 2.00001d, new byte[]{2, 1})
                         ),
                         entry(
                                 c(2002, true),
-                                d(2.002f, 2.00002d, new byte[]{ 2, 2 })
+                                d(2.002f, 2.00002d, new byte[]{2, 2})
                         )
                 ));
 
@@ -158,17 +159,17 @@ public class FakeHollowDiffGenerator {
                         c(2003, true)
                 ),
                 dSet(
-                        d(2.001f, 2.00001d, new byte[]{ 2, 7 }), /// 7 instead of 1
-                        d(2.002f, 2.00002d, new byte[]{ 2, 2 })
+                        d(2.001f, 2.00001d, new byte[]{2, 7}), /// 7 instead of 1
+                        d(2.002f, 2.00002d, new byte[]{2, 2})
                 ),
                 map(
                         entry(
                                 c(2001, true),
-                                d(2.001f, 2.00001d, new byte[]{ 2, 7 }) /// 7 instead of 1
+                                d(2.001f, 2.00001d, new byte[]{2, 7}) /// 7 instead of 1
                         ),
                         entry(
                                 c(2002, true),
-                                d(2.002f, 2.00002d, new byte[]{ 2, 2 })
+                                d(2.002f, 2.00002d, new byte[]{2, 2})
                         )
                 ));
 
@@ -226,10 +227,10 @@ public class FakeHollowDiffGenerator {
     }
 
     private int addRec(HollowWriteStateEngine stateEngine,
-                            String a1, int b1,
-                            TypeCRec[] typeCs,
-                            TypeDRec[] typeDs,
-                            MapEntry[] mapEntries) {
+                       String a1, int b1,
+                       TypeCRec[] typeCs,
+                       TypeDRec[] typeDs,
+                       MapEntry[] mapEntries) {
         int listOrdinal = addListRec(stateEngine, typeCs);
         int setOrdinal = addSetRec(stateEngine, typeDs);
         int bOrdinal = addBRec(stateEngine, b1, listOrdinal, setOrdinal);
@@ -247,7 +248,7 @@ public class FakeHollowDiffGenerator {
 
     private int addMapRec(HollowWriteStateEngine stateEngine, MapEntry[] mapEntries) {
         HollowMapWriteRecord mapRec = new HollowMapWriteRecord();
-        for(MapEntry entry : mapEntries) {
+        for (MapEntry entry : mapEntries) {
             int cOrdinal = addCRec(stateEngine, entry.key);
             int dOrdinal = addDRec(stateEngine, entry.value);
             mapRec.addEntry(cOrdinal, dOrdinal);
@@ -267,7 +268,7 @@ public class FakeHollowDiffGenerator {
 
     private int addListRec(HollowWriteStateEngine stateEngine, TypeCRec[] typeCs) {
         HollowListWriteRecord listRec = new HollowListWriteRecord();
-        for(TypeCRec typeC : typeCs) {
+        for (TypeCRec typeC : typeCs) {
             listRec.addElement(addCRec(stateEngine, typeC));
         }
         int listOrdinal = stateEngine.add(listOfTypeCSchema.getName(), listRec);
@@ -276,7 +277,7 @@ public class FakeHollowDiffGenerator {
 
     private int addSetRec(HollowWriteStateEngine stateEngine, TypeDRec[] typeDs) {
         HollowSetWriteRecord setRec = new HollowSetWriteRecord();
-        for(TypeDRec typeD : typeDs) {
+        for (TypeDRec typeD : typeDs) {
             setRec.addElement(addDRec(stateEngine, typeD));
         }
         int setOrdinal = stateEngine.add(setOfTypeDSchema.getName(), setRec);

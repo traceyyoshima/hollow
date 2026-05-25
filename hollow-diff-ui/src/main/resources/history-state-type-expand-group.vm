@@ -12,35 +12,40 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
 #if($expandedNode.hasSubGroups())
-	<ul>
-		#foreach($changeGroup in $expandedNode.getSubGroups())
-			<li>
-				<a href="javascript:expandGroup('$changeGroup.getHierarchicalFieldName()')">$changeGroup.getGroupName() ($changeGroup.getDiffCount())</a>
-				<div id="$changeGroup.getHierarchicalFieldName()"></div>
-			</li>
-		#end
-	</ul>
+<ul>
+    #foreach($changeGroup in $expandedNode.getSubGroups())
+        <li>
+            <a href="javascript:expandGroup('$changeGroup.getHierarchicalFieldName()')">$changeGroup.getGroupName()
+                ($changeGroup.getDiffCount())</a>
+            <div id="$changeGroup.getHierarchicalFieldName()"></div>
+        </li>
+    #end
+</ul>
 #else
     #set( $count = 0 )
-    <table width="100%">
-        #foreach($recordDiff in $expandedNode.getRecordDiffs())
-            #if($count == 5000)
-                <tr><td colspan="5" align="center"><b>(TRUNCATED AFTER 5000 RECORDS)</b></td></tr>
-                #break
-            #elseif($count % 5 == 0)
-                <tr>
-            #end
-            <td><a href="$basePath/historicalObject?version=$version&type=$type&keyOrdinal=$recordDiff.getKeyOrdinal()">$recordDiff.getIdentifierString()</a></td>
-            #set($count = $count + 1)
-            #if($count % 5 == 0)
+<table width="100%">
+    #foreach($recordDiff in $expandedNode.getRecordDiffs())
+        #if($count == 5000)
+            <tr>
+                <td colspan="5" align="center"><b>(TRUNCATED AFTER 5000 RECORDS)</b></td>
             </tr>
-            #end
+            #break
+        #elseif($count % 5 == 0)
+        <tr>
         #end
-        #if($count % 5 != 0)
-            </tr>
+        <td>
+            <a href="$basePath/historicalObject?version=$version&type=$type&keyOrdinal=$recordDiff.getKeyOrdinal()">$recordDiff.getIdentifierString()</a>
+        </td>
+        #set($count = $count + 1)
+        #if($count % 5 == 0)
+        </tr>
         #end
-    </table>
+    #end
+    #if($count % 5 != 0)
+        </tr>
+    #end
+</table>
 #end

@@ -18,6 +18,7 @@ package com.netflix.hollow.api.codegen.testdata;
 
 import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,11 +26,11 @@ import java.util.List;
 import static com.netflix.hollow.api.codegen.HollowCodeGenerationUtils.includeType;
 
 class HollowTestDataAPIClassGenerator {
-    
+
     private final HollowDataset dataset;
     private final String apiClassName;
     private final String packageName;
-    
+
     public HollowTestDataAPIClassGenerator(HollowDataset dataset, String apiClassName, String packageName) {
         this.dataset = dataset;
         this.apiClassName = apiClassName;
@@ -38,17 +39,17 @@ class HollowTestDataAPIClassGenerator {
 
     public String generate() {
         StringBuilder builder = new StringBuilder();
-        
+
         builder.append("package " + packageName + ";\n\n");
-        
+
         builder.append("import com.netflix.hollow.api.testdata.HollowTestDataset;\n\n");
-        
+
         builder.append("public class " + apiClassName + " extends HollowTestDataset {\n\n");
-        
+
         List<HollowSchema> schemas = new ArrayList<>(dataset.getSchemas());
         schemas.sort(Comparator.comparing(HollowSchema::getName));
 
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             if (!includeType(schema, dataset)) {
                 continue;
             }
@@ -58,9 +59,9 @@ class HollowTestDataAPIClassGenerator {
             builder.append("        return rec;\n");
             builder.append("    }\n\n");
         }
-        
+
         builder.append("}");
-        
+
         return builder.toString();
     }
 }

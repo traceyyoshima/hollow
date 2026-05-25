@@ -5,6 +5,7 @@ import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
 import com.netflix.hollow.core.HollowBlobHeader;
 import com.netflix.hollow.core.HollowStateEngine;
 import com.netflix.hollow.core.read.engine.HollowBlobHeaderReader;
+
 import java.io.IOException;
 import java.util.function.Function;
 
@@ -69,7 +70,7 @@ public class SchemaChangeTest {
     }
 
     void testChangeHeader(HollowConsumer.BlobRetriever br,
-            long fromVersion, long toVersion, boolean present) throws IOException {
+                          long fromVersion, long toVersion, boolean present) throws IOException {
         testChangeHeader(getHeader(br, r -> r.retrieveSnapshotBlob(toVersion)), present);
 
         if (fromVersion != Long.MIN_VALUE) {
@@ -88,7 +89,7 @@ public class SchemaChangeTest {
     }
 
     HollowBlobHeader getHeader(HollowConsumer.BlobRetriever br,
-            Function<HollowConsumer.BlobRetriever, HollowConsumer.Blob> f) throws IOException {
+                               Function<HollowConsumer.BlobRetriever, HollowConsumer.Blob> f) throws IOException {
         HollowConsumer.Blob blob = f.apply(br);
         HollowBlobHeaderReader r = new HollowBlobHeaderReader();
         return r.readHeader(blob.getInputStream());

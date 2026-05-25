@@ -19,36 +19,37 @@ package com.netflix.hollow.tools.patch.delta;
 import com.netflix.hollow.core.util.IntMap;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
 import com.netflix.hollow.tools.compact.HollowCompactor;
+
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * An {@link OrdinalRemapper} used by the {@link HollowCompactor} and {@link HollowStateDeltaPatcher}.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class PartialOrdinalRemapper implements OrdinalRemapper {
-    
+
     private final Map<String, IntMap> ordinalMappings;
-    
+
     public PartialOrdinalRemapper() {
         this.ordinalMappings = new HashMap<String, IntMap>();
     }
-    
+
     public void addOrdinalRemapping(String typeName, IntMap mapping) {
         ordinalMappings.put(typeName, mapping);
     }
-    
+
     public IntMap getOrdinalRemapping(String typeName) {
         return ordinalMappings.get(typeName);
     }
-    
+
     @Override
     public int getMappedOrdinal(String type, int originalOrdinal) {
         IntMap mapping = ordinalMappings.get(type);
-        if(mapping != null) {
+        if (mapping != null) {
             int remappedOrdinal = mapping.get(originalOrdinal);
-            if(remappedOrdinal != -1)
+            if (remappedOrdinal != -1)
                 return remappedOrdinal;
         }
         return originalOrdinal;
@@ -58,7 +59,7 @@ public class PartialOrdinalRemapper implements OrdinalRemapper {
     public boolean ordinalIsMapped(String type, int originalOrdinal) {
         return true;
     }
-    
+
     @Override
     public void remapOrdinal(String type, int originalOrdinal, int mappedOrdinal) {
         throw new UnsupportedOperationException("Cannot explicitly remap an ordinal in an IntMapOrdinalRemapper");

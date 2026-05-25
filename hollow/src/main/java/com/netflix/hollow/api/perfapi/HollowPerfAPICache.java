@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.perfapi;
 
 import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
+
 import java.util.Arrays;
 import java.util.BitSet;
 
@@ -32,7 +33,7 @@ public class HollowPerfAPICache<T> {
             HollowPerfAPICache<T> previous) {
 
         this.typeAPI = typeAPI;
-        if(!typeAPI.isMissingType()) {
+        if (!typeAPI.isMissingType()) {
             PopulatedOrdinalListener listener = typeAPI.typeAccess().getTypeState()
                     .getListener(PopulatedOrdinalListener.class);
             BitSet populatedOrdinals = listener.getPopulatedOrdinals();
@@ -71,7 +72,7 @@ public class HollowPerfAPICache<T> {
         T t = (T) cachedItems[typeAPI.ordinal(ref)];
         return t;
     }
-    
+
     public Object[] getCachedItems() {
         return Arrays.copyOf(cachedItems, cachedItems.length);
     }

@@ -25,17 +25,17 @@ import com.netflix.hollow.core.read.dataaccess.HollowSetTypeDataAccess;
 import com.netflix.hollow.tools.stringifier.HollowRecordStringifier;
 
 /**
- * This is a generic handle to a SET type record. 
- * 
+ * This is a generic handle to a SET type record.
+ * <p>
  * The Generic Hollow Object API can be used to programmatically inspect a dataset (referenced by a {@link HollowDataAccess})
- * without a custom-generated API. 
+ * without a custom-generated API.
  */
 public class GenericHollowSet extends HollowSet<HollowRecord> {
 
     public GenericHollowSet(HollowDataAccess dataAccess, String type, int ordinal) {
-        this((HollowSetTypeDataAccess)dataAccess.getTypeDataAccess(type, ordinal), ordinal);
+        this((HollowSetTypeDataAccess) dataAccess.getTypeDataAccess(type, ordinal), ordinal);
     }
-    
+
     public GenericHollowSet(HollowSetTypeDataAccess dataAccess, int ordinal) {
         this(new HollowSetLookupDelegate<HollowRecord>(dataAccess), ordinal);
     }
@@ -43,23 +43,23 @@ public class GenericHollowSet extends HollowSet<HollowRecord> {
     public GenericHollowSet(HollowSetDelegate<HollowRecord> delegate, int ordinal) {
         super(delegate, ordinal);
     }
-    
+
     public Iterable<GenericHollowObject> objects() {
         return new GenericHollowIterable<GenericHollowObject>(this);
     }
-    
+
     public Iterable<GenericHollowList> lists() {
         return new GenericHollowIterable<GenericHollowList>(this);
     }
-    
+
     public Iterable<GenericHollowSet> sets() {
         return new GenericHollowIterable<GenericHollowSet>(this);
     }
-    
+
     public Iterable<GenericHollowMap> maps() {
         return new GenericHollowIterable<GenericHollowMap>(this);
     }
-    
+
     @Override
     public HollowRecord instantiateElement(int elementOrdinal) {
         return GenericHollowRecordHelper.instantiate(getTypeDataAccess().getDataAccess(), getSchema().getElementType(), elementOrdinal);

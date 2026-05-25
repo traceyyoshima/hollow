@@ -22,7 +22,7 @@ import com.netflix.hollow.core.memory.encoding.GapEncodedVariableLengthIntegerRe
 /**
  * This class contains the logic for applying a delta to a current LIST type state
  * to produce the next LIST type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 class HollowListDeltaApplicator {
@@ -61,12 +61,12 @@ class HollowListDeltaApplicator {
         target.bitsPerListPointer = delta.bitsPerListPointer;
         target.bitsPerElement = delta.bitsPerElement;
 
-        target.listPointerData = new FixedLengthElementArray(target.memoryRecycler, ((long)target.maxOrdinal + 1) * target.bitsPerListPointer);
+        target.listPointerData = new FixedLengthElementArray(target.memoryRecycler, ((long) target.maxOrdinal + 1) * target.bitsPerListPointer);
         target.elementData = new FixedLengthElementArray(target.memoryRecycler, target.totalNumberOfElements * target.bitsPerElement);
 
-        if(target.bitsPerListPointer == from.bitsPerListPointer
+        if (target.bitsPerListPointer == from.bitsPerListPointer
                 && target.bitsPerElement == from.bitsPerElement)
-                    fastDelta();
+            fastDelta();
         else
             slowDelta();
 
@@ -75,7 +75,7 @@ class HollowListDeltaApplicator {
     }
 
     private void slowDelta() {
-        for(int i=0;i<=target.maxOrdinal;i++) {
+        for (int i = 0; i <= target.maxOrdinal; i++) {
             mergeOrdinal(i);
         }
     }
@@ -84,14 +84,14 @@ class HollowListDeltaApplicator {
         int i = 0;
         int bulkCopyEndOrdinal = Math.min(from.maxOrdinal, target.maxOrdinal);
 
-        while(i <= target.maxOrdinal) {
+        while (i <= target.maxOrdinal) {
             int nextElementDiff = Math.min(additionsReader.nextElement(), removalsReader.nextElement());
 
-            if(nextElementDiff == i || i > bulkCopyEndOrdinal) {
+            if (nextElementDiff == i || i > bulkCopyEndOrdinal) {
                 mergeOrdinal(i++);
             } else {
                 int recordsToCopy = nextElementDiff - i;
-                if(nextElementDiff > bulkCopyEndOrdinal)
+                if (nextElementDiff > bulkCopyEndOrdinal)
                     recordsToCopy = bulkCopyEndOrdinal - i + 1;
 
                 fastCopyRecords(recordsToCopy);
@@ -102,7 +102,7 @@ class HollowListDeltaApplicator {
     }
 
     private void fastCopyRecords(int recordsToCopy) {
-        long listPointerBitsToCopy = (long)recordsToCopy * target.bitsPerListPointer;
+        long listPointerBitsToCopy = (long) recordsToCopy * target.bitsPerListPointer;
         long eachListPointerDifference = currentWriteStartElement - currentFromStateStartElement;
 
         target.listPointerData.copyBits(from.listPointerData, currentFromStateCopyStartBit, currentWriteStartBit, listPointerBitsToCopy);
@@ -125,14 +125,14 @@ class HollowListDeltaApplicator {
         boolean addFromDelta = additionsReader.nextElement() == i;
         boolean removeData = removalsReader.nextElement() == i;
 
-        if(addFromDelta) {
+        if (addFromDelta) {
             addFromDelta(additionsReader);
         }
 
-        if(i <= from.maxOrdinal) {
+        if (i <= from.maxOrdinal) {
             long fromDataEndElement = from.listPointerData.getElementValue(currentFromStateCopyStartBit, from.bitsPerListPointer);
-            if(!removeData) {
-                for(long elementIdx=currentFromStateStartElement; elementIdx<fromDataEndElement; elementIdx++) {
+            if (!removeData) {
+                for (long elementIdx = currentFromStateStartElement; elementIdx < fromDataEndElement; elementIdx++) {
                     long elementOrdinal = from.elementData.getElementValue(elementIdx * from.bitsPerElement, from.bitsPerElement);
                     target.elementData.setElementValue(currentWriteStartElement * target.bitsPerElement, target.bitsPerElement, elementOrdinal);
                     currentWriteStartElement++;
@@ -152,7 +152,7 @@ class HollowListDeltaApplicator {
 
     private void addFromDelta(GapEncodedVariableLengthIntegerReader additionsReader) {
         long deltaDataEndElement = delta.listPointerData.getElementValue(currentDeltaCopyStartBit, delta.bitsPerListPointer);
-        for(long elementIdx=currentDeltaStartElement; elementIdx<deltaDataEndElement; elementIdx++) {
+        for (long elementIdx = currentDeltaStartElement; elementIdx < deltaDataEndElement; elementIdx++) {
             long elementOrdinal = delta.elementData.getElementValue(elementIdx * delta.bitsPerElement, delta.bitsPerElement);
             target.elementData.setElementValue(currentWriteStartElement * target.bitsPerElement, target.bitsPerElement, elementOrdinal);
             currentWriteStartElement++;

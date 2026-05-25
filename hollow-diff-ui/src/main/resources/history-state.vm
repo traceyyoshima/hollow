@@ -12,25 +12,31 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
 <b>State: $currentStateVersion</b><p/>
 #if($prevStateVersion != -1)
-	<a href="$basePath/state?version=$prevStateVersion">&lt; prev version</a>
+<a href="$basePath/state?version=$prevStateVersion">&lt; prev version</a>
 #end
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 #if($nextStateVersion != -1)
-	<a href="$basePath/state?version=$nextStateVersion">&gt; next version</a>
+<a href="$basePath/state?version=$nextStateVersion">&gt; next version</a>
 #end
 <table border="1">
     #foreach($summary in $typeChanges)
         <tr>
-        	<td><a href="$basePath/statetype?version=$summary.getVersion()&type=$summary.getTypeName()">$summary.getTypeName()</a></td>
-        	<td>
-                <table width="100%"><tr>
-                    <td align="left">$summary.getTotalChanges()</td>
-                    <td align="right">(&#916: $summary.getModifications(), +: $summary.getAdditions(), -: $summary.getRemovals())</td>
-                </tr></table>
+            <td>
+                <a href="$basePath/statetype?version=$summary.getVersion()&type=$summary.getTypeName()">$summary.getTypeName()</a>
+            </td>
+            <td>
+                <table width="100%">
+                    <tr>
+                        <td align="left">$summary.getTotalChanges()</td>
+                        <td align="right">(&#916: $summary.getModifications(), +: $summary.getAdditions(),
+                            -: $summary.getRemovals())
+                        </td>
+                    </tr>
+                </table>
             </td>
         </tr>
     #end

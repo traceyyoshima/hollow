@@ -22,6 +22,7 @@ import static com.netflix.hollow.core.write.HollowHashableWriteRecord.HashBehavi
 import com.netflix.hollow.core.memory.ByteDataArray;
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.memory.encoding.VarInt;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -33,7 +34,7 @@ public class HollowMapWriteRecord implements HollowHashableWriteRecord {
         public int compare(HollowMapEntry o1, HollowMapEntry o2) {
             int res = o1.getKeyOrdinal() - o2.getKeyOrdinal();
             if (res == 0) {
-                res =  o1.getValueOrdinal() - o2.getValueOrdinal();
+                res = o1.getValueOrdinal() - o2.getValueOrdinal();
             }
             return res;
         }
@@ -45,7 +46,7 @@ public class HollowMapWriteRecord implements HollowHashableWriteRecord {
     public HollowMapWriteRecord() {
         this(HashBehavior.MIXED_HASHES);
     }
-    
+
     public HollowMapWriteRecord(HashBehavior defaultHashBehavior) {
         this.entryList = new ArrayList<HollowMapEntry>();
         this.defaultHashBehavior = defaultHashBehavior;
@@ -75,15 +76,15 @@ public class HollowMapWriteRecord implements HollowHashableWriteRecord {
 
         int previousKeyOrdinal = 0;
 
-        for(int i=0;i<entryList.size();i++) {
+        for (int i = 0; i < entryList.size(); i++) {
             HollowMapEntry entry = entryList.get(i);
 
             VarInt.writeVInt(buf, entry.getKeyOrdinal() - previousKeyOrdinal);
             VarInt.writeVInt(buf, entry.getValueOrdinal());
 
-            if(hashBehavior != IGNORED_HASHES) {
+            if (hashBehavior != IGNORED_HASHES) {
                 int hashCode = entry.getHashCode();
-                if(hashBehavior == MIXED_HASHES)
+                if (hashBehavior == MIXED_HASHES)
                     hashCode = HashCodes.hashInt(hashCode);
                 int bucketToHashTo = hashCode & bucketMask;
                 VarInt.writeVInt(buf, bucketToHashTo);

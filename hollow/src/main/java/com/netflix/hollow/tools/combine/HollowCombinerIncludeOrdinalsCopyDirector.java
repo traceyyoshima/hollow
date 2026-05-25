@@ -17,13 +17,14 @@
 package com.netflix.hollow.tools.combine;
 
 import com.netflix.hollow.core.read.engine.HollowTypeReadState;
+
 import java.util.BitSet;
 import java.util.Map;
 
 /**
  * An implementation of {@link HollowCombinerCopyDirector} which specifies the ordinals to <i>include</i> in the
  * copy operation for a single state engine.
- * 
+ *
  * @author dkoszewnik
  *
  */
@@ -39,7 +40,7 @@ public class HollowCombinerIncludeOrdinalsCopyDirector implements HollowCombiner
     public boolean shouldCopy(HollowTypeReadState typeState, int ordinal) {
         BitSet typeIncludedOrdinals = includedOrdinals.get(typeState.getSchema().getName());
 
-        if(typeIncludedOrdinals == null)
+        if (typeIncludedOrdinals == null)
             return false;
 
         return typeIncludedOrdinals.get(ordinal);

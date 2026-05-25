@@ -17,6 +17,7 @@
 package com.netflix.hollow.diffview;
 
 import com.netflix.hollow.diffview.HollowDiffViewRow.Action;
+
 import java.io.IOException;
 import java.io.StringWriter;
 
@@ -30,20 +31,20 @@ public class HollowDiffHtmlKickstarter {
     }
 
     public String initialHtmlRows(HollowObjectView objectView) {
-        
+
         String diffViewOutput = null;
         try {
             StringWriter writer = new StringWriter();
             DiffViewOutputGenerator.buildChildRowDisplayData(objectView.getRootRow(), writer);
             diffViewOutput = writer.toString();
-        } catch(IOException unexpected) {
+        } catch (IOException unexpected) {
             throw new RuntimeException(unexpected);
         }
 
         StringBuilder initialHtml = new StringBuilder();
         StringTokenizer tokenizer = new StringTokenizer(diffViewOutput);
 
-        while(tokenizer.hasMoreTokens()) {
+        while (tokenizer.hasMoreTokens()) {
             String rowPath = tokenizer.nextToken();
             Action action = Action.valueOf(tokenizer.nextToken());
             String origFromIndexValue = tokenizer.nextToken();
@@ -56,43 +57,43 @@ public class HollowDiffHtmlKickstarter {
 
             initialHtml.append("<tr id=\"r").append(rowPath).append("\"");
 
-            if(action == Action.PARTIAL_UNCOLLAPSE || action == Action.UNCOLLAPSE) {
+            if (action == Action.PARTIAL_UNCOLLAPSE || action == Action.UNCOLLAPSE) {
                 initialHtml.append(" onclick=\"uncollapseRow('" + rowPath + "')\"");
-            } else if(action == Action.COLLAPSE) {
+            } else if (action == Action.COLLAPSE) {
                 initialHtml.append(" onclick=\"collapseRow('" + rowPath + "')\"");
             }
 
             initialHtml.append(">");
 
-            if(action == Action.PARTIAL_UNCOLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/partial_expand.png\"/>").append("</td>");
-            } else if(action == Action.UNCOLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/expand.png\"/>").append("</td>");
-            } else if(action == Action.COLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/collapse.png\"/>").append("</td>");
+            if (action == Action.PARTIAL_UNCOLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/partial_expand.png\"/>").append("</td>");
+            } else if (action == Action.UNCOLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/expand.png\"/>").append("</td>");
+            } else if (action == Action.COLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/collapse.png\"/>").append("</td>");
             } else {
                 initialHtml.append("<td class=\"margin\"/>");
             }
 
 
-            if(!"".equals(origFromIndexValue))
+            if (!"".equals(origFromIndexValue))
                 initialHtml.append("<td class=\"margin\">").append(origFromIndexValue).append("</td>");
             else
                 initialHtml.append("<td class=\"margin\"/>");
 
             initialHtml.append("<td class=\"").append(fromCellClassname).append("\">").append(fromCellContent).append("</td>");
 
-            if(action == Action.PARTIAL_UNCOLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/partial_expand.png\"/>").append("</td>");
-            } else if(action == Action.UNCOLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/expand.png\"/>").append("</td>");
-            } else if(action == Action.COLLAPSE) {
-                initialHtml.append("<td class=\"margin\">").append("<img src=\""+baseURL+"/resource/collapse.png\"/>").append("</td>");
+            if (action == Action.PARTIAL_UNCOLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/partial_expand.png\"/>").append("</td>");
+            } else if (action == Action.UNCOLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/expand.png\"/>").append("</td>");
+            } else if (action == Action.COLLAPSE) {
+                initialHtml.append("<td class=\"margin\">").append("<img src=\"" + baseURL + "/resource/collapse.png\"/>").append("</td>");
             } else {
                 initialHtml.append("<td class=\"margin\"/>");
             }
 
-            if(!"".equals(origToIndexValue))
+            if (!"".equals(origToIndexValue))
                 initialHtml.append("<td class=\"margin\">").append(origToIndexValue).append("</td>");
             else
                 initialHtml.append("<td class=\"margin\"/>");
@@ -116,9 +117,9 @@ public class HollowDiffHtmlKickstarter {
             int endIdx = str.indexOf('|', cursor);
             String token;
 
-            if(endIdx != -1) {
+            if (endIdx != -1) {
                 token = str.substring(cursor, endIdx);
-                cursor = endIdx+1;
+                cursor = endIdx + 1;
             } else {
                 token = str.substring(cursor);
                 cursor = -1;

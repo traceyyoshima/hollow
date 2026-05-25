@@ -19,6 +19,7 @@ package com.netflix.hollow.core.memory;
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
+
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicLongArray;
@@ -48,7 +49,7 @@ public class ByteArrayOrdinalMap {
     private static final long POINTER_MASK = (1L << BITS_PER_POINTER) - 1;
     private static final long ORDINAL_MASK = (1L << BITS_PER_ORDINAL) - 1;
     private static final long MAX_BYTE_DATA_LENGTH = 1L << BITS_PER_POINTER;
-    /// A safe limit for the ordinal. Even though the ordinal value range is [0, (1<<29) - 1], the cycle should fail
+    /// A safe limit for the ordinal. Even though the ordinal value range is [0,(1<<29)-1], the cycle should fail
     /// if the ordinal value exceeds (1<<28) - 1, unless {@code ignoreSoftLimits} is overwritten to true.
     /// This limit can fend the cases where all the records are modified in the next version from exhausting the
     /// ordinal's value space and forcing a broken delta chain.
@@ -83,7 +84,7 @@ public class ByteArrayOrdinalMap {
 
     /**
      * @param ignoreSoftLimits whether to log a warning instead of
-     * throwing an exception when SOFT_ORDINAL_LIMIT is exceeded
+     *                         throwing an exception when SOFT_ORDINAL_LIMIT is exceeded
      */
     public ByteArrayOrdinalMap(boolean ignoreSoftLimits) {
         this(256, ignoreSoftLimits);
@@ -97,9 +98,9 @@ public class ByteArrayOrdinalMap {
     }
 
     /**
-     * @param size the initial capacity of the byte array ordinal map.
+     * @param size             the initial capacity of the byte array ordinal map.
      * @param ignoreSoftLimits whether to log a warning instead of
-     * throwing an exception when SOFT_ORDINAL_LIMIT is exceeded
+     *                         throwing an exception when SOFT_ORDINAL_LIMIT is exceeded
      */
     public ByteArrayOrdinalMap(int size, boolean ignoreSoftLimits) {
         size = bucketSize(size);
@@ -115,6 +116,7 @@ public class ByteArrayOrdinalMap {
 
     /**
      * Used to update ignoreSoftLimits between cycles.
+     *
      * @param ignoreSoftLimits whether to ignore ordinal threshold breach.
      */
     public void setIgnoreSoftLimits(boolean ignoreSoftLimits) {
@@ -157,8 +159,8 @@ public class ByteArrayOrdinalMap {
      * This operation is thread-safe.
      *
      * @param serializedRepresentation the sequence of bytes
-     * @param preferredOrdinal the preferred ordinal to assign, if not already assigned to
-     * another sequence of bytes and the given sequence of bytes has not previously been added
+     * @param preferredOrdinal         the preferred ordinal to assign, if not already assigned to
+     *                                 another sequence of bytes and the given sequence of bytes has not previously been added
      * @return the assigned ordinal
      */
     public int getOrAssignOrdinal(ByteDataArray serializedRepresentation, int preferredOrdinal) {
@@ -173,8 +175,8 @@ public class ByteArrayOrdinalMap {
      * This avoids re-computing the hash when it's already been calculated for routing purposes.
      *
      * @param serializedRepresentation the sequence of bytes
-     * @param hash the pre-computed hash of the serialized representation
-     * @param preferredOrdinal the preferred ordinal to assign
+     * @param hash                     the pre-computed hash of the serialized representation
+     * @param preferredOrdinal         the preferred ordinal to assign
      * @return the assigned ordinal
      */
     public int getOrAssignOrdinal(ByteDataArray serializedRepresentation, int hash, int preferredOrdinal) {
@@ -225,8 +227,8 @@ public class ByteArrayOrdinalMap {
                 if (logSoftLimitsBreach) {
                     logSoftLimitsBreach = false;
                     LOG.log(Level.INFO, String.format("Ordinal %d exceeds the soft ordinal limit of %d. " +
-                            "To enable failure for the limit breach check, refer to " +
-                            "HollowProducer.Builder.withIgnoreSoftLimits",
+                                    "To enable failure for the limit breach check, refer to " +
+                                    "HollowProducer.Builder.withIgnoreSoftLimits",
                             ordinal, SOFT_ORDINAL_LIMIT));
                 }
                 // continue silently after first log
@@ -285,7 +287,7 @@ public class ByteArrayOrdinalMap {
      * WARNING: THIS OPERATION WILL NOT UPDATE THE FreeOrdinalTracker.
      *
      * @param serializedRepresentation the serialized representation
-     * @param ordinal the ordinal
+     * @param ordinal                  the ordinal
      */
     public void put(ByteDataArray serializedRepresentation, int ordinal) {
         if (ordinal < 0 || ordinal > ORDINAL_MASK) {
@@ -382,7 +384,7 @@ public class ByteArrayOrdinalMap {
      * Public method to find the ordinal for the serializedRepresentation with its pre-computed hash.
      *
      * @param serializedRepresentation the serialized representation
-     * @param hash the pre-computed hash of the serialized representation
+     * @param hash                     the pre-computed hash of the serialized representation
      * @return the ordinal for this serialized representation, or -1 if not found
      */
     public int get(ByteDataArray serializedRepresentation, int hash) {
@@ -413,6 +415,7 @@ public class ByteArrayOrdinalMap {
     /**
      * Create an array mapping the ordinals to pointers, so that they can be easily looked up
      * when writing to blob streams.
+     *
      * @return the largest ordinal that has been assigned.
      */
     public int prepareForWrite() {
@@ -503,7 +506,7 @@ public class ByteArrayOrdinalMap {
 
         byteData.setPosition(currentCopyPointer);
 
-        if(focusHoleFillInFewestShards && numShards > 1)
+        if (focusHoleFillInFewestShards && numShards > 1)
             freeOrdinalTracker.sort(numShards, mapIndexBits, mapIdx);
         else
             freeOrdinalTracker.sort();

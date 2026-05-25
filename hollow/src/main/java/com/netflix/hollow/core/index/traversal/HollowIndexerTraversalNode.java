@@ -18,6 +18,7 @@ package com.netflix.hollow.core.index.traversal;
 
 import com.netflix.hollow.core.read.dataaccess.HollowTypeDataAccess;
 import com.netflix.hollow.core.util.IntList;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,17 +71,17 @@ abstract class HollowIndexerTraversalNode {
 
         IntList branchFieldPositions = new IntList();
 
-        if(indexedFieldPosition != -1)
+        if (indexedFieldPosition != -1)
             branchFieldPositions.add(indexedFieldPosition);
 
         int childCounter = 0;
 
-        for(Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
+        for (Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
             IntList childBranchFieldPositions = entry.getValue().setUpMultiplication();
 
             this.childFirstFieldMap[childCounter] = childBranchFieldPositions.get(0);
 
-            for(int i=0;i<childBranchFieldPositions.size();i++) {
+            for (int i = 0; i < childBranchFieldPositions.size(); i++) {
                 this.fieldChildMap[childBranchFieldPositions.get(i)] = childCounter;
                 branchFieldPositions.add(childBranchFieldPositions.get(i));
             }
@@ -92,37 +93,37 @@ abstract class HollowIndexerTraversalNode {
     }
 
     public void traverse(int ordinal) {
-        if(childFirstFieldMap.length == 0) {
+        if (childFirstFieldMap.length == 0) {
             doTraversal(ordinal);
-            if(indexedFieldPosition != -1)
+            if (indexedFieldPosition != -1)
                 fieldMatches[indexedFieldPosition].add(ordinal);
         } else {
             int childMatchSize = doTraversal(ordinal);
 
-            if(indexedFieldPosition != -1) {
-                for(int i=0;i<childMatchSize;i++)
+            if (indexedFieldPosition != -1) {
+                for (int i = 0; i < childMatchSize; i++)
                     fieldMatches[indexedFieldPosition].add(ordinal);
             }
         }
     }
 
     public void prepareMultiply() {
-        if(childFirstFieldMap.length > 0)
+        if (childFirstFieldMap.length > 0)
             this.currentMultiplyFieldMatchListPosition = fieldMatches[childFirstFieldMap[0]].size();
     }
 
     public int doMultiply() {
-        if(shouldMultiplyBranchResults) {
+        if (shouldMultiplyBranchResults) {
 
             int nextRepeatCount = 1;
-            for(int i=0;i<childrenMatchCounts.length;i++) {
+            for (int i = 0; i < childrenMatchCounts.length; i++) {
                 childrenMatchCounts[i] = fieldMatches[childFirstFieldMap[i]].size() - currentMultiplyFieldMatchListPosition;
                 childrenRepeatCounts[i] = nextRepeatCount;
                 nextRepeatCount *= childrenMatchCounts[i];
             }
 
-            if(nextRepeatCount == 0) {
-                for(int i=0;i<childrenMatchCounts.length;i++) {
+            if (nextRepeatCount == 0) {
+                for (int i = 0; i < childrenMatchCounts.length; i++) {
                     fieldMatches[childFirstFieldMap[i]].expandTo(currentMultiplyFieldMatchListPosition);
                 }
 
@@ -131,21 +132,21 @@ abstract class HollowIndexerTraversalNode {
 
             int newFieldMatchListPosition = currentMultiplyFieldMatchListPosition + nextRepeatCount;
 
-            for(int i=0;i<fieldMatches.length;i++) {
-                if(fieldChildMap[i] != -1) {
+            for (int i = 0; i < fieldMatches.length; i++) {
+                if (fieldChildMap[i] != -1) {
                     fieldMatches[i].expandTo(newFieldMatchListPosition);
 
                     int currentCopyToIdx = newFieldMatchListPosition - 1;
                     int startCopyFromIdx = currentMultiplyFieldMatchListPosition + childrenMatchCounts[fieldChildMap[i]] - 1;
                     int currentCopyFromIdx = startCopyFromIdx;
-                    while(currentCopyToIdx > currentMultiplyFieldMatchListPosition) {
-                        for(int j=0;j<childrenRepeatCounts[fieldChildMap[i]];j++) {
+                    while (currentCopyToIdx > currentMultiplyFieldMatchListPosition) {
+                        for (int j = 0; j < childrenRepeatCounts[fieldChildMap[i]]; j++) {
                             fieldMatches[i].set(currentCopyToIdx, fieldMatches[i].get(currentCopyFromIdx));
                             currentCopyToIdx--;
                         }
 
                         currentCopyFromIdx--;
-                        if(currentCopyFromIdx < currentMultiplyFieldMatchListPosition)
+                        if (currentCopyFromIdx < currentMultiplyFieldMatchListPosition)
                             currentCopyFromIdx = startCopyFromIdx;
                     }
                 }
@@ -154,7 +155,7 @@ abstract class HollowIndexerTraversalNode {
             return nextRepeatCount;
         }
 
-        if(childFirstFieldMap.length != 0)
+        if (childFirstFieldMap.length != 0)
             return fieldMatches[childFirstFieldMap[0]].size() - currentMultiplyFieldMatchListPosition;
 
         return 1;
@@ -167,7 +168,7 @@ abstract class HollowIndexerTraversalNode {
 
     /**
      * Called at the end of creation of the indexer tree.
-     *
+     * <p>
      * Implementations of this method should set up data structures necessary for fast traversal of children.
      */
     protected abstract void setUpChildren();
@@ -183,9 +184,9 @@ abstract class HollowIndexerTraversalNode {
     }
 
     private boolean shouldMultiplyBranchResults() {
-        if(children.size() > 1) {
-            for(Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
-                if(entry.getValue().branchMayProduceMoreThanOneMatch())
+        if (children.size() > 1) {
+            for (Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
+                if (entry.getValue().branchMayProduceMoreThanOneMatch())
                     return true;
             }
         }
@@ -194,11 +195,11 @@ abstract class HollowIndexerTraversalNode {
     }
 
     private boolean branchMayProduceMoreThanOneMatch() {
-        if(!children.isEmpty() && followingChildrenMultipliesTraversal())
+        if (!children.isEmpty() && followingChildrenMultipliesTraversal())
             return true;
 
-        for(Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
-            if(entry.getValue().branchMayProduceMoreThanOneMatch())
+        for (Map.Entry<String, HollowIndexerTraversalNode> entry : children.entrySet()) {
+            if (entry.getValue().branchMayProduceMoreThanOneMatch())
                 return true;
         }
 

@@ -1,6 +1,7 @@
 package com.netflix.hollow.api.common;
 
 import com.netflix.hollow.api.producer.listener.VetoableListener;
+
 import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.logging.Level;

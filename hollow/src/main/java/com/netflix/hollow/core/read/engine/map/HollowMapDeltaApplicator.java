@@ -22,7 +22,7 @@ import com.netflix.hollow.core.memory.encoding.GapEncodedVariableLengthIntegerRe
 /**
  * This class contains the logic for applying a delta to a current MAP type state
  * to produce the next MAP type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 class HollowMapDeltaApplicator {
@@ -72,14 +72,14 @@ class HollowMapDeltaApplicator {
         target.emptyBucketKeyValue = delta.emptyBucketKeyValue;
         target.totalNumberOfBuckets = delta.totalNumberOfBuckets;
 
-        target.mapPointerAndSizeData = new FixedLengthElementArray(target.memoryRecycler, ((long)target.maxOrdinal + 1) * target.bitsPerFixedLengthMapPortion);
+        target.mapPointerAndSizeData = new FixedLengthElementArray(target.memoryRecycler, ((long) target.maxOrdinal + 1) * target.bitsPerFixedLengthMapPortion);
         target.entryData = new FixedLengthElementArray(target.memoryRecycler, target.totalNumberOfBuckets * target.bitsPerMapEntry);
 
-        if(target.bitsPerMapPointer == from.bitsPerMapPointer
+        if (target.bitsPerMapPointer == from.bitsPerMapPointer
                 && target.bitsPerMapSizeValue == from.bitsPerMapSizeValue
                 && target.bitsPerKeyElement == from.bitsPerKeyElement
                 && target.bitsPerValueElement == from.bitsPerValueElement)
-                    fastDelta();
+            fastDelta();
         else
             slowDelta();
 
@@ -89,23 +89,23 @@ class HollowMapDeltaApplicator {
     }
 
     private void slowDelta() {
-        for(int i=0; i<=target.maxOrdinal; i++) {
+        for (int i = 0; i <= target.maxOrdinal; i++) {
             mergeOrdinal(i);
         }
     }
 
     private void fastDelta() {
-        int i=0;
+        int i = 0;
         int bulkCopyEndOrdinal = Math.min(from.maxOrdinal, target.maxOrdinal);
 
-        while(i <= target.maxOrdinal) {
+        while (i <= target.maxOrdinal) {
             int nextElementDiff = Math.min(additionsReader.nextElement(), removalsReader.nextElement());
 
-            if(nextElementDiff == i || i > bulkCopyEndOrdinal) {
+            if (nextElementDiff == i || i > bulkCopyEndOrdinal) {
                 mergeOrdinal(i++);
             } else {
                 int recordsToCopy = nextElementDiff - i;
-                if(nextElementDiff > bulkCopyEndOrdinal)
+                if (nextElementDiff > bulkCopyEndOrdinal)
                     recordsToCopy = bulkCopyEndOrdinal - i + 1;
 
                 fastCopyRecords(recordsToCopy);
@@ -116,7 +116,7 @@ class HollowMapDeltaApplicator {
     }
 
     private void fastCopyRecords(int recordsToCopy) {
-        long mapPointerAndSizeBitsToCopy = (long)recordsToCopy * target.bitsPerFixedLengthMapPortion;
+        long mapPointerAndSizeBitsToCopy = (long) recordsToCopy * target.bitsPerFixedLengthMapPortion;
         long eachMapPointerDifference = currentWriteStartBucket - currentFromStateStartBucket;
 
         target.mapPointerAndSizeData.copyBits(from.mapPointerAndSizeData, currentFromStateCopyStartBit, currentWriteStartBit, mapPointerAndSizeBitsToCopy);
@@ -139,14 +139,14 @@ class HollowMapDeltaApplicator {
         boolean addFromDelta = additionsReader.nextElement() == ordinal;
         boolean removeData = removalsReader.nextElement() == ordinal;
 
-        if(addFromDelta) {
+        if (addFromDelta) {
             addFromDelta(additionsReader);
         }
 
-        if(ordinal <= from.maxOrdinal) {
+        if (ordinal <= from.maxOrdinal) {
             long fromDataEndBucket = from.mapPointerAndSizeData.getElementValue(currentFromStateCopyStartBit, from.bitsPerMapPointer);
-            if(!removeData) {
-                for(long bucketIdx=currentFromStateStartBucket; bucketIdx<fromDataEndBucket; bucketIdx++) {
+            if (!removeData) {
+                for (long bucketIdx = currentFromStateStartBucket; bucketIdx < fromDataEndBucket; bucketIdx++) {
                     long bucketKey = from.entryData.getElementValue(bucketIdx * from.bitsPerMapEntry, from.bitsPerKeyElement);
                     // Prior to Jan 2025, the producer was able to generate blobs where it reserved 0 bits for the Map value
                     // element when all keys stored the same record and that record's ordinal was 0. In this case, when reading the
@@ -154,10 +154,10 @@ class HollowMapDeltaApplicator {
                     // allocated for the value element. This is a workaround to avoid the exception when transitioning out of one
                     // of these bad blobs.
                     long bucketValue =
-                      from.bitsPerValueElement == 0
-                        ? 0
-                        : from.entryData.getElementValue(bucketIdx * from.bitsPerMapEntry + from.bitsPerKeyElement, from.bitsPerValueElement);
-                    if(bucketKey == from.emptyBucketKeyValue)
+                            from.bitsPerValueElement == 0
+                                    ? 0
+                                    : from.entryData.getElementValue(bucketIdx * from.bitsPerMapEntry + from.bitsPerKeyElement, from.bitsPerValueElement);
+                    if (bucketKey == from.emptyBucketKeyValue)
                         bucketKey = target.emptyBucketKeyValue;
                     long currentWriteStartBucketBit = currentWriteStartBucket * target.bitsPerMapEntry;
                     target.entryData.setElementValue(currentWriteStartBucketBit, target.bitsPerKeyElement, bucketKey);
@@ -180,7 +180,7 @@ class HollowMapDeltaApplicator {
 
     private void addFromDelta(GapEncodedVariableLengthIntegerReader additionsReader) {
         long deltaDataEndBucket = delta.mapPointerAndSizeData.getElementValue(currentDeltaCopyStartBit, delta.bitsPerMapPointer);
-        for(long bucketIdx=currentDeltaStartBucket; bucketIdx<deltaDataEndBucket; bucketIdx++) {
+        for (long bucketIdx = currentDeltaStartBucket; bucketIdx < deltaDataEndBucket; bucketIdx++) {
             long bucketEntry = delta.entryData.getElementValue(bucketIdx * delta.bitsPerMapEntry, delta.bitsPerMapEntry);
             target.entryData.setElementValue(currentWriteStartBucket * target.bitsPerMapEntry, target.bitsPerMapEntry, bucketEntry);
             currentWriteStartBucket++;

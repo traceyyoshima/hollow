@@ -17,6 +17,7 @@
 package com.netflix.hollow.core.read.engine;
 
 import com.netflix.hollow.core.read.HollowBlobInput;
+
 import java.io.IOException;
 
 public class SnapshotPopulatedOrdinalsReader {
@@ -24,7 +25,7 @@ public class SnapshotPopulatedOrdinalsReader {
     /**
      * Read populated ordinals as a bit set from a {@code HollowBlobInput}, and notify a listener for each populated ordinal.
      *
-     * @param in the Hollow blob input data
+     * @param in        the Hollow blob input data
      * @param listeners the type state listeners
      * @throws IOException if the ordinals cannot be read
      * @author dkoszewnik
@@ -34,7 +35,7 @@ public class SnapshotPopulatedOrdinalsReader {
 
         int currentOrdinal = 0;
 
-        for(int i=0;i<numLongs;i++) {
+        for (int i = 0; i < numLongs; i++) {
             long l = in.readLong();
             notifyPopulatedOrdinals(l, currentOrdinal, listeners);
             currentOrdinal += 64;
@@ -42,15 +43,15 @@ public class SnapshotPopulatedOrdinalsReader {
     }
 
     private static void notifyPopulatedOrdinals(long l, int ordinal, HollowTypeStateListener[] listeners) {
-        if(l == 0)
+        if (l == 0)
             return;
 
         int stopOrdinal = ordinal + 64;
 
-        while(ordinal < stopOrdinal) {
+        while (ordinal < stopOrdinal) {
             long mask = 1L << ordinal;
-            if((l & mask) != 0) {
-                for(int i=0; i<listeners.length; i++) {
+            if ((l & mask) != 0) {
+                for (int i = 0; i < listeners.length; i++) {
                     listeners[i].addedOrdinal(ordinal);
                 }
             }
@@ -62,7 +63,7 @@ public class SnapshotPopulatedOrdinalsReader {
         long numLongs = in.readInt();
         long bytesToSkip = numLongs * 8;
 
-        while(bytesToSkip > 0)
+        while (bytesToSkip > 0)
             bytesToSkip -= in.skipBytes(bytesToSkip);
     }
 

@@ -22,8 +22,10 @@ import com.netflix.hollow.core.AbstractStateEngineTest;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -40,7 +42,7 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
 
         super.setUp();
     }
-    
+
     @Test
     public void resetWillReturnToPreviousStateEvenAfterWriting() throws IOException {
         addRecord(1, "one");
@@ -75,7 +77,7 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
         assertObject(typeState, 3, 1000, "one thousand");
         assertObject(typeState, 4, 0, "zero");
     }
-    
+
     @Test
     public void resetWillReturnToInitialState() throws IOException {
         addRecord(1, "one");
@@ -83,16 +85,16 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
         addRecord(3, "three");
 
         writeStateEngine.resetToLastPrepareForNextCycle();
-        
+
         addRecord(1, "one");
         addRecord(3, "three");
         addRecord(1000, "ten thousand");
         addRecord(0, "zero");
-        
+
         roundTripSnapshot();
 
         HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) readStateEngine.getTypeState("TestObject");
-        
+
         Assert.assertEquals(3, typeState.maxOrdinal());
 
         assertObject(typeState, 0, 1, "one");
@@ -100,7 +102,7 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
         assertObject(typeState, 2, 1000, "ten thousand");
         assertObject(typeState, 3, 0, "zero");
     }
-    
+
     @Test
     public void resetWillReturnToInitialStateEvenAfterWriting() throws IOException {
         addRecord(1, "one");
@@ -109,16 +111,16 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
 
         writeSnapshot();
         writeStateEngine.resetToLastPrepareForNextCycle();
-        
+
         addRecord(1, "one");
         addRecord(3, "three");
         addRecord(1000, "ten thousand");
         addRecord(0, "zero");
-        
+
         roundTripSnapshot();
 
         HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) readStateEngine.getTypeState("TestObject");
-        
+
         Assert.assertEquals(3, typeState.maxOrdinal());
 
         assertObject(typeState, 0, 1, "one");
@@ -126,22 +128,22 @@ public class ResetToLastPreparedForNextCycleTest extends AbstractStateEngineTest
         assertObject(typeState, 2, 1000, "ten thousand");
         assertObject(typeState, 3, 0, "zero");
     }
-    
+
     public void writeSnapshot() throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         HollowBlobWriter writer = new HollowBlobWriter(writeStateEngine);
-        
+
         writer.writeSnapshot(baos);
-    }    
-    
+    }
+
     public void writeDelta() throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         HollowBlobWriter writer = new HollowBlobWriter(writeStateEngine);
         writer.writeDelta(baos);
-        
+
         writer.writeSnapshot(baos);
     }
-    
+
     private void addRecord(int intVal, String strVal) {
         HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
 

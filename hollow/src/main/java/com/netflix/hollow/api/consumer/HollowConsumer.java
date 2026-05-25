@@ -39,6 +39,7 @@ import com.netflix.hollow.core.read.filter.TypeFilter;
 import com.netflix.hollow.core.util.DefaultHashCodeFinder;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
 import com.netflix.hollow.tools.history.HollowHistory;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -148,7 +149,7 @@ public class HollowConsumer {
                              MemoryMode memoryMode) {
         this(blobRetriever, announcementWatcher, refreshListeners, apiFactory, dataFilter,
                 objectLongevityConfig, objectLongevityDetector, doubleSnapshotConfig,
-                hashCodeFinder, refreshExecutor, memoryMode,null);
+                hashCodeFinder, refreshExecutor, memoryMode, null);
     }
 
     /**
@@ -187,7 +188,7 @@ public class HollowConsumer {
         this.memoryMode = memoryMode;
     }
 
-    protected  <B extends Builder<B>> HollowConsumer(B builder) {
+    protected <B extends Builder<B>> HollowConsumer(B builder) {
         // duplicated with HollowConsumer(...) constructor above. We cannot chain constructor calls because that
         // constructor subscribes to the announcement watcher and we have more setup to do first
         this.metrics = new HollowConsumerMetrics();
@@ -203,7 +204,7 @@ public class HollowConsumer {
                 builder.metricsCollector,
                 builder.updatePlanBlobVerifier);
         updater.setFilter(builder.typeFilter);
-        if(builder.skipTypeShardUpdateWithNoAdditions)
+        if (builder.skipTypeShardUpdateWithNoAdditions)
             updater.setSkipShardUpdateWithNoAdditions(true);
         this.announcementWatcher = builder.announcementWatcher;
         this.refreshExecutor = builder.refreshExecutor;
@@ -367,7 +368,7 @@ public class HollowConsumer {
      * Equivalent to calling {@link #getAPI()} and casting to the specified API.
      *
      * @param apiClass the class of the API
-     * @param <T> the type of the API
+     * @param <T>      the type of the API
      * @return the API which wraps the underlying dataset
      */
     public <T extends HollowAPI> T getAPI(Class<T> apiClass) {
@@ -466,6 +467,7 @@ public class HollowConsumer {
 
         /**
          * Returns the snapshot for the state with the greatest version identifier which is equal to or less than the desired version
+         *
          * @param desiredVersion the desired version
          * @return the blob of the snapshot
          */
@@ -473,6 +475,7 @@ public class HollowConsumer {
 
         /**
          * Returns a delta transition which can be applied to the specified version identifier
+         *
          * @param currentVersion the current version
          * @return the blob of the delta
          */
@@ -480,6 +483,7 @@ public class HollowConsumer {
 
         /**
          * Returns a reverse delta transition which can be applied to the specified version identifier
+         *
          * @param currentVersion the current version
          * @return the blob of the reverse delta
          */
@@ -498,12 +502,12 @@ public class HollowConsumer {
 
         InputStream getInputStream() throws IOException;
 
-         default File getFile() throws IOException {
+        default File getFile() throws IOException {
             throw new UnsupportedOperationException();
         }
     }
 
-    public static abstract class HeaderBlob implements VersionedBlob{
+    public static abstract class HeaderBlob implements VersionedBlob {
 
         private final long version;
 
@@ -530,7 +534,7 @@ public class HollowConsumer {
      * <dd>Implementations will define how to retrieve the actual blob data for this specific blob from a data store as an InputStream.</dd>
      * </dl>
      */
-    public static abstract class Blob implements VersionedBlob{
+    public static abstract class Blob implements VersionedBlob {
 
         protected final long fromVersion;
         protected final long toVersion;
@@ -549,7 +553,7 @@ public class HollowConsumer {
          * Instantiate a delta from one data state version to another.
          *
          * @param fromVersion the version to start the delta from
-         * @param toVersion the version to end the delta from
+         * @param toVersion   the version to end the delta from
          */
         public Blob(long fromVersion, long toVersion) {
             this.fromVersion = fromVersion;
@@ -596,6 +600,7 @@ public class HollowConsumer {
             REVERSE_DELTA("reversedelta");
 
             private final String type;
+
             BlobType(String type) {
                 this.type = type;
             }
@@ -637,8 +642,9 @@ public class HollowConsumer {
      * {@code isPinned} powers detection of forked delta chains- a producer is not expected to regress to an older version unless it is pinned.
      * {@code announcementMetdata} powers consumer-side features like auto double-snapshot on schema change that rely on producer setting a tag in announcement metadata.
      * {@code wasAnnounced} powers a verification in the consumer update plan computation- when updating to an announced version only announced snapshots should be retrieved.
-     *                      For impl see {@link com.netflix.hollow.api.client.HollowUpdatePlanner#planUpdate(long, VersionInfo, boolean)} and {@link UpdatePlanBlobVerifier}.
-     * */
+     * For impl see {@link com.netflix.hollow.api.client.HollowUpdatePlanner#planUpdate(long, VersionInfo, boolean)} and {@link UpdatePlanBlobVerifier}.
+     *
+     */
     public static class VersionInfo {
         long version;
         Optional<Boolean> isPinned;
@@ -713,11 +719,11 @@ public class HollowConsumer {
 
         /**
          * Returns the status corresponding to if the given version was announced.
+         *
          * @param version Namespace version
-         * @return
-         *  AnnouncementStatus.ANNOUNCED - version was announced
-         *  AnnouncementStatus.NOT_ANNOUNCED - no announcement was found for the version
-         *  AnnouncementStatus.NOT_SUPPORTED - impl does not support this method
+         * @return AnnouncementStatus.ANNOUNCED - version was announced
+         * AnnouncementStatus.NOT_ANNOUNCED - no announcement was found for the version
+         * AnnouncementStatus.NOT_SUPPORTED - impl does not support this method
          */
         default AnnouncementStatus getVersionAnnouncementStatus(long version) {
             return AnnouncementStatus.UNKNOWN;
@@ -739,7 +745,9 @@ public class HollowConsumer {
 
         int maxDeltasBeforeDoubleSnapshot();
 
-        default boolean doubleSnapshotOnSchemaChange() { return false; }
+        default boolean doubleSnapshotOnSchemaChange() {
+            return false;
+        }
 
         DoubleSnapshotConfig DEFAULT_CONFIG = new DoubleSnapshotConfig() {
             @Override
@@ -913,8 +921,12 @@ public class HollowConsumer {
          * useful for logging/metrics.
          *
          * @param requestedVersionInfo requested version's information comprising version, announcement metadata and its pinned status
-         * */
-        default void versionDetected(VersionInfo requestedVersionInfo) {};
+         *
+         */
+        default void versionDetected(VersionInfo requestedVersionInfo) {
+        }
+
+        ;
 
         /**
          * Indicates that a refresh has begun.  Generally useful for logging.
@@ -1030,14 +1042,15 @@ public class HollowConsumer {
          * Called after refresh started and update plan has been initialized, but before the update plan starts executing.
          * It is called only once per update plan (and thus only once per consumer refresh). Exposes details of the
          * update plan.
-         * @implSpec The default implementation provided does nothing.
          *
-         * @param beforeVersion The version when refresh started
-         * @param desiredVersion The version that the consumer refresh tries update to, even though it might not be attainable eg. HollowConstants.VERSION_LATEST
-         * @param isSnapshotPlan Indicates whether the refresh involves a snapshot transition
+         * @param beforeVersion      The version when refresh started
+         * @param desiredVersion     The version that the consumer refresh tries update to, even though it might not be attainable eg. HollowConstants.VERSION_LATEST
+         * @param isSnapshotPlan     Indicates whether the refresh involves a snapshot transition
          * @param transitionSequence List of transitions comprising the refresh
+         * @implSpec The default implementation provided does nothing.
          */
-        default void transitionsPlanned(long beforeVersion, long desiredVersion, boolean isSnapshotPlan, List<HollowConsumer.Blob.BlobType> transitionSequence) {}
+        default void transitionsPlanned(long beforeVersion, long desiredVersion, boolean isSnapshotPlan, List<HollowConsumer.Blob.BlobType> transitionSequence) {
+        }
     }
 
     /**
@@ -1053,12 +1066,14 @@ public class HollowConsumer {
     public interface RefreshRegistrationListener {
         /**
          * Called before the refresh listener is added.
+         *
          * @param c the consumer the associated reference listener is being added to
          */
         void onBeforeAddition(HollowConsumer c);
 
         /**
          * Called after the refresh listener is removed.
+         *
          * @param c the consumer the associated reference listener is being removed from
          */
         void onAfterRemoval(HollowConsumer c);
@@ -1161,17 +1176,18 @@ public class HollowConsumer {
 
         public B withBlobRetriever(HollowConsumer.BlobRetriever blobRetriever) {
             this.blobRetriever = blobRetriever;
-            return (B)this;
+            return (B) this;
         }
 
         /**
          * This is the same as {@link #withLocalBlobStore(File, boolean)} where the boolean argument
          * is set to {@code false}.
+         *
          * @see #withLocalBlobStore(File, boolean)
          */
         public B withLocalBlobStore(File localBlobStoreDir) {
             this.localBlobStoreDir = localBlobStoreDir;
-            return (B)this;
+            return (B) this;
         }
 
         /**
@@ -1183,7 +1199,7 @@ public class HollowConsumer {
 
         /**
          * Provide a directory that will be used to cache blobs.
-         *
+         * <p>
          * When this is supplied, Hollow will look in this directory for a blob before falling back
          * to retrieving using the configured {@link HollowConsumer.BlobRetriever}.
          * If it does not find the blob in the configured local blob store directory, it will
@@ -1192,19 +1208,18 @@ public class HollowConsumer {
          * use this on a long-running instance you will eventually run out of disk space. As such, a
          * local blob store is better suited for local development, testing, or tooling purposes.
          *
-         * @param localBlobStoreDir the directory used to store cached blobs. This will be created
-         *   if it does not already exist.
-         * @param useExistingStaleSnapshot
-         *   IF this is true
-         *   AND Hollow is trying to retrieve a snapshot
-         *   AND it hasn't already cached a snapshot for that specific version
-         *   AND it has cached a snapshot of an older version
-         *   THEN Hollow will use the older cached snapshot instead of fetching the desired snapshot
+         * @param localBlobStoreDir        the directory used to store cached blobs. This will be created
+         *                                 if it does not already exist.
+         * @param useExistingStaleSnapshot IF this is true
+         *                                 AND Hollow is trying to retrieve a snapshot
+         *                                 AND it hasn't already cached a snapshot for that specific version
+         *                                 AND it has cached a snapshot of an older version
+         *                                 THEN Hollow will use the older cached snapshot instead of fetching the desired snapshot
          */
         public B withLocalBlobStore(File localBlobStoreDir, boolean useExistingStaleSnapshot) {
             this.localBlobStoreDir = localBlobStoreDir;
             this.useExistingStaleSnapshot = useExistingStaleSnapshot;
-            return (B)this;
+            return (B) this;
         }
 
         /**
@@ -1216,42 +1231,42 @@ public class HollowConsumer {
 
         /**
          * Provide a directory that will be used to cache blobs.
-         *
+         * <p>
          * This is the same as {@link #withLocalBlobStore(File, boolean)} but also allows
          * specifying the maximum age of an existing local blob. When a local blob is found
          * that is older than the specified maximum age, it will not be used and Hollow will
          * delete it, falling back to retrieving the blob using the configured blobRetriever.
          *
          * @param existingBlobMaxAge the maximum age an existing local blob can be before
-         *   it is deleted and not used. When set to null, or a negative duration, no maximum age
-         *   is applied and existing blobs are never deleted.
+         *                           it is deleted and not used. When set to null, or a negative duration, no maximum age
+         *                           is applied and existing blobs are never deleted.
          */
         public B withLocalBlobStore(File localBlobStoreDir, boolean useExistingStaleSnapshot, Duration existingBlobMaxAge) {
             this.localBlobStoreDir = localBlobStoreDir;
             this.useExistingStaleSnapshot = useExistingStaleSnapshot;
             this.existingBlobMaxAge = existingBlobMaxAge;
-            return (B)this;
+            return (B) this;
         }
 
         public B withAnnouncementWatcher(HollowConsumer.AnnouncementWatcher announcementWatcher) {
             this.announcementWatcher = announcementWatcher;
-            return (B)this;
+            return (B) this;
         }
 
         public B withRefreshListener(HollowConsumer.RefreshListener refreshListener) {
             refreshListeners.add(refreshListener);
-            return (B)this;
+            return (B) this;
         }
 
         public B withRefreshListeners(HollowConsumer.RefreshListener... refreshListeners) {
             Collections.addAll(this.refreshListeners, refreshListeners);
-            return (B)this;
+            return (B) this;
         }
 
         /**
          * Provide the code generated API class that extends {@link HollowAPI} with one or more types
          * cached for direct field reads.
-         *
+         * <p>
          * All hollow record instances are created by one of two factories:
          *
          * <dl>
@@ -1268,18 +1283,16 @@ public class HollowConsumer {
          *     All of the type's fields are eagerly looked up from the high-density cache and stored as Java fields,
          *     making field access in tight loops or the hottest code paths more CPU efficient.</dd>
          * </dl>
-         *
+         * <p>
          * Object caching should only be enabled for low cardinality, custom types in your data model.
-         *
+         * <p>
          * Use {@link #withGeneratedAPIClass(Class)} to build a consumer with your custom client API and
          * using the default high-density cache for all types.
          *
-         * @param generatedAPIClass the code generated API class
-         * @param cachedType the type to enable cache on to enable object caching on
+         * @param generatedAPIClass     the code generated API class
+         * @param cachedType            the type to enable cache on to enable object caching on
          * @param additionalCachedTypes More types to enable object caching on
-         *
          * @return this builder
-         *
          * @see <a href="https://hollow.how/advanced-topics/#caching">https://hollow.how/advanced-topics/#caching</a>
          */
         public B withGeneratedAPIClass(Class<? extends HollowAPI> generatedAPIClass,
@@ -1300,12 +1313,12 @@ public class HollowConsumer {
             if (!nulls.isEmpty())
                 throw new NullPointerException("cached types cannot be null; argsWithNull=" + nulls.toString());
             this.apiFactory = new HollowAPIFactory.ForGeneratedAPI<>(generatedAPIClass, cachedTypes);
-            return (B)this;
+            return (B) this;
         }
 
         /**
          * Provide the code generated API class that extends {@link HollowAPI}.
-         *
+         * <p>
          * The instance returned from {@link HollowConsumer#getAPI()} will be of the provided type and can be cast
          * to access generated methods.
          *
@@ -1317,7 +1330,7 @@ public class HollowConsumer {
             if (HollowAPI.class.equals(generatedAPIClass))
                 throw new IllegalArgumentException("must provide a code generated API class");
             this.apiFactory = new HollowAPIFactory.ForGeneratedAPI<>(generatedAPIClass);
-            return (B)this;
+            return (B) this;
         }
 
         /**
@@ -1341,7 +1354,7 @@ public class HollowConsumer {
         @Deprecated
         public B withFilterConfig(HollowFilterConfig filterConfig) {
             this.typeFilter = filterConfig;
-            return (B)this;
+            return (B) this;
         }
 
         /**
@@ -1357,7 +1370,7 @@ public class HollowConsumer {
          */
         public B withTypeFilter(TypeFilter typeFilter) {
             this.typeFilter = typeFilter;
-            return (B)this;
+            return (B) this;
         }
 
         /**
@@ -1390,59 +1403,59 @@ public class HollowConsumer {
 
         public B withDoubleSnapshotConfig(HollowConsumer.DoubleSnapshotConfig doubleSnapshotConfig) {
             this.doubleSnapshotConfig = doubleSnapshotConfig;
-            return (B)this;
+            return (B) this;
         }
 
         public B withUpdatePlanVerifier(UpdatePlanBlobVerifier updatePlanBlobVerifier) {
             this.updatePlanBlobVerifier = updatePlanBlobVerifier;
-            return (B)this;
+            return (B) this;
         }
 
         public B withObjectLongevityConfig(HollowConsumer.ObjectLongevityConfig objectLongevityConfig) {
             this.objectLongevityConfig = objectLongevityConfig;
-            return (B)this;
+            return (B) this;
         }
 
         public B withObjectLongevityDetector(HollowConsumer.ObjectLongevityDetector objectLongevityDetector) {
             this.objectLongevityDetector = objectLongevityDetector;
-            return (B)this;
+            return (B) this;
         }
 
         public B withRefreshExecutor(Executor refreshExecutor) {
             this.refreshExecutor = refreshExecutor;
-            return (B)this;
+            return (B) this;
         }
 
         /**
          * Experimental: By default the Hollow dataset is eagerly loaded to heap, but shared memory mode allows mmap-ing
          * the dataset to virtual memory and only loading specific pages to main memory.
-         *
+         * <p>
          * This allows faster init and support for datasets larger that available physical memory. However, shared memory
          * implementation is not suitable for production use given its limited functionality (no delta refreshes, no
          * un-mmap of previous version, feature gaps like indexes continue to live on heap) and limited production hardening.
          */
         public B withMemoryMode(MemoryMode memoryMode) {
             this.memoryMode = memoryMode;
-            return (B)this;
+            return (B) this;
         }
 
         public B withMetricsCollector(HollowMetricsCollector<HollowConsumerMetrics> metricsCollector) {
             this.metricsCollector = metricsCollector;
-            return (B)this;
+            return (B) this;
         }
-        
+
         /**
          * Experimental: When there are no updates for a type shard in a delta, skip updating that type shard.
          */
         public B withSkipTypeShardUpdateWithNoAdditions() {
             this.skipTypeShardUpdateWithNoAdditions = true;
-            return (B)this;
+            return (B) this;
         }
 
         @Deprecated
         public B withHashCodeFinder(HollowObjectHashCodeFinder hashCodeFinder) {
             this.hashCodeFinder = hashCodeFinder;
-            return (B)this;
+            return (B) this;
         }
 
         protected void checkArguments() {
@@ -1482,7 +1495,7 @@ public class HollowConsumer {
                 typeFilter = filterConfig;
                 filterConfig = null;
             }
-            return new HollowConsumer((B)this);
+            return new HollowConsumer((B) this);
         }
     }
 }

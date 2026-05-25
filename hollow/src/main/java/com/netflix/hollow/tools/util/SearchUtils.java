@@ -11,6 +11,7 @@ import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.BitSet;
 
 public class SearchUtils {
@@ -23,7 +24,7 @@ public class SearchUtils {
      * Parse a colon-separated string into a primary key based on a delimiter (for .eg. ':'), and throw exception if
      * format unexpected for eg. if primary key was expecting an integer but keyString didn't contain a parse-able
      * integer at the right spot.
-     *
+     * <p>
      * If the the value of the field itself contains the delimiter character, the value can be escaped using backslash
      * in order to perform search.
      */
@@ -36,8 +37,8 @@ public class SearchUtils {
 
         Object key[] = new Object[fields.length];
 
-        for(int i=0;i<fields.length;i++) {
-            switch(primaryKey.getFieldType(readStateEngine, i)) {
+        for (int i = 0; i < fields.length; i++) {
+            switch (primaryKey.getFieldType(readStateEngine, i)) {
                 case BOOLEAN:
                     key[i] = Boolean.parseBoolean(fields[i]);
                     break;
@@ -68,9 +69,9 @@ public class SearchUtils {
      * Return field index in object schema for each field comprising primary key.
      */
     public static int[][] getFieldPathIndexes(HollowReadStateEngine readStateEngine, PrimaryKey primaryKey) {
-        if(primaryKey != null) {
+        if (primaryKey != null) {
             int fieldPathIndexes[][] = new int[primaryKey.numFields()][];
-            for(int i=0;i<primaryKey.numFields();i++) {
+            for (int i = 0; i < primaryKey.numFields(); i++) {
                 fieldPathIndexes[i] = primaryKey.getFieldPathIndex(readStateEngine, i);
             }
             return fieldPathIndexes;
@@ -84,12 +85,12 @@ public class SearchUtils {
      */
     public static HollowPrimaryKeyIndex findPrimaryKeyIndex(HollowTypeReadState typeState) {
         PrimaryKey pkey = getPrimaryKey(typeState.getSchema());
-        if(pkey == null)
+        if (pkey == null)
             return null;
 
-        for(HollowTypeStateListener listener : typeState.getListeners()) {
-            if(listener instanceof HollowPrimaryKeyIndex) {
-                if(((HollowPrimaryKeyIndex) listener).getPrimaryKey().equals(pkey))
+        for (HollowTypeStateListener listener : typeState.getListeners()) {
+            if (listener instanceof HollowPrimaryKeyIndex) {
+                if (((HollowPrimaryKeyIndex) listener).getPrimaryKey().equals(pkey))
                     return (HollowPrimaryKeyIndex) listener;
             }
         }
@@ -101,8 +102,8 @@ public class SearchUtils {
      * Get the primary key for an object schema.
      */
     public static PrimaryKey getPrimaryKey(HollowSchema schema) {
-        if(schema.getSchemaType() == HollowSchema.SchemaType.OBJECT)
-            return ((HollowObjectSchema)schema).getPrimaryKey();
+        if (schema.getSchemaType() == HollowSchema.SchemaType.OBJECT)
+            return ((HollowObjectSchema) schema).getPrimaryKey();
         return null;
     }
 
@@ -110,7 +111,7 @@ public class SearchUtils {
      * Returns the ordinal corresponding to the search result of searching by primary key.
      */
     public static Integer getOrdinalToDisplay(HollowReadStateEngine readStateEngine, String query, Object[] parsedKey,
-            int ordinal, BitSet selectedOrdinals, int[][] fieldPathIndexes, HollowTypeReadState keyTypeState) {
+                                              int ordinal, BitSet selectedOrdinals, int[][] fieldPathIndexes, HollowTypeReadState keyTypeState) {
 
         if ("".equals(query) && ordinal != ORDINAL_NONE) { // trust ordinal if query is empty
             return ordinal;
@@ -140,18 +141,18 @@ public class SearchUtils {
     }
 
     private static boolean recordKeyEquals(HollowTypeReadState typeState, int ordinal, Object[] key, int[][] fieldPathIndexes) {
-        HollowObjectTypeReadState objState = (HollowObjectTypeReadState)typeState;
+        HollowObjectTypeReadState objState = (HollowObjectTypeReadState) typeState;
 
-        for(int i=0;i<fieldPathIndexes.length;i++) {
+        for (int i = 0; i < fieldPathIndexes.length; i++) {
             int curOrdinal = ordinal;
             HollowObjectTypeReadState curState = objState;
 
-            for(int j=0;j<fieldPathIndexes[i].length - 1;j++) {
+            for (int j = 0; j < fieldPathIndexes[i].length - 1; j++) {
                 curOrdinal = curState.readOrdinal(curOrdinal, fieldPathIndexes[i][j]);
                 curState = (HollowObjectTypeReadState) curState.getSchema().getReferencedTypeState(fieldPathIndexes[i][j]);
             }
 
-            if(!HollowReadFieldUtils.fieldValueEquals(curState, curOrdinal, fieldPathIndexes[i][fieldPathIndexes[i].length - 1], key[i]))
+            if (!HollowReadFieldUtils.fieldValueEquals(curState, curOrdinal, fieldPathIndexes[i][fieldPathIndexes[i].length - 1], key[i]))
                 return false;
         }
 

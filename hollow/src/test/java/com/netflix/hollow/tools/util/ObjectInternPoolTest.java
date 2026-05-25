@@ -17,6 +17,7 @@
 package com.netflix.hollow.tools.util;
 
 import static org.junit.Assert.assertEquals;
+
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 
 import org.junit.Before;

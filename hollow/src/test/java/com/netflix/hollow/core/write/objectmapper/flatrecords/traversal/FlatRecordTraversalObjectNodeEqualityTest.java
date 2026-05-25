@@ -44,6 +44,7 @@ public class FlatRecordTraversalObjectNodeEqualityTest {
     // Mapper and writer for types of version 2
     private HollowObjectMapper mapper2;
     private FlatRecordWriter writer2;
+
     @Before
     public void beforeEach() {
         HollowSchemaIdentifierMapper idMapper = new FakeHollowIdentifierMapper();
@@ -62,6 +63,7 @@ public class FlatRecordTraversalObjectNodeEqualityTest {
         mapper2.initializeTypeState(RecordWithSubObject2.class);
         writer2 = new FlatRecordWriter(mapper2.getStateEngine(), idMapper);
     }
+
     @Test
     public void shouldEqualOnTheSameFlatRecord() {
         FlatRecord flatRecord1 = createTestFlatRecord1();
@@ -428,11 +430,11 @@ public class FlatRecordTraversalObjectNodeEqualityTest {
                 new SubValue("A", "AA"))
         );
         typeState1.simpleMapField =
-               new HashMap<String, SubValue>() {{
-                   put("B", new SubValue("B", "BB"));
-                     put("C", new SubValue("C", "CC"));
-                        put("A", new SubValue("A", "AA"));
-               }};
+                new HashMap<String, SubValue>() {{
+                    put("B", new SubValue("B", "BB"));
+                    put("C", new SubValue("C", "CC"));
+                    put("A", new SubValue("A", "AA"));
+                }};
 
         writer1.reset();
         mapper1.writeFlat(typeState1, writer1);
@@ -461,8 +463,6 @@ public class FlatRecordTraversalObjectNodeEqualityTest {
         assertThat(FlatRecordTraversalObjectNodeEquality.equals(leftNode, rightNode)).isTrue();
         assertThat(FlatRecordTraversalObjectNodeEquality.equals(rightNode, leftNode)).isTrue();
     }
-
-
 
 
     private FlatRecord createTestFlatRecord2() {

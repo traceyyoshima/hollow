@@ -27,12 +27,13 @@ import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.util.IntMap;
 import com.netflix.hollow.core.util.RemovedOrdinalIterator;
+
 import java.util.Arrays;
 
 /**
  * This class contains the logic for extracting the removed records from an OBJECT type state
  * to produce a historical type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowObjectDeltaHistoricalStateCreator {
@@ -57,10 +58,10 @@ public class HollowObjectDeltaHistoricalStateCreator {
     public void populateHistory() {
         populateStats();
 
-        historicalDataElements.fixedLengthData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, (long)historicalDataElements.bitsPerRecord * (historicalDataElements.maxOrdinal + 1));
+        historicalDataElements.fixedLengthData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, (long) historicalDataElements.bitsPerRecord * (historicalDataElements.maxOrdinal + 1));
 
-        for(int i=0;i<historicalDataElements.schema.numFields();i++) {
-            if(isVarLengthField(typeState.getSchema().getFieldType(i))) {
+        for (int i = 0; i < historicalDataElements.schema.numFields(); i++) {
+            if (isVarLengthField(typeState.getSchema().getFieldType(i))) {
                 historicalDataElements.varLengthData[i] = new SegmentedByteArray(historicalDataElements.memoryRecycler);
             }
         }
@@ -68,7 +69,7 @@ public class HollowObjectDeltaHistoricalStateCreator {
         iter.reset();
 
         int ordinal = iter.next();
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             ordinalMapping.put(ordinal, nextOrdinal);
 
             int whichShard = ordinal & shardsHolder.shardNumberMask;
@@ -106,11 +107,11 @@ public class HollowObjectDeltaHistoricalStateCreator {
 
         int ordinal = iter.next();
 
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             removedEntryCount++;
 
-            for(int i=0;i<typeState.getSchema().numFields();i++) {
-                if(isVarLengthField(typeState.getSchema().getFieldType(i))) {
+            for (int i = 0; i < typeState.getSchema().numFields(); i++) {
+                if (isVarLengthField(typeState.getSchema().getFieldType(i))) {
                     int whichShard = ordinal & shardsHolder.shardNumberMask;
                     int shardOrdinal = ordinal >> shardsHolder.shards[whichShard].shardOrdinalShift;
                     totalVarLengthSizes[i] += varLengthSize(shardsHolder.shards[whichShard].dataElements, shardOrdinal, i);
@@ -122,8 +123,8 @@ public class HollowObjectDeltaHistoricalStateCreator {
 
         historicalDataElements.maxOrdinal = removedEntryCount - 1;
 
-        for(int i=0;i<typeState.getSchema().numFields();i++) {
-            if(!isVarLengthField(typeState.getSchema().getFieldType(i))) {
+        for (int i = 0; i < typeState.getSchema().numFields(); i++) {
+            if (!isVarLengthField(typeState.getSchema().getFieldType(i))) {
                 final int fieldIdx = i;
                 historicalDataElements.bitsPerField[i] = Arrays.stream(shardsHolder.shards)
                         .map(shard -> shard.dataElements.bitsPerField[fieldIdx])

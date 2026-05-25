@@ -33,6 +33,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchemaSorter;
+
 import java.util.BitSet;
 import java.util.Collections;
 import java.util.List;
@@ -41,32 +42,32 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * The TransitiveSetTraverser can be used to find children and parent references for a selected set of records.  
+ * The TransitiveSetTraverser can be used to find children and parent references for a selected set of records.
  * A selection is represented with a Map&lt;String, BitSet&gt;, where each key in the map represents a type, and the corresponding BitSet
- * represents the ordinals of the selected records.  
+ * represents the ordinals of the selected records.
  * Entries in this Map will indicate a type, plus the ordinals of the selected records:
  * <pre>
  * {@code
  * Map&lt;String, BitSet&gt; selection = new HashMap&lt;String, BitSet&gt;();
- *  
+ *
  * /// select the movies with ordinals 1 and 4.
  * BitSet selectedMovies = new BitSet();
  * selectedMovies.set(1);
  * selectedMovies.set(4);
- *  
+ *
  * selection.put("Movie", movies);
  * }
  * </pre>
  * <p>
- * We can add the references, and the <i>transitive</i> references, of our selection.  
+ * We can add the references, and the <i>transitive</i> references, of our selection.
  * After the following call returns, our selection will be augmented with these matches:
  * <pre>
  * {@code TransitiveSetTraverser.addTransitiveMatches(readEngine, selection);}
  * </pre>
  * <p>
- * Given a selection, we can also add any records which reference anything in the selection.  
- * This is essentially the opposite operation as above; it can be said that addTransitiveMatches 
- * traverses down, while addReferencingOutsideClosure traverses up.  After the following call returns, 
+ * Given a selection, we can also add any records which reference anything in the selection.
+ * This is essentially the opposite operation as above; it can be said that addTransitiveMatches
+ * traverses down, while addReferencingOutsideClosure traverses up.  After the following call returns,
  * our selection will be augmented with this selection:
  *
  */
@@ -75,78 +76,81 @@ public class TransitiveSetTraverser {
 
     /**
      * Augment the given selection by adding the references, and the <i>transitive</i> references, of our selection.
+     *
      * @param stateEngine the state engine
-     * @param matches the map to which matches are placed
+     * @param matches     the map to which matches are placed
      */
     public static void addTransitiveMatches(HollowReadStateEngine stateEngine, Map<String, BitSet> matches) {
         List<HollowSchema> schemaList = HollowSchemaSorter.dependencyOrderedSchemaList(stateEngine);
         Collections.reverse(schemaList);
 
-        for(HollowSchema schema : schemaList) {
+        for (HollowSchema schema : schemaList) {
             BitSet currentMatches = matches.get(schema.getName());
-            if(currentMatches != null) {
+            if (currentMatches != null) {
                 addTransitiveMatches(stateEngine, schema.getName(), matches);
             }
         }
     }
-    
+
     /**
      * Remove any records from the given selection which are referenced by other records not in the selection.
+     *
      * @param stateEngine the state engine
-     * @param matches the matches
+     * @param matches     the matches
      */
     public static void removeReferencedOutsideClosure(HollowReadStateEngine stateEngine, Map<String, BitSet> matches) {
         List<HollowSchema> orderedSchemas = HollowSchemaSorter.dependencyOrderedSchemaList(stateEngine);
         Collections.reverse(orderedSchemas);
 
 
-        for(HollowSchema referencedSchema : orderedSchemas) {
-            if(matches.containsKey(referencedSchema.getName())) {
-                for(HollowSchema referencerSchema : orderedSchemas) {
-                    if(referencerSchema == referencedSchema)
+        for (HollowSchema referencedSchema : orderedSchemas) {
+            if (matches.containsKey(referencedSchema.getName())) {
+                for (HollowSchema referencerSchema : orderedSchemas) {
+                    if (referencerSchema == referencedSchema)
                         break;
 
-                    if(matches.containsKey(referencedSchema.getName()) && matches.get(referencedSchema.getName()).cardinality() > 0)
+                    if (matches.containsKey(referencedSchema.getName()) && matches.get(referencedSchema.getName()).cardinality() > 0)
                         traverseReferencesOutsideClosure(stateEngine, referencerSchema.getName(), referencedSchema.getName(), matches, REMOVE_REFERENCED_OUTSIDE_CLOSURE);
                 }
             }
         }
     }
-    
+
     /**
-     * Augment the given selection with any records outside the selection which reference 
-     * (or transitively reference) any records in the selection. 
+     * Augment the given selection with any records outside the selection which reference
+     * (or transitively reference) any records in the selection.
+     *
      * @param stateEngine the state engine
-     * @param matches the matches
+     * @param matches     the matches
      */
     public static void addReferencingOutsideClosure(HollowReadStateEngine stateEngine, Map<String, BitSet> matches) {
         List<HollowSchema> orderedSchemas = HollowSchemaSorter.dependencyOrderedSchemaList(stateEngine);
 
-        for(HollowSchema referencerSchema : orderedSchemas) {
-            for(HollowSchema referencedSchema : orderedSchemas) {
-                if(referencedSchema == referencerSchema)
+        for (HollowSchema referencerSchema : orderedSchemas) {
+            for (HollowSchema referencedSchema : orderedSchemas) {
+                if (referencedSchema == referencerSchema)
                     break;
 
-                if(matches.containsKey(referencedSchema.getName()) && matches.get(referencedSchema.getName()).cardinality() > 0)
+                if (matches.containsKey(referencedSchema.getName()) && matches.get(referencedSchema.getName()).cardinality() > 0)
                     traverseReferencesOutsideClosure(stateEngine, referencerSchema.getName(), referencedSchema.getName(), matches, ADD_REFERENCING_OUTSIDE_CLOSURE);
             }
         }
     }
-    
+
     private static void addTransitiveMatches(HollowReadStateEngine stateEngine, String type, Map<String, BitSet> matches) {
         HollowTypeReadState typeState = stateEngine.getTypeState(type);
 
-        switch(typeState.getSchema().getSchemaType()) {
-        case OBJECT:
-            addTransitiveMatches(stateEngine, (HollowObjectTypeReadState)typeState, matches);
-            break;
-        case LIST:
-        case SET:
-            addTransitiveMatches(stateEngine, (HollowCollectionTypeReadState)typeState, matches);
-            break;
-        case MAP:
-            addTransitiveMatches(stateEngine, (HollowMapTypeReadState)typeState, matches);
-            break;
+        switch (typeState.getSchema().getSchemaType()) {
+            case OBJECT:
+                addTransitiveMatches(stateEngine, (HollowObjectTypeReadState) typeState, matches);
+                break;
+            case LIST:
+            case SET:
+                addTransitiveMatches(stateEngine, (HollowCollectionTypeReadState) typeState, matches);
+                break;
+            case MAP:
+                addTransitiveMatches(stateEngine, (HollowMapTypeReadState) typeState, matches);
+                break;
         }
     }
 
@@ -156,20 +160,20 @@ public class TransitiveSetTraverser {
 
         BitSet childOrdinals[] = new BitSet[schema.numFields()];
 
-        for(int i=0;i<schema.numFields();i++) {
-            if(schema.getFieldType(i) == FieldType.REFERENCE) {
+        for (int i = 0; i < schema.numFields(); i++) {
+            if (schema.getFieldType(i) == FieldType.REFERENCE) {
                 HollowTypeReadState childTypeState = stateEngine.getTypeState(schema.getReferencedType(i));
-                if(childTypeState != null && childTypeState.maxOrdinal() >= 0)
+                if (childTypeState != null && childTypeState.maxOrdinal() >= 0)
                     childOrdinals[i] = getOrCreateBitSet(matches, schema.getReferencedType(i), childTypeState.maxOrdinal());
             }
         }
 
         int ordinal = matchingOrdinals.nextSetBit(0);
-        while(ordinal != -1) {
-            for(int i=0;i<childOrdinals.length;i++) {
-                if(childOrdinals[i] != null) {
+        while (ordinal != -1) {
+            for (int i = 0; i < childOrdinals.length; i++) {
+                if (childOrdinals[i] != null) {
                     int childOrdinal = typeState.readOrdinal(ordinal, i);
-                    if(childOrdinal != -1) {
+                    if (childOrdinal != -1) {
                         childOrdinals[i].set(childOrdinal);
                     }
                 }
@@ -183,26 +187,26 @@ public class TransitiveSetTraverser {
         BitSet matchingOrdinals = getOrCreateBitSet(matches, schema.getName(), typeState.maxOrdinal());
 
         HollowTypeReadState childTypeState = stateEngine.getTypeState(schema.getElementType());
-        if(childTypeState != null && childTypeState.maxOrdinal() >= 0) {
+        if (childTypeState != null && childTypeState.maxOrdinal() >= 0) {
             BitSet childOrdinals = getOrCreateBitSet(matches, schema.getElementType(), childTypeState.maxOrdinal());
-    
+
             int ordinal = matchingOrdinals.nextSetBit(0);
-            while(ordinal != -1) {
+            while (ordinal != -1) {
                 try {
                     HollowOrdinalIterator iter = typeState.ordinalIterator(ordinal);
                     int elementOrdinal = iter.next();
-                    while(elementOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+                    while (elementOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
                         childOrdinals.set(elementOrdinal);
                         elementOrdinal = iter.next();
                     }
-                } catch(Exception e) {
+                } catch (Exception e) {
                     log.log(Level.SEVERE, "Add transitive matches failed", e);
                 }
-    
+
                 ordinal = matchingOrdinals.nextSetBit(ordinal + 1);
             }
-    
-            if(!childOrdinals.isEmpty()) {
+
+            if (!childOrdinals.isEmpty()) {
                 matches.put(schema.getElementType(), childOrdinals);
             }
         }
@@ -219,12 +223,12 @@ public class TransitiveSetTraverser {
         BitSet valueOrdinals = valueTypeState == null || valueTypeState.maxOrdinal() < 0 ? null : getOrCreateBitSet(matches, schema.getValueType(), valueTypeState.maxOrdinal());
 
         int ordinal = matchingOrdinals.nextSetBit(0);
-        while(ordinal != -1) {
+        while (ordinal != -1) {
             HollowMapEntryOrdinalIterator iter = typeState.ordinalIterator(ordinal);
-            while(iter.next()) {
-                if(keyOrdinals != null)
+            while (iter.next()) {
+                if (keyOrdinals != null)
                     keyOrdinals.set(iter.getKey());
-                if(valueOrdinals != null)
+                if (valueOrdinals != null)
                     valueOrdinals.set(iter.getValue());
             }
 
@@ -235,17 +239,17 @@ public class TransitiveSetTraverser {
     private static void traverseReferencesOutsideClosure(HollowReadStateEngine stateEngine, String referencerType, String referencedType, Map<String, BitSet> matches, TransitiveSetTraverserAction action) {
         HollowTypeReadState referencerTypeState = stateEngine.getTypeState(referencerType);
 
-        switch(referencerTypeState.getSchema().getSchemaType()) {
-        case OBJECT:
-            traverseReferencesOutsideClosure(stateEngine, (HollowObjectTypeReadState)referencerTypeState, referencedType, matches, action);
-            break;
-        case LIST:
-        case SET:
-            traverseReferencesOutsideClosure(stateEngine, (HollowCollectionTypeReadState)referencerTypeState, referencedType, matches, action);
-            break;
-        case MAP:
-            traverseReferencesOutsideClosure(stateEngine, (HollowMapTypeReadState)referencerTypeState, referencedType, matches, action);
-            break;
+        switch (referencerTypeState.getSchema().getSchemaType()) {
+            case OBJECT:
+                traverseReferencesOutsideClosure(stateEngine, (HollowObjectTypeReadState) referencerTypeState, referencedType, matches, action);
+                break;
+            case LIST:
+            case SET:
+                traverseReferencesOutsideClosure(stateEngine, (HollowCollectionTypeReadState) referencerTypeState, referencedType, matches, action);
+                break;
+            case MAP:
+                traverseReferencesOutsideClosure(stateEngine, (HollowMapTypeReadState) referencerTypeState, referencedType, matches, action);
+                break;
         }
     }
 
@@ -254,16 +258,16 @@ public class TransitiveSetTraverser {
         BitSet referencedClosureMatches = getOrCreateBitSet(closureMatches, referencedType, stateEngine.getTypeState(referencedType).maxOrdinal());
         BitSet referencerClosureMatches = getOrCreateBitSet(closureMatches, schema.getName(), referencerTypeState.maxOrdinal());
 
-        for(int i=0;i<schema.numFields();i++) {
-            if(schema.getFieldType(i) == FieldType.REFERENCE && referencedType.equals(schema.getReferencedType(i))) {
+        for (int i = 0; i < schema.numFields(); i++) {
+            if (schema.getFieldType(i) == FieldType.REFERENCE && referencedType.equals(schema.getReferencedType(i))) {
                 BitSet allReferencerOrdinals = getPopulatedOrdinals(referencerTypeState);
 
                 int ordinal = allReferencerOrdinals.nextSetBit(0);
-                while(ordinal != -1) {
-                    if(!referencerClosureMatches.get(ordinal)) {
+                while (ordinal != -1) {
+                    if (!referencerClosureMatches.get(ordinal)) {
                         int refOrdinal = referencerTypeState.readOrdinal(ordinal, i);
-                        if(refOrdinal != -1) {
-                            if(referencedClosureMatches.get(refOrdinal)) {
+                        if (refOrdinal != -1) {
+                            if (referencedClosureMatches.get(refOrdinal)) {
                                 action.foundReference(referencerClosureMatches, ordinal, referencedClosureMatches, refOrdinal);
                             }
                         }
@@ -278,7 +282,7 @@ public class TransitiveSetTraverser {
     private static void traverseReferencesOutsideClosure(HollowReadStateEngine stateEngine, HollowCollectionTypeReadState referencerTypeState, String referencedType, Map<String, BitSet> closureMatches, TransitiveSetTraverserAction action) {
         HollowCollectionSchema schema = referencerTypeState.getSchema();
 
-        if(!referencedType.equals(schema.getElementType()))
+        if (!referencedType.equals(schema.getElementType()))
             return;
 
         BitSet referencedClosureMatches = getOrCreateBitSet(closureMatches, referencedType, stateEngine.getTypeState(referencedType).maxOrdinal());
@@ -287,12 +291,12 @@ public class TransitiveSetTraverser {
         BitSet allReferencerOrdinals = getPopulatedOrdinals(referencerTypeState);
 
         int ordinal = allReferencerOrdinals.nextSetBit(0);
-        while(ordinal != -1) {
-            if(!referencerClosureMatches.get(ordinal)) {
+        while (ordinal != -1) {
+            if (!referencerClosureMatches.get(ordinal)) {
                 HollowOrdinalIterator iter = referencerTypeState.ordinalIterator(ordinal);
                 int refOrdinal = iter.next();
-                while(refOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
-                    if(referencedClosureMatches.get(refOrdinal)) {
+                while (refOrdinal != HollowOrdinalIterator.NO_MORE_ORDINALS) {
+                    if (referencedClosureMatches.get(refOrdinal)) {
                         action.foundReference(referencerClosureMatches, ordinal, referencedClosureMatches, refOrdinal);
                     }
                     refOrdinal = iter.next();
@@ -314,21 +318,21 @@ public class TransitiveSetTraverser {
         boolean keyTypeMatches = referencedType.equals(schema.getKeyType());
         boolean valueTypeMatches = referencedType.equals(schema.getValueType());
 
-        if(keyTypeMatches || valueTypeMatches) {
+        if (keyTypeMatches || valueTypeMatches) {
             int ordinal = allReferencerOrdinals.nextSetBit(0);
-            while(ordinal != -1) {
-                if(!referencerClosureMatches.get(ordinal)) {
+            while (ordinal != -1) {
+                if (!referencerClosureMatches.get(ordinal)) {
                     HollowMapEntryOrdinalIterator iter = referencerTypeState.ordinalIterator(ordinal);
-                    while(iter.next()) {
-                        if(keyTypeMatches) {
+                    while (iter.next()) {
+                        if (keyTypeMatches) {
                             int refOrdinal = iter.getKey();
-                            if(referencedClosureMatches.get(refOrdinal)) {
+                            if (referencedClosureMatches.get(refOrdinal)) {
                                 action.foundReference(referencerClosureMatches, ordinal, referencedClosureMatches, refOrdinal);
                             }
                         }
-                        if(valueTypeMatches) {
+                        if (valueTypeMatches) {
                             int refOrdinal = iter.getValue();
-                            if(referencedClosureMatches.get(refOrdinal)) {
+                            if (referencedClosureMatches.get(refOrdinal)) {
                                 action.foundReference(referencerClosureMatches, ordinal, referencedClosureMatches, refOrdinal);
                             }
                         }
@@ -345,35 +349,35 @@ public class TransitiveSetTraverser {
     }
 
     private static BitSet getOrCreateBitSet(Map<String, BitSet> bitSets, String typeName, int numBitsRequired) {
-        if(numBitsRequired < 0)
+        if (numBitsRequired < 0)
             numBitsRequired = 0;
 
         BitSet bs = bitSets.get(typeName);
-        if(bs == null) {
+        if (bs == null) {
             bs = new BitSet(numBitsRequired);
             bitSets.put(typeName, bs);
         }
         return bs;
     }
-    
+
     public static interface TransitiveSetTraverserAction {
-        
+
         public void foundReference(BitSet referencerClosureMatches, int referencerOrdinal, BitSet referencedClosureMatches, int referencedOrdinal);
-        
+
         public static final TransitiveSetTraverserAction REMOVE_REFERENCED_OUTSIDE_CLOSURE = new TransitiveSetTraverserAction() {
             @Override
             public void foundReference(BitSet referencerClosureMatches, int referencerOrdinal, BitSet referencedClosureMatches, int referencedOrdinal) {
                 referencedClosureMatches.clear(referencedOrdinal);
             }
         };
-        
+
         public static final TransitiveSetTraverserAction ADD_REFERENCING_OUTSIDE_CLOSURE = new TransitiveSetTraverserAction() {
             @Override
             public void foundReference(BitSet referencerClosureMatches, int referencerOrdinal, BitSet referencedClosureMatches, int referencedOrdinal) {
                 referencerClosureMatches.set(referencerOrdinal);
             }
         };
-        
+
     }
 
 }

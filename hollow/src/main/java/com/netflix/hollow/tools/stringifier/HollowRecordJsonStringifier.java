@@ -34,6 +34,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSetSchema;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
@@ -143,13 +144,13 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
             writer.append("null");
         } else {
             if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
-                appendObjectStringify(writer, dataAccess, (HollowObjectTypeDataAccess)typeDataAccess, ordinal, indentation);
+                appendObjectStringify(writer, dataAccess, (HollowObjectTypeDataAccess) typeDataAccess, ordinal, indentation);
             } else if (typeDataAccess instanceof HollowListTypeDataAccess) {
-                appendListStringify(writer, dataAccess, (HollowListTypeDataAccess)typeDataAccess, ordinal, indentation);
+                appendListStringify(writer, dataAccess, (HollowListTypeDataAccess) typeDataAccess, ordinal, indentation);
             } else if (typeDataAccess instanceof HollowSetTypeDataAccess) {
-                appendSetStringify(writer, dataAccess, (HollowSetTypeDataAccess)typeDataAccess, ordinal, indentation);
+                appendSetStringify(writer, dataAccess, (HollowSetTypeDataAccess) typeDataAccess, ordinal, indentation);
             } else if (typeDataAccess instanceof HollowMapTypeDataAccess) {
-                appendMapStringify(writer, dataAccess, (HollowMapTypeDataAccess)typeDataAccess, ordinal, indentation);
+                appendMapStringify(writer, dataAccess, (HollowMapTypeDataAccess) typeDataAccess, ordinal, indentation);
             }
         }
 
@@ -173,14 +174,12 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
             if (dataAccess.getTypeDataAccess(keyType) instanceof HollowObjectTypeDataAccess) {
                 HollowObjectTypeDataAccess keyTypeDataAccess = (HollowObjectTypeDataAccess) dataAccess.getTypeDataAccess(keyType);
                 HollowObjectSchema keySchema = keyTypeDataAccess.getSchema();
-                if(isPrimitiveWrapper(keySchema)) {
+                if (isPrimitiveWrapper(keySchema)) {
                     keyValueAsObject(writer, dataAccess, indentation, keyTypeDataAccess, valueType, ordinalIterator);
-                }
-                else {
+                } else {
                     keyValueAsList(writer, dataAccess, indentation, keyType, valueType, ordinalIterator);
                 }
-            }
-            else {
+            } else {
                 keyValueAsList(writer, dataAccess, indentation, keyType, valueType, ordinalIterator);
             }
         }
@@ -197,7 +196,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
 
         boolean firstEntry = true;
 
-        while(ordinalIterator.next()) {
+        while (ordinalIterator.next()) {
             if (firstEntry) {
                 firstEntry = false;
             } else {
@@ -241,7 +240,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
 
         boolean firstEntry = true;
 
-        while(ordinalIterator.next()) {
+        while (ordinalIterator.next()) {
             if (firstEntry) {
                 firstEntry = false;
             } else {
@@ -354,7 +353,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
 
             String elementType = schema.getElementType();
 
-            for(int i=0;i<size;i++) {
+            for (int i = 0; i < size; i++) {
                 int elementOrdinal = typeDataAccess.getElementOrdinal(ordinal, i);
 
                 if (prettyPrint) {
@@ -390,7 +389,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
             boolean firstField = true;
             indentation++;
 
-            for(int i=0;i<schema.numFields();i++) {
+            for (int i = 0; i < schema.numFields(); i++) {
                 String fieldName = schema.getFieldName(i);
 
                 if (!typeDataAccess.isNull(ordinal, i)) {
@@ -419,7 +418,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
     }
 
     private void appendFieldStringify(Writer writer, HollowDataAccess dataAccess, int indentation, HollowObjectSchema schema, HollowObjectTypeDataAccess typeDataAccess, int ordinal, int fieldIdx) throws IOException {
-        switch(schema.getFieldType(fieldIdx)) {
+        switch (schema.getFieldType(fieldIdx)) {
             case BOOLEAN:
                 writer.append(typeDataAccess.readBoolean(ordinal, fieldIdx).booleanValue() ? "true" : "false");
                 return;
@@ -483,8 +482,9 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
         }
         return sb.toString();
     }
+
     private void appendIndentation(Writer writer, int indentation) throws IOException {
-        switch(indentation) {
+        switch (indentation) {
             case 0:
                 return;
             case 1:
@@ -515,7 +515,7 @@ public class HollowRecordJsonStringifier implements HollowStringifier<HollowReco
                 writer.append(INDENT + INDENT + INDENT + INDENT + INDENT + INDENT + INDENT + INDENT + INDENT);
                 return;
             default:
-                for(int i=0;i<indentation;i++) {
+                for (int i = 0; i < indentation; i++) {
                     writer.append(INDENT);
                 }
         }

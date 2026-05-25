@@ -32,6 +32,7 @@ import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
 import com.netflix.hollow.tools.history.HollowHistoricalStateDataAccess;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +42,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * A HollowProxyDataAccess delegates all calls to another {@link HollowDataAccess}.
  * <p>
  * This is useful when a {@link com.netflix.hollow.api.consumer.HollowConsumer.ObjectLongevityConfig} calls for the object longevity feature to be enabled.
- * In this case, when a state transition occurs, all existing objects backed by the latest {@link HollowReadStateEngine} 
- * will need to be backed by a {@link HollowHistoricalStateDataAccess}. 
- *   
+ * In this case, when a state transition occurs, all existing objects backed by the latest {@link HollowReadStateEngine}
+ * will need to be backed by a {@link HollowHistoricalStateDataAccess}.
+ *
  */
 public class HollowProxyDataAccess implements HollowDataAccess {
 
@@ -56,18 +57,18 @@ public class HollowProxyDataAccess implements HollowDataAccess {
 
     public void setDataAccess(HollowDataAccess currentDataAccess) {
         this.currentDataAccess = currentDataAccess;
-        for(String type : currentDataAccess.getAllTypes()) {
+        for (String type : currentDataAccess.getAllTypes()) {
             HollowTypeDataAccess typeDataAccess = currentDataAccess.getTypeDataAccess(type);
             HollowTypeProxyDataAccess proxyDataAccess = typeDataAccessMap.get(type);
 
-            if(proxyDataAccess == null) {
-                if(typeDataAccess instanceof HollowObjectTypeDataAccess) {
+            if (proxyDataAccess == null) {
+                if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
                     proxyDataAccess = new HollowObjectProxyDataAccess(this);
-                } else if(typeDataAccess instanceof HollowListTypeDataAccess) {
+                } else if (typeDataAccess instanceof HollowListTypeDataAccess) {
                     proxyDataAccess = new HollowListProxyDataAccess(this);
-                } else if(typeDataAccess instanceof HollowSetTypeDataAccess) {
+                } else if (typeDataAccess instanceof HollowSetTypeDataAccess) {
                     proxyDataAccess = new HollowSetProxyDataAccess(this);
-                } else if(typeDataAccess instanceof HollowMapTypeDataAccess) {
+                } else if (typeDataAccess instanceof HollowMapTypeDataAccess) {
                     proxyDataAccess = new HollowMapProxyDataAccess(this);
                 }
 
@@ -80,15 +81,15 @@ public class HollowProxyDataAccess implements HollowDataAccess {
 
     public void disableDataAccess() {
         this.currentDataAccess = HollowDisabledDataAccess.INSTANCE;
-        for(Map.Entry<String, HollowTypeProxyDataAccess> entry : typeDataAccessMap.entrySet()) {
+        for (Map.Entry<String, HollowTypeProxyDataAccess> entry : typeDataAccessMap.entrySet()) {
             HollowTypeProxyDataAccess proxy = entry.getValue();
-            if(proxy instanceof HollowObjectProxyDataAccess) {
+            if (proxy instanceof HollowObjectProxyDataAccess) {
                 proxy.setCurrentDataAccess(HollowObjectDisabledDataAccess.INSTANCE);
-            } else if(proxy instanceof HollowListProxyDataAccess) {
+            } else if (proxy instanceof HollowListProxyDataAccess) {
                 proxy.setCurrentDataAccess(HollowListDisabledDataAccess.INSTANCE);
-            } else if(proxy instanceof HollowSetProxyDataAccess) {
+            } else if (proxy instanceof HollowSetProxyDataAccess) {
                 proxy.setCurrentDataAccess(HollowSetDisabledDataAccess.INSTANCE);
-            } else if(proxy instanceof HollowMapProxyDataAccess) {
+            } else if (proxy instanceof HollowMapProxyDataAccess) {
                 proxy.setCurrentDataAccess(HollowMapDisabledDataAccess.INSTANCE);
             }
 

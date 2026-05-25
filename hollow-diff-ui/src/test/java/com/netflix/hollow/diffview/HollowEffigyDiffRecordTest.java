@@ -20,7 +20,9 @@ import com.netflix.hollow.diffview.effigy.HollowEffigy;
 import com.netflix.hollow.diffview.effigy.HollowEffigyFactory;
 import com.netflix.hollow.diffview.effigy.pairer.HollowEffigyDiffRecord;
 import com.netflix.hollow.tools.diff.HollowDiff;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 

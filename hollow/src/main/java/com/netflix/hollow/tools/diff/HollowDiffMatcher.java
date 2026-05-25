@@ -22,6 +22,7 @@ import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.util.IntList;
 import com.netflix.hollow.core.util.LongList;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -29,7 +30,7 @@ import java.util.List;
 
 /**
  * Intended for use in the context of a HollowDiff.
- *
+ * <p>
  * This class will match records of a specific type from two data states based on a user defined primary key.
  */
 public class HollowDiffMatcher {
@@ -64,18 +65,18 @@ public class HollowDiffMatcher {
     }
 
     public void calculateMatches() {
-        if (fromTypeState==null) {
+        if (fromTypeState == null) {
             toTypeState.getPopulatedOrdinals().stream().forEach(i -> extraInTo.add(i));
             return;
         }
 
-        if (toTypeState==null) {
+        if (toTypeState == null) {
             fromTypeState.getPopulatedOrdinals().stream().forEach(i -> extraInFrom.add(i));
             return;
         }
 
         // No Primary Key so no matching will be done
-        if (matchPaths==null || matchPaths.isEmpty()) {
+        if (matchPaths == null || matchPaths.isEmpty()) {
             toTypeState.getPopulatedOrdinals().stream().forEach(i -> extraInTo.add(i));
             fromTypeState.getPopulatedOrdinals().stream().forEach(i -> extraInFrom.add(i));
             return;
@@ -91,19 +92,19 @@ public class HollowDiffMatcher {
         BitSet toPopulatedOrdinals = toTypeState.getListener(PopulatedOrdinalListener.class).getPopulatedOrdinals();
 
         int candidateToMatchOrdinal = toPopulatedOrdinals.nextSetBit(0);
-        while(candidateToMatchOrdinal != -1) {
+        while (candidateToMatchOrdinal != -1) {
             Object key[] = toIdx.getRecordKey(candidateToMatchOrdinal);
             int matchedOrdinal = HollowConstants.ORDINAL_NONE;
             try {
                 matchedOrdinal = fromIdx.getMatchingOrdinal(key);
-            } catch(NullPointerException ex) {
+            } catch (NullPointerException ex) {
                 throw new RuntimeException("Error fetching matching ordinal for null type " + toTypeState.getSchema().getName()
                         + " with key field values " + Arrays.asList(key) + " at ordinal : " + candidateToMatchOrdinal
                         + "with stack trace ", ex);
             }
 
-            if(matchedOrdinal != -1) {
-                matchedOrdinals.add(((long)matchedOrdinal << 32) | candidateToMatchOrdinal);
+            if (matchedOrdinal != -1) {
+                matchedOrdinals.add(((long) matchedOrdinal << 32) | candidateToMatchOrdinal);
                 fromUnmatchedOrdinals.clear(matchedOrdinal);
             } else {
                 extraInTo.add(candidateToMatchOrdinal);
@@ -113,7 +114,7 @@ public class HollowDiffMatcher {
         }
 
         int unmatchedFromOrdinal = fromUnmatchedOrdinals.nextSetBit(0);
-        while(unmatchedFromOrdinal != -1) {
+        while (unmatchedFromOrdinal != -1) {
             extraInFrom.add(unmatchedFromOrdinal);
             unmatchedFromOrdinal = fromUnmatchedOrdinals.nextSetBit(unmatchedFromOrdinal + 1);
         }
@@ -134,14 +135,14 @@ public class HollowDiffMatcher {
     public String getKeyDisplayString(HollowObjectTypeReadState state, int ordinal) {
         Object[] key = null;
 
-        if(state == fromTypeState && fromIdx!=null) {
+        if (state == fromTypeState && fromIdx != null) {
             key = fromIdx.getRecordKey(ordinal);
-        } else if(state == toTypeState && toIdx!=null) {
+        } else if (state == toTypeState && toIdx != null) {
             key = toIdx.getRecordKey(ordinal);
         }
 
         // Show Display similar to Hollow Explorer when there is no primary key
-        if(key == null)
+        if (key == null)
             return "ORDINAL:" + ordinal;
 
         return keyDisplayString(key);
@@ -150,7 +151,7 @@ public class HollowDiffMatcher {
     private String keyDisplayString(Object[] key) {
         StringBuilder sb = new StringBuilder(key[0].toString());
 
-        for(int i=1;i<key.length;i++) {
+        for (int i = 1; i < key.length; i++) {
             sb.append(" ");
             sb.append(key[i].toString());
         }

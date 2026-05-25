@@ -25,9 +25,11 @@ import com.netflix.hollow.core.write.HollowBlobWriter;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.BitSet;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

@@ -24,6 +24,7 @@ import com.netflix.hollow.core.schema.HollowCollectionSchema;
 import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -44,8 +45,8 @@ public final class FieldPaths {
      * associated with a primary key.
      *
      * @param dataset the data set
-     * @param type the type name from which to bind the field path
-     * @param path the symbolic field path
+     * @param type    the type name from which to bind the field path
+     * @param path    the symbolic field path
      * @return the field path
      * @throws IllegalArgumentException if the symbolic field path is ill-formed and cannot be bound
      */
@@ -59,7 +60,7 @@ public final class FieldPaths {
         // Erasure trick to avoid copying when it is known the list only contains
         // instances of ObjectFieldSegment
         assert fp.segments.stream().allMatch(o -> o instanceof ObjectFieldSegment);
-        @SuppressWarnings( {"unchecked", "raw"})
+        @SuppressWarnings({"unchecked", "raw"})
         FieldPath<ObjectFieldSegment> result = (FieldPath<ObjectFieldSegment>) (FieldPath) fp;
         return result;
     }
@@ -69,8 +70,8 @@ public final class FieldPaths {
      * associated with a hash index.
      *
      * @param dataset the data set
-     * @param type the type name from which to bind the field path
-     * @param path the symbolic field path
+     * @param type    the type name from which to bind the field path
+     * @param path    the symbolic field path
      * @return the field path
      * @throws IllegalArgumentException if the symbolic field path is ill-formed and cannot be bound
      */
@@ -82,12 +83,12 @@ public final class FieldPaths {
      * Creates a field path given a data set and the field path in symbolic form conforming to paths
      * associated with a prefix index.
      *
-     * @param dataset the data set
-     * @param type the type name from which to bind the field path
-     * @param path the symbolic field path
+     * @param dataset    the data set
+     * @param type       the type name from which to bind the field path
+     * @param path       the symbolic field path
      * @param autoExpand {@code true} if the field path should be expanded (if needed) to a full path referencing
-     * an object field whose type is a non-reference type, otherwise the field path is not expanded and must be
-     * a full path
+     *                   an object field whose type is a non-reference type, otherwise the field path is not expanded and must be
+     *                   a full path
      * @return the field path
      * @throws IllegalArgumentException if the symbolic field path is ill-formed and cannot be bound
      */
@@ -101,15 +102,15 @@ public final class FieldPaths {
     /**
      * Creates a field path given a data set and the field path in symbolic form.
      *
-     * @param dataset the data set
-     * @param type the type name from which to bind the field path
-     * @param path the symbolic field path
-     * @param autoExpand {@code true} if the field path should be expanded (if needed) to a full path referencing
-     * an object field whose type is a non-reference type, otherwise the field path is not expanded
-     * @param requireFullPath {@code true} if a full path is required when {@code autoExpand} is {@code false}.
-     * Ignored if {@code autoExpand} is {@code true}.
+     * @param dataset           the data set
+     * @param type              the type name from which to bind the field path
+     * @param path              the symbolic field path
+     * @param autoExpand        {@code true} if the field path should be expanded (if needed) to a full path referencing
+     *                          an object field whose type is a non-reference type, otherwise the field path is not expanded
+     * @param requireFullPath   {@code true} if a full path is required when {@code autoExpand} is {@code false}.
+     *                          Ignored if {@code autoExpand} is {@code true}.
      * @param traverseSequences {@code true} if lists, sets and maps are traversed, otherwise an
-     * {@code IllegalArgumentException} will be thrown
+     *                          {@code IllegalArgumentException} will be thrown
      * @return the field path
      * @throws IllegalArgumentException if the symbolic field path is ill-formed and cannot be bound
      */
@@ -403,7 +404,8 @@ public final class FieldPaths {
             return noAutoExpand ? path + "!" : path;
         }
 
-        @Override public boolean equals(Object o) {
+        @Override
+        public boolean equals(Object o) {
             if (this == o) {
                 return true;
             }
@@ -416,7 +418,8 @@ public final class FieldPaths {
                     segments.equals(fieldPath.segments);
         }
 
-        @Override public int hashCode() {
+        @Override
+        public int hashCode() {
             return Objects.hash(rootType, segments, noAutoExpand);
         }
     }
@@ -462,7 +465,8 @@ public final class FieldPaths {
             return typeName;
         }
 
-        @Override public boolean equals(Object o) {
+        @Override
+        public boolean equals(Object o) {
             if (this == o) {
                 return true;
             }
@@ -475,7 +479,8 @@ public final class FieldPaths {
                     Objects.equals(typeName, that.typeName);
         }
 
-        @Override public int hashCode() {
+        @Override
+        public int hashCode() {
             return Objects.hash(enclosingSchema, name, typeName);
         }
     }
@@ -520,7 +525,8 @@ public final class FieldPaths {
             return type;
         }
 
-        @Override public boolean equals(Object o) {
+        @Override
+        public boolean equals(Object o) {
             if (this == o) {
                 return true;
             }
@@ -535,7 +541,8 @@ public final class FieldPaths {
                     type == that.type;
         }
 
-        @Override public int hashCode() {
+        @Override
+        public int hashCode() {
             return Objects.hash(super.hashCode(), index, type);
         }
     }

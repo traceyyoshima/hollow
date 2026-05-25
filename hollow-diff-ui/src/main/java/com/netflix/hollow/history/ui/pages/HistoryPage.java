@@ -20,6 +20,7 @@ import com.netflix.hollow.diff.ui.model.HollowHeaderEntry;
 import com.netflix.hollow.history.ui.HollowHistoryUI;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 
@@ -52,7 +54,7 @@ public abstract class HistoryPage {
 
         String commonHeaderEntries = ui.commonHeaderEntries.values().stream()
                 .sorted((a, b) -> Integer.compare(a.position, b.position))
-                .map(pair->pair.value)
+                .map(pair -> pair.value)
                 .reduce("", (a, b) -> a + b);
         ctx.put("commonHeaderEntries", commonHeaderEntries);
 
@@ -63,10 +65,10 @@ public abstract class HistoryPage {
             throw e;
         }
 
-        if(includeHeaderAndFooter())
+        if (includeHeaderAndFooter())
             headerTemplate.merge(ctx, writer);
         template.merge(ctx, writer);
-        if(includeHeaderAndFooter())
+        if (includeHeaderAndFooter())
             footerTemplate.merge(ctx, writer);
     }
 
@@ -75,7 +77,7 @@ public abstract class HistoryPage {
     protected List<HollowHeaderEntry> getHeaderEntries(HollowHistoricalState state) {
         Map<String, String> fromTags = state.getHeaderEntries();
         Map<String, String> toTags = ui.getHistory().getLatestState().getHeaderTags();
-        if(state.getNextState() != null) {
+        if (state.getNextState() != null) {
             toTags = state.getNextState().getHeaderEntries();
         }
 
@@ -85,9 +87,9 @@ public abstract class HistoryPage {
 
         List<HollowHeaderEntry> entries = new ArrayList<HollowHeaderEntry>();
 
-        int i=0;
+        int i = 0;
 
-        for(String key : allKeys) {
+        for (String key : allKeys) {
             entries.add(new HollowHeaderEntry(i++, key, fromTags.get(key), toTags.get(key)));
         }
 

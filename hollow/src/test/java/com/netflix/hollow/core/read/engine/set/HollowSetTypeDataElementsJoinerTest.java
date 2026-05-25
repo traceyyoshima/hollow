@@ -11,11 +11,13 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -28,20 +30,20 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
 
     @Test
     public void testJoin() throws IOException {
-        int[][] setContents = new int[][] {
+        int[][] setContents = new int[][]{
                 {0, 1, 2}
         };
         HollowSetTypeReadState typeReadState = populateTypeStateWith(setContents);
         assertEquals(1, typeReadState.numShards());
 
-        setContents = new int[][] {
+        setContents = new int[][]{
                 {0, 1, 2},
                 {3},
                 {}
         };
         int setSize = 50;
         setContents[2] = new int[setSize];
-        for (int i=4; i<setSize; i++) {
+        for (int i = 4; i < setSize; i++) {
             setContents[2][i] = i;
         }
         HollowSetTypeReadState typeReadStateSharded = populateTypeStateWith(setContents);
@@ -65,15 +67,15 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
 
     @Test
     public void testJoinDifferentFieldWidths() throws IOException {
-        HollowSetTypeReadState typeReadStateSmall = populateTypeStateWith(new int[][] {{1}});
+        HollowSetTypeReadState typeReadStateSmall = populateTypeStateWith(new int[][]{{1}});
         assertEquals(1, typeReadStateSmall.numShards());
         HollowSetTypeDataElements dataElementsSmall = typeReadStateSmall.currentDataElements()[0];
         int widthSmall = dataElementsSmall.bitsPerElement;
         long valSmall = dataElementsSmall.elementData.getElementValue(0, widthSmall);
 
-        int[] bigVals = new int[] {1000, 2000};
-        HollowSetTypeReadState typeReadStateBig = populateTypeStateWith(new int[][] {bigVals});
-        Set<Integer> setOfBigVals =  IntStream.of(bigVals).boxed().collect(Collectors.toSet());
+        int[] bigVals = new int[]{1000, 2000};
+        HollowSetTypeReadState typeReadStateBig = populateTypeStateWith(new int[][]{bigVals});
+        Set<Integer> setOfBigVals = IntStream.of(bigVals).boxed().collect(Collectors.toSet());
         assertEquals(1, typeReadStateBig.numShards());
         HollowSetTypeDataElements dataElementsBig = typeReadStateBig.currentDataElements()[0];
         int widthBig = dataElementsBig.bitsPerElement;
@@ -93,7 +95,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         bucketStart = dataElementsJoined.getStartBucket(1);
         long bucketEnd = dataElementsJoined.getEndBucket(1);
         Set<Integer> bigValsJoined = new HashSet<>();
-        for (long bucket=bucketStart;bucket<bucketEnd;bucket++)  {
+        for (long bucket = bucketStart; bucket < bucketEnd; bucket++) {
             int val = dataElementsJoined.getBucketValue(bucket);
             if (val != dataElementsJoined.emptyBucketValue) {
                 bigValsJoined.add(val);
@@ -118,7 +120,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         p.initializeDataModel(setSchema, schema);
         int targetSize = 16;
         p.getWriteEngine().setTargetMaxTypeShardSize(targetSize);
-        long v1 = oneRunCycle(p, new int[][] {{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}});
+        long v1 = oneRunCycle(p, new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}});
 
         HollowConsumer c = HollowConsumer
                 .withBlobRetriever(blobStore)
@@ -142,7 +144,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         assertEquals(4, c.getStateEngine().getTypeState("TestSet").getShardsVolatile().getShards()[1].getDataElements().maxOrdinal);
         assertEquals(true, c.getStateEngine().isSkipTypeShardUpdateWithNoAdditions());
 
-        long v2 = oneRunCycle(p, new int[][] {{0}, {1}, {3}, {5}, {7}, {9}});
+        long v2 = oneRunCycle(p, new int[][]{{0}, {1}, {3}, {5}, {7}, {9}});
         c.triggerRefreshTo(v2);
         assertEquals(5, c.getStateEngine().getTypeState("TestSet").getShardsVolatile().getShards()[0].getDataElements().maxOrdinal);
         assertEquals(4, c.getStateEngine().getTypeState("TestSet").getShardsVolatile().getShards()[1].getDataElements().maxOrdinal);
@@ -155,24 +157,24 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         reader.readSnapshot(blobStore.retrieveSnapshotBlob(v2).getInputStream());
         assertEquals(c.getStateEngine().getTypeState("TestSet").numShards(), testSnapshot.getTypeState("TestSet").numShards());
 
-        long v3 = oneRunCycle(p, new int[][] {{0}, {1}, {3}, {5}, {7}, {9}, {11}}); // {2} is a ghost
+        long v3 = oneRunCycle(p, new int[][]{{0}, {1}, {3}, {5}, {7}, {9}, {11}}); // {2} is a ghost
         c.triggerRefreshTo(v3);
         assertEquals(1, c.getStateEngine().getTypeState("TestSet").numShards());
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}, {5}, {7}, {9}, {11}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}, {5}, {7}, {9}, {11}});
 
-        long v4 = oneRunCycle(p, new int[][] {{0}, {1}, {3}});
+        long v4 = oneRunCycle(p, new int[][]{{0}, {1}, {3}});
         c.triggerRefreshTo(v4);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}});
 
         c.triggerRefreshTo(v3);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}, {5}, {7}, {9}, {11}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}, {5}, {7}, {9}, {11}});
 
         c.triggerRefreshTo(v2);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}, {5}, {7}, {9}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}, {5}, {7}, {9}});
         assertEquals(2, c.getStateEngine().getTypeState("TestSet").numShards());
 
         c.triggerRefreshTo(v4);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}});
     }
 
     // tests data integrity and delta chain traversal when re-sharding in the presence of lopsided shards (different stats)
@@ -187,7 +189,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         p.initializeDataModel(setSchema, schema);
         int targetSize = 16;
         p.getWriteEngine().setTargetMaxTypeShardSize(targetSize);
-        long v1 = oneRunCycle(p, new int[][] {{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}});
+        long v1 = oneRunCycle(p, new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}});
 
         HollowConsumer c = HollowConsumer
                 .withBlobRetriever(blobStore)
@@ -221,7 +223,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         assertEquals(5, dataElements1.bitsPerFixedLengthSetPortion);
         assertEquals(15, dataElements1.emptyBucketValue);
 
-        long v2 = oneRunCycle(p, new int[][] {{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {1, 2, 3, 16}});
+        long v2 = oneRunCycle(p, new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {1, 2, 3, 16}});
         c.triggerRefreshTo(v2);
         assertEquals(2, c.getStateEngine().getTypeState("TestSet").numShards());
         dataElements0 = (HollowSetTypeDataElements) c.getStateEngine().getTypeState("TestSet").getShardsVolatile().getShards()[0].getDataElements();
@@ -238,40 +240,40 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
         assertEquals(5, dataElements1.bitsPerFixedLengthSetPortion);
         assertEquals(15, dataElements1.emptyBucketValue);
 
-        long v3 = oneRunCycle(p, new int[][] {{0}, {1}, {1, 2, 3, 16}});
+        long v3 = oneRunCycle(p, new int[][]{{0}, {1}, {1, 2, 3, 16}});
         c.triggerRefreshTo(v3);
         assertEquals(2, c.getStateEngine().getTypeState("TestSet").numShards());
 
-        long v4 = oneRunCycle(p, new int[][] {{0}});
+        long v4 = oneRunCycle(p, new int[][]{{0}});
         c.triggerRefreshTo(v4);
         assertEquals(1, c.getStateEngine().getTypeState("TestSet").numShards());
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}});
 
-        long v5 = oneRunCycle(p, new int[][] {{0}, {1}, {3}, {1, 2, 3, 16}});
+        long v5 = oneRunCycle(p, new int[][]{{0}, {1}, {3}, {1, 2, 3, 16}});
         c.triggerRefreshTo(v5);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}, {1, 2, 3, 16}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}, {1, 2, 3, 16}});
 
         c.triggerRefreshTo(v1);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}});
 
         c.triggerRefreshTo(v2);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {1, 2, 3, 16}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {1, 2, 3, 16}});
 
         c.triggerRefreshTo(v5);
-        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][] {{0}, {1}, {3}, {1, 2, 3, 16}});
+        assertDataUnchanged((HollowSetTypeReadState) c.getStateEngine().getTypeState("TestSet"), new int[][]{{0}, {1}, {3}, {1, 2, 3, 16}});
     }
 
     private long oneRunCycle(HollowProducer p, int setContents[][]) {
         return p.runCycle(state -> {
             int maxElement = -1;
-            for(int[] set : setContents) {
-                for(int element : set) {
+            for (int[] set : setContents) {
+                for (int element : set) {
                     if (element > maxElement) {
                         maxElement = element;
                     }
                 }
             }
-            for(int i=0; i<=maxElement; i++) {
+            for (int i = 0; i <= maxElement; i++) {
                 HollowObjectWriteRecord rec = new HollowObjectWriteRecord(schema);
                 rec.setLong("longField", i);
                 rec.setString("stringField", "Value" + i);
@@ -280,7 +282,7 @@ public class HollowSetTypeDataElementsJoinerTest extends AbstractHollowSetTypeDa
 
                 state.getStateEngine().add("TestObject", rec);
             }
-            for(int[] set : setContents) {
+            for (int[] set : setContents) {
                 HollowSetWriteRecord rec = new HollowSetWriteRecord();
                 for (int ordinal : set) {
                     rec.addElement(ordinal);

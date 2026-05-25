@@ -23,12 +23,13 @@ import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.read.dataaccess.HollowMapTypeDataAccess;
 import com.netflix.hollow.core.read.iterator.HollowMapEntryOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowMapSchema;
+
 import java.util.Map;
 import java.util.Map.Entry;
 
 /**
  * This is the extension of the {@link HollowRecordDelegate} interface for cached MAP type records.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, HollowCachedDelegate {
@@ -52,11 +53,11 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
 
         int ordinals[] = new int[HashCodes.hashTableSize(size) * 2];
 
-        for(int i=0;i<ordinals.length;i+=2) {
-            long bucketData = dataAccess.relativeBucket(ordinal, i/2);
+        for (int i = 0; i < ordinals.length; i += 2) {
+            long bucketData = dataAccess.relativeBucket(ordinal, i / 2);
 
-            ordinals[i] = (int)(bucketData >> 32);
-            ordinals[i + 1] = (int)bucketData;
+            ordinals[i] = (int) (bucketData >> 32);
+            ordinals[i + 1] = (int) bucketData;
         }
 
         this.ordinals = ordinals;
@@ -73,20 +74,20 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
 
     @Override
     public V get(HollowMap<K, V> map, int ordinal, Object key) {
-        if(getSchema().getHashKey() != null) {
-            for(int i=0;i<ordinals.length;i+=2) {
-                if(ordinals[i] != -1 && map.equalsKey(ordinals[i], key))
-                    return map.instantiateValue(ordinals[i+1]);
+        if (getSchema().getHashKey() != null) {
+            for (int i = 0; i < ordinals.length; i += 2) {
+                if (ordinals[i] != -1 && map.equalsKey(ordinals[i], key))
+                    return map.instantiateValue(ordinals[i + 1]);
             }
         } else {
             int hashCode = dataAccess.getDataAccess().getHashCodeFinder().hashCode(key);
             int bucket = (HashCodes.hashInt(hashCode) & hashMask) * 2;
-    
-            while(ordinals[bucket] != -1) {
-                if(map.equalsKey(ordinals[bucket], key)) {
+
+            while (ordinals[bucket] != -1) {
+                if (map.equalsKey(ordinals[bucket], key)) {
                     return map.instantiateValue(ordinals[bucket + 1]);
                 }
-    
+
                 bucket += 2;
                 bucket &= ordinals.length - 1;
             }
@@ -97,20 +98,20 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
 
     @Override
     public boolean containsKey(HollowMap<K, V> map, int ordinal, Object key) {
-        if(getSchema().getHashKey() != null) {
-            for(int i=0;i<ordinals.length;i+=2) {
-                if(ordinals[i] != -1 && map.equalsKey(ordinals[i], key))
+        if (getSchema().getHashKey() != null) {
+            for (int i = 0; i < ordinals.length; i += 2) {
+                if (ordinals[i] != -1 && map.equalsKey(ordinals[i], key))
                     return true;
             }
         } else {
             int hashCode = dataAccess.getDataAccess().getHashCodeFinder().hashCode(key);
             int bucket = (HashCodes.hashInt(hashCode) & hashMask) * 2;
-    
-            while(ordinals[bucket] != -1) {
-                if(map.equalsKey(ordinals[bucket], key)) {
+
+            while (ordinals[bucket] != -1) {
+                if (map.equalsKey(ordinals[bucket], key)) {
                     return true;
                 }
-    
+
                 bucket += 2;
                 bucket &= ordinals.length - 1;
             }
@@ -122,17 +123,17 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
     @Override
     public boolean containsValue(HollowMap<K, V> map, int ordinal, Object value) {
         HollowMapEntryOrdinalIterator iter = iterator(ordinal);
-        while(iter.next()) {
-            if(map.equalsValue(iter.getValue(), value))
+        while (iter.next()) {
+            if (map.equalsValue(iter.getValue(), value))
                 return true;
         }
         return false;
     }
-    
+
     @Override
     public K findKey(HollowMap<K, V> map, int ordinal, Object... hashKey) {
         int keyOrdinal = dataAccess.findKey(ordinal, hashKey);
-        if(keyOrdinal != -1)
+        if (keyOrdinal != -1)
             return map.instantiateKey(keyOrdinal);
         return null;
     }
@@ -140,7 +141,7 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
     @Override
     public V findValue(HollowMap<K, V> map, int ordinal, Object... hashKey) {
         int valueOrdinal = dataAccess.findValue(ordinal, hashKey);
-        if(valueOrdinal != -1)
+        if (valueOrdinal != -1)
             return map.instantiateValue(valueOrdinal);
         return null;
     }
@@ -148,16 +149,16 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
     @Override
     public Entry<K, V> findEntry(final HollowMap<K, V> map, int ordinal, Object... hashKey) {
         final long entryOrdinals = dataAccess.findEntry(ordinal, hashKey);
-        if(entryOrdinals != -1L)
+        if (entryOrdinals != -1L)
             return new Map.Entry<K, V>() {
                 @Override
                 public K getKey() {
-                    return map.instantiateKey((int)(entryOrdinals >> 32));
+                    return map.instantiateKey((int) (entryOrdinals >> 32));
                 }
 
                 @Override
                 public V getValue() {
-                    return map.instantiateValue((int)entryOrdinals);
+                    return map.instantiateValue((int) entryOrdinals);
                 }
 
                 @Override
@@ -165,7 +166,7 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
                     throw new UnsupportedOperationException();
                 }
             };
-        
+
         return null;
     }
 
@@ -178,7 +179,7 @@ public class HollowMapCachedDelegate<K, V> implements HollowMapDelegate<K, V>, H
             public boolean next() {
                 do {
                     bucket += 2;
-                } while(bucket < ordinals.length && ordinals[bucket] == -1);
+                } while (bucket < ordinals.length && ordinals[bucket] == -1);
                 return bucket < ordinals.length;
             }
 

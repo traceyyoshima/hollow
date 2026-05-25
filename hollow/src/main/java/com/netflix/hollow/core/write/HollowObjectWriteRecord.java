@@ -56,10 +56,10 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     public void writeDataTo(ByteDataArray buf, HollowObjectSchema translate) {
-        for(int i=0; i < translate.numFields(); i++) {
+        for (int i = 0; i < translate.numFields(); i++) {
             int fieldIndex = schema.getPosition(translate.getFieldName(i));
 
-            if(fieldIndex != -1) {
+            if (fieldIndex != -1) {
                 writeField(buf, fieldIndex);
             } else {
                 writeNull(buf, translate.getFieldType(i));
@@ -70,7 +70,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     private void writeField(ByteDataArray buf, int fieldIndex) {
         if (isNonNull[fieldIndex]) {
             if (getSchema().getFieldType(fieldIndex).isVariableLength())
-                VarInt.writeVInt(buf, (int)fieldData[fieldIndex].length());
+                VarInt.writeVInt(buf, (int) fieldData[fieldIndex].length());
             fieldData[fieldIndex].copyTo(buf);
         } else {
             writeNull(buf, schema.getFieldType(fieldIndex));
@@ -105,7 +105,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     public void setInt(String fieldName, int value) {
-        if(value == Integer.MIN_VALUE) {
+        if (value == Integer.MIN_VALUE) {
             setNull(fieldName);
         } else {
             int fieldIndex = getSchema().getPosition(fieldName);
@@ -120,7 +120,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     public void setLong(String fieldName, long value) {
-        if(value == Long.MIN_VALUE) {
+        if (value == Long.MIN_VALUE) {
             setNull(fieldName);
         } else {
             int fieldIndex = getSchema().getPosition(fieldName);
@@ -167,7 +167,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     public void setBytes(String fieldName, byte[] value) {
-        if(value == null)  return;
+        if (value == null) return;
 
         int fieldIndex = getSchema().getPosition(fieldName);
 
@@ -181,7 +181,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     public void setString(String fieldName, String value) {
-        if(value == null)  return;
+        if (value == null) return;
 
         int fieldIndex = getSchema().getPosition(fieldName);
 
@@ -189,7 +189,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
 
         ByteDataArray buf = getFieldBuffer(fieldIndex);
 
-        for(int i=0;i<value.length();i++) {
+        for (int i = 0; i < value.length(); i++) {
             VarInt.writeVInt(buf, value.charAt(i));
         }
     }
@@ -205,9 +205,9 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     private void writeNull(ByteDataArray buf, FieldType fieldType) {
-        if(fieldType == FieldType.FLOAT) {
+        if (fieldType == FieldType.FLOAT) {
             writeNullFloat(buf);
-        } else if(fieldType == FieldType.DOUBLE) {
+        } else if (fieldType == FieldType.DOUBLE) {
             writeNullDouble(buf);
         } else {
             VarInt.writeVNull(buf);
@@ -216,7 +216,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
 
     /**
      * Returns the buffer which should be used to serialize the data for the field at the given position in the schema.<p>
-     *
+     * <p>
      * This is used by the FastBlobFrameworkSerializer when writing the data for a specific field.
      *
      * @param field
@@ -270,7 +270,7 @@ public class HollowObjectWriteRecord implements HollowWriteRecord {
     }
 
     private void validateFieldType(int fieldIndex, String fieldName, FieldType attemptedFieldType) {
-        if(getSchema().getFieldType(fieldIndex) != attemptedFieldType) {
+        if (getSchema().getFieldType(fieldIndex) != attemptedFieldType) {
             throw new IllegalArgumentException("Attempting to serialize " + attemptedFieldType + " in field " + fieldName + ".  Carefully check your schema for type " + getSchema().getName() + ".");
         }
     }

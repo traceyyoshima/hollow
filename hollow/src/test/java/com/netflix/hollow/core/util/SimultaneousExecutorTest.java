@@ -19,6 +19,7 @@ package com.netflix.hollow.core.util;
 import static org.junit.Assert.fail;
 
 import java.util.concurrent.Callable;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -42,7 +43,8 @@ public class SimultaneousExecutorTest {
         try {
             subject.awaitSuccessfulCompletion();
             fail("Should have thrown Exception");
-        } catch(Exception expected) { }
+        } catch (Exception expected) {
+        }
     }
 
     @Test
@@ -59,7 +61,7 @@ public class SimultaneousExecutorTest {
         } catch (final Exception e) {
         }
     }
-    
+
     @Test
     public void canBeReused() throws Exception {
         subject.execute(new Job(false));
@@ -68,7 +70,7 @@ public class SimultaneousExecutorTest {
         subject.execute(new Job(false));
 
         subject.awaitSuccessfulCompletionOfCurrentTasks();
-        
+
         subject.execute(new Job(false));
         subject.execute(new Job(false));
         subject.execute(new Job(false));
@@ -86,7 +88,7 @@ public class SimultaneousExecutorTest {
         }
 
         public void run() {
-            if(fail)
+            if (fail)
                 throw new RuntimeException("FAIL");
         }
 

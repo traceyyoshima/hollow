@@ -18,6 +18,7 @@ package com.netflix.hollow.core.index;
 
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
+
 import java.util.Spliterator;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
@@ -59,8 +60,8 @@ public class HollowHashIndexResult {
         int bucket = hash & selectBucketMask;
 
         int selectOrdinal = (int) hashIndexState.getSelectHashArray().getElementValue((selectTableStartPointer + bucket) * hashIndexState.getBitsPerSelectHashEntry(), hashIndexState.getBitsPerSelectHashEntry()) - 1;
-        while(selectOrdinal != -1) {
-            if(selectOrdinal == value)
+        while (selectOrdinal != -1) {
+            if (selectOrdinal == value)
                 return true;
 
             bucket = (bucket + 1) & selectBucketMask;
@@ -81,9 +82,9 @@ public class HollowHashIndexResult {
 
             @Override
             public int next() {
-                while(currentBucket < endBucket) {
+                while (currentBucket < endBucket) {
                     int selectOrdinal = (int) hashIndexState.getSelectHashArray().getElementValue((currentBucket++) * hashIndexState.getBitsPerSelectHashEntry(), hashIndexState.getBitsPerSelectHashEntry()) - 1;
-                    if(selectOrdinal != -1)
+                    if (selectOrdinal != -1)
                         return selectOrdinal;
                 }
 

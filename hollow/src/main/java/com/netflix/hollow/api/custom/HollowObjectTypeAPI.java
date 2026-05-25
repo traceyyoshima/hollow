@@ -26,13 +26,14 @@ import com.netflix.hollow.core.read.dataaccess.missing.HollowObjectMissingDataAc
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
+
 import java.util.Arrays;
 
 /**
  * This is the Hollow Type API interface for OBJECT type records.
  * <p>
  * In a Generated Hollow API, this will be extended for each OBJECT type with specific methods to retrieve each field.
- * 
+ *
  * @see HollowTypeAPI
  */
 public abstract class HollowObjectTypeAPI extends HollowTypeAPI {
@@ -49,9 +50,9 @@ public abstract class HollowObjectTypeAPI extends HollowTypeAPI {
 
         HollowObjectSampler boxedFieldAccessSampler = HollowObjectSampler.NULL_SAMPLER;
 
-        if(!(typeDataAccess instanceof HollowObjectMissingDataAccess)) {
+        if (!(typeDataAccess instanceof HollowObjectMissingDataAccess)) {
             HollowObjectSchema schema = typeDataAccess.getSchema();
-            for(int i=0;i<fieldNames.length;i++) {
+            for (int i = 0; i < fieldNames.length; i++) {
                 int fieldPosition = schema.getPosition(fieldNames[i]);
                 fieldIndex[i] = fieldPosition;
             }
@@ -82,13 +83,13 @@ public abstract class HollowObjectTypeAPI extends HollowTypeAPI {
         super.setSamplingDirector(samplingDirector);
         boxedFieldAccessSampler.setSamplingDirector(samplingDirector);
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
         super.setFieldSpecificSamplingDirector(fieldSpec, director);
         boxedFieldAccessSampler.setFieldSpecificSamplingDirector(fieldSpec, director);
     }
-    
+
     @Override
     public void ignoreUpdateThreadForSampling(Thread t) {
         super.ignoreUpdateThreadForSampling(t);

@@ -25,6 +25,7 @@ import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.dataaccess.proxy.HollowProxyDataAccess;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.tools.history.HollowHistoricalStateDataAccess;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -32,13 +33,13 @@ import java.util.List;
 
 /**
  * Detect stale Hollow references and USAGE of stale hollow references.
- *
+ * <p>
  * When obtaining a reference to a hollow object, this reference is not intended to be held on to indefinitely.  This
  * class detects whether references are held and/or used beyond some expected lifetime.
- *
+ * <p>
  * If objects are detected as held beyond some grace period but not used beyond that period, then they will be detached,
  * so they do not hang on to the entire historical data store beyond some length of time.
- *
+ * <p>
  * This class is also responsible for notifying the HollowUpdateListener if stale references or usage is detected.
  */
 public class StaleHollowReferenceDetector {
@@ -69,14 +70,14 @@ public class StaleHollowReferenceDetector {
     }
 
     synchronized boolean isKnownAPIHandle(HollowAPI api) {
-        for(HollowWeakReferenceHandle handle : handles)
-            if(handle.isAPIHandled(api))
+        for (HollowWeakReferenceHandle handle : handles)
+            if (handle.isAPIHandled(api))
                 return true;
         return false;
     }
 
     synchronized void newAPIHandle(HollowAPI api) {
-        for(HollowWeakReferenceHandle handle : handles)
+        for (HollowWeakReferenceHandle handle : handles)
             handle.newAPIAvailable(api);
         handles.add(new HollowWeakReferenceHandle(api));
     }
@@ -84,8 +85,8 @@ public class StaleHollowReferenceDetector {
     private synchronized int countStaleReferenceExistenceSignals() {
         int signals = 0;
 
-        for(HollowWeakReferenceHandle handle : handles) {
-            if(handle.isExistingStaleReferenceHint())
+        for (HollowWeakReferenceHandle handle : handles) {
+            if (handle.isExistingStaleReferenceHint())
                 signals++;
         }
 
@@ -95,8 +96,8 @@ public class StaleHollowReferenceDetector {
     private synchronized int countStaleReferenceUsageSignals() {
         int signals = 0;
 
-        for(HollowWeakReferenceHandle handle : handles) {
-            if(handle.hasBeenUsedSinceReset())
+        for (HollowWeakReferenceHandle handle : handles) {
+            if (handle.hasBeenUsedSinceReset())
                 signals++;
         }
 
@@ -105,10 +106,10 @@ public class StaleHollowReferenceDetector {
 
     private synchronized void housekeeping() {
         Iterator<HollowWeakReferenceHandle> iter = handles.iterator();
-        while(iter.hasNext()) {
+        while (iter.hasNext()) {
             HollowWeakReferenceHandle handle = iter.next();
             handle.housekeeping();
-            if(handle.isFinished())
+            if (handle.isFinished())
                 iter.remove();
         }
     }
@@ -176,38 +177,38 @@ public class StaleHollowReferenceDetector {
         }
 
         private boolean hasBeenUsedSinceReset() {
-            if(sibling == null) {
+            if (sibling == null) {
                 HollowAPI myAPI = apiHandle.get();
-                if(myAPI != null)
+                if (myAPI != null)
                     return myAPI.getDataAccess().hasSampleResults();
             }
             return false;
         }
 
         private void housekeeping() {
-            if(gracePeriodBeginTimestamp != Long.MAX_VALUE) {
-                if(shouldBeginUsageDetectionPeriod())
+            if (gracePeriodBeginTimestamp != Long.MAX_VALUE) {
+                if (shouldBeginUsageDetectionPeriod())
                     beginUsageDetectionPeriod();
-                if(shouldDetach())
+                if (shouldDetach())
                     detach();
                 setUpStackTraceRecording();
             }
         }
 
         private boolean shouldDetach() {
-            if(!detached && System.currentTimeMillis() > (gracePeriodBeginTimestamp + config.gracePeriodMillis() + config.usageDetectionPeriodMillis())) {
-                if(config.forceDropData()) {
+            if (!detached && System.currentTimeMillis() > (gracePeriodBeginTimestamp + config.gracePeriodMillis() + config.usageDetectionPeriodMillis())) {
+                if (config.forceDropData()) {
                     return true;
-                } else if(config.dropDataAutomatically()) {
-                    if(usageDetected)
+                } else if (config.dropDataAutomatically()) {
+                    if (usageDetected)
                         return false;
 
                     HollowAPI api = apiHandle.get();
 
-                    if(api != null) {
+                    if (api != null) {
                         HollowDataAccess dataAccess = api.getDataAccess();
 
-                        if(dataAccess.hasSampleResults()) {
+                        if (dataAccess.hasSampleResults()) {
                             usageDetected = true;
                             return false;
                         }
@@ -222,7 +223,7 @@ public class StaleHollowReferenceDetector {
 
         private void detach() {
             HollowAPI api = apiHandle.get();
-            if(api != null) {
+            if (api != null) {
                 HollowDataAccess dataAccess = api.getDataAccess();
 
                 if (dataAccess instanceof HollowProxyDataAccess)
@@ -242,7 +243,7 @@ public class StaleHollowReferenceDetector {
         private void beginUsageDetectionPeriod() {
             sibling = null;
             HollowAPI hollowAPI = apiHandle.get();
-            if(hollowAPI != null) {
+            if (hollowAPI != null) {
                 hollowAPI.getDataAccess().resetSampling();
                 hollowAPI.setSamplingDirector(ENABLED_SAMPLING_DIRECTOR);
             }
@@ -250,12 +251,12 @@ public class StaleHollowReferenceDetector {
 
         private void setUpStackTraceRecording() {
             HollowAPI api = apiHandle.get();
-            if(api != null) {
+            if (api != null) {
                 HollowDataAccess dataAccess = api.getDataAccess();
-                if(dataAccess instanceof HollowProxyDataAccess) {
+                if (dataAccess instanceof HollowProxyDataAccess) {
                     HollowDataAccess proxiedDataAccess = ((HollowProxyDataAccess) dataAccess).getProxiedDataAccess();
-                    if(proxiedDataAccess instanceof HollowHistoricalStateDataAccess)
-                        ((HollowHistoricalStateDataAccess)proxiedDataAccess).setStackTraceRecorder(config.enableExpiredUsageStackTraces() ? stackTraceRecorder : null);
+                    if (proxiedDataAccess instanceof HollowHistoricalStateDataAccess)
+                        ((HollowHistoricalStateDataAccess) proxiedDataAccess).setStackTraceRecorder(config.enableExpiredUsageStackTraces() ? stackTraceRecorder : null);
                 }
             }
         }
@@ -273,28 +274,28 @@ public class StaleHollowReferenceDetector {
         }
 
         private void newAPIAvailable(HollowAPI api) {
-            if(shouldBeginGracePeriod(api)) {
+            if (shouldBeginGracePeriod(api)) {
                 gracePeriodBeginTimestamp = System.currentTimeMillis();
             }
         }
 
         private boolean shouldBeginGracePeriod(HollowAPI newAPI) {
-            if(gracePeriodBeginTimestamp != Long.MAX_VALUE)
+            if (gracePeriodBeginTimestamp != Long.MAX_VALUE)
                 return false;
             HollowAPI myAPI = apiHandle.get();
-            if(myAPI == null)
+            if (myAPI == null)
                 return false;
-            if(myAPI == newAPI)
+            if (myAPI == newAPI)
                 return false;
-            if(myAPI.getDataAccess() == newAPI.getDataAccess())
+            if (myAPI.getDataAccess() == newAPI.getDataAccess())
                 return false;
-            if(newAPI.getDataAccess() instanceof HollowProxyDataAccess && ((HollowProxyDataAccess)newAPI.getDataAccess()).getProxiedDataAccess() == myAPI.getDataAccess())
+            if (newAPI.getDataAccess() instanceof HollowProxyDataAccess && ((HollowProxyDataAccess) newAPI.getDataAccess()).getProxiedDataAccess() == myAPI.getDataAccess())
                 return false;
-            if(myAPI.getDataAccess() instanceof HollowProxyDataAccess && ((HollowProxyDataAccess)myAPI.getDataAccess()).getProxiedDataAccess() == newAPI.getDataAccess())
+            if (myAPI.getDataAccess() instanceof HollowProxyDataAccess && ((HollowProxyDataAccess) myAPI.getDataAccess()).getProxiedDataAccess() == newAPI.getDataAccess())
                 return false;
-            if(myAPI.getDataAccess() instanceof HollowProxyDataAccess
-              && newAPI.getDataAccess() instanceof HollowProxyDataAccess
-              && ((HollowProxyDataAccess)myAPI.getDataAccess()).getProxiedDataAccess() == ((HollowProxyDataAccess)newAPI.getDataAccess()).getProxiedDataAccess())
+            if (myAPI.getDataAccess() instanceof HollowProxyDataAccess
+                    && newAPI.getDataAccess() instanceof HollowProxyDataAccess
+                    && ((HollowProxyDataAccess) myAPI.getDataAccess()).getProxiedDataAccess() == ((HollowProxyDataAccess) newAPI.getDataAccess()).getProxiedDataAccess())
                 return false;
 
             return true;

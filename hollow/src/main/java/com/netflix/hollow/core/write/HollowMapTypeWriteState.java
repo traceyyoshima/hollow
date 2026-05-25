@@ -27,6 +27,7 @@ import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
 import com.netflix.hollow.core.schema.HollowMapSchema;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.function.Supplier;
@@ -70,7 +71,7 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
     @Override
     public HollowMapSchema getSchema() {
-        return (HollowMapSchema)schema;
+        return (HollowMapSchema) schema;
     }
 
     @Override
@@ -87,53 +88,53 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         int maxValueOrdinal = 0;
 
         int maxMapSize = 0;
-        
+
 
         totalOfMapBuckets = new long[numShards];
         if (numShardsChanged) {
             revTotalOfMapBuckets = new long[revNumShards];
         }
-        
-        for(int i=0;i<=maxOrdinal;i++) {
-            if(currentCyclePopulated.get(i) || previousCyclePopulated.get(i)) {
+
+        for (int i = 0; i <= maxOrdinal; i++) {
+            if (currentCyclePopulated.get(i) || previousCyclePopulated.get(i)) {
                 long pointer = getPointerForData(i);
                 ByteData data = getByteDataForOrdinal(i);
                 int size = VarInt.readVInt(data, pointer);
 
                 int numBuckets = HashCodes.hashTableSize(size);
 
-                if(size > maxMapSize)
+                if (size > maxMapSize)
                     maxMapSize = size;
 
                 pointer += VarInt.sizeOfVInt(size);
 
                 int keyOrdinal = 0;
 
-                for(int j=0;j<size;j++) {
+                for (int j = 0; j < size; j++) {
                     int keyOrdinalDelta = VarInt.readVInt(data, pointer);
                     pointer += VarInt.sizeOfVInt(keyOrdinalDelta);
                     int valueOrdinal = VarInt.readVInt(data, pointer);
                     pointer += VarInt.sizeOfVInt(valueOrdinal);
 
                     keyOrdinal += keyOrdinalDelta;
-                    if(keyOrdinal > maxKeyOrdinal)
+                    if (keyOrdinal > maxKeyOrdinal)
                         maxKeyOrdinal = keyOrdinal;
-                    if(valueOrdinal > maxValueOrdinal)
+                    if (valueOrdinal > maxValueOrdinal)
                         maxValueOrdinal = valueOrdinal;
 
                     pointer += VarInt.nextVLongSize(data, pointer);  /// discard hashed bucket
                 }
 
-                totalOfMapBuckets[i & (numShards-1)] += numBuckets;
+                totalOfMapBuckets[i & (numShards - 1)] += numBuckets;
                 if (numShardsChanged) {
-                    revTotalOfMapBuckets[i & (revNumShards-1)] += numBuckets;
+                    revTotalOfMapBuckets[i & (revNumShards - 1)] += numBuckets;
                 }
             }
         }
-        
+
         long maxShardTotalOfMapBuckets = 0;
-        for(int i=0;i<numShards;i++) {
-            if(totalOfMapBuckets[i] > maxShardTotalOfMapBuckets)
+        for (int i = 0; i < numShards; i++) {
+            if (totalOfMapBuckets[i] > maxShardTotalOfMapBuckets)
                 maxShardTotalOfMapBuckets = totalOfMapBuckets[i];
         }
 
@@ -146,8 +147,8 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
         if (numShardsChanged) {
             long revMaxShardTotalOfMapBuckets = 0;
-            for(int i=0;i<revNumShards;i++) {
-                if(revTotalOfMapBuckets[i] > revMaxShardTotalOfMapBuckets)
+            for (int i = 0; i < revNumShards; i++) {
+                if (revTotalOfMapBuckets[i] > revMaxShardTotalOfMapBuckets)
                     revMaxShardTotalOfMapBuckets = revTotalOfMapBuckets[i];
             }
             revBitsPerMapPointer = 64 - Long.numberOfLeadingZeros(revMaxShardTotalOfMapBuckets);
@@ -163,31 +164,31 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
         long totalOfMapBuckets = 0;
 
-        for(int i=0;i<=maxOrdinal;i++) {
-            if(currentCyclePopulated.get(i) || previousCyclePopulated.get(i)) {
+        for (int i = 0; i <= maxOrdinal; i++) {
+            if (currentCyclePopulated.get(i) || previousCyclePopulated.get(i)) {
                 long pointer = getPointerForData(i);
                 ByteData data = getByteDataForOrdinal(i);
                 int size = VarInt.readVInt(data, pointer);
 
                 int numBuckets = HashCodes.hashTableSize(size);
 
-                if(size > maxMapSize)
+                if (size > maxMapSize)
                     maxMapSize = size;
 
                 pointer += VarInt.sizeOfVInt(size);
 
                 int keyOrdinal = 0;
 
-                for(int j=0;j<size;j++) {
+                for (int j = 0; j < size; j++) {
                     int keyOrdinalDelta = VarInt.readVInt(data, pointer);
                     pointer += VarInt.sizeOfVInt(keyOrdinalDelta);
                     int valueOrdinal = VarInt.readVInt(data, pointer);
                     pointer += VarInt.sizeOfVInt(valueOrdinal);
 
                     keyOrdinal += keyOrdinalDelta;
-                    if(keyOrdinal > maxKeyOrdinal)
+                    if (keyOrdinal > maxKeyOrdinal)
                         maxKeyOrdinal = keyOrdinal;
-                    if(valueOrdinal > maxValueOrdinal)
+                    if (valueOrdinal > maxValueOrdinal)
                         maxValueOrdinal = valueOrdinal;
 
                     pointer += VarInt.nextVLongSize(data, pointer);  /// discard hashed bucket
@@ -201,12 +202,12 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         long bitsPerValueElement = maxValueOrdinal == 0 ? 1 : 64 - Long.numberOfLeadingZeros(maxValueOrdinal);
         long bitsPerMapSizeValue = 64 - Long.numberOfLeadingZeros(maxMapSize);
         long bitsPerMapPointer = 64 - Long.numberOfLeadingZeros(totalOfMapBuckets);
-        
+
         long projectedSizeOfType = (bitsPerMapSizeValue + bitsPerMapPointer) * (maxOrdinal + 1) / 8;
         projectedSizeOfType += ((bitsPerKeyElement + bitsPerValueElement) * totalOfMapBuckets) / 8;
-        
+
         int targetNumShards = 1;
-        while(stateEngine.getTargetMaxTypeShardSize() * targetNumShards < projectedSizeOfType)
+        while (stateEngine.getTargetMaxTypeShardSize() * targetNumShards < projectedSizeOfType)
             targetNumShards *= 2;
         return targetNumShards;
     }
@@ -215,13 +216,13 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
     public void calculateSnapshot() {
         int bitsPerMapFixedLengthPortion = bitsPerMapSizeValue + bitsPerMapPointer;
         int bitsPerMapEntry = bitsPerKeyElement + bitsPerValueElement;
-        
+
         mapPointersAndSizesArray = new FixedLengthElementArray[numShards];
         entryData = new FixedLengthElementArray[numShards];
 
-        for(int i=0;i<numShards;i++) {
-            mapPointersAndSizesArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long)bitsPerMapFixedLengthPortion * (maxShardOrdinal[i] + 1));
-            entryData[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long)bitsPerMapEntry * totalOfMapBuckets[i]);
+        for (int i = 0; i < numShards; i++) {
+            mapPointersAndSizesArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long) bitsPerMapFixedLengthPortion * (maxShardOrdinal[i] + 1));
+            entryData[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long) bitsPerMapEntry * totalOfMapBuckets[i]);
         }
 
         int bucketCounter[] = new int[numShards];
@@ -229,24 +230,24 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
         HollowWriteStateEnginePrimaryKeyHasher primaryKeyHasher = null;
 
-        if(getSchema().getHashKey() != null) {
+        if (getSchema().getHashKey() != null) {
             try {
                 primaryKeyHasher = new HollowWriteStateEnginePrimaryKeyHasher(getSchema().getHashKey(), getStateEngine());
             } catch (FieldPaths.FieldPathException e) {
                 if (e.error == NOT_BINDABLE) {
                     LOG.log(Level.WARNING, "Failed to create a key hasher for " + getSchema().getHashKey() +
-                        " because a field could not be bound to a type in the state");
+                            " because a field could not be bound to a type in the state");
                 } else {
                     throw e;
                 }
             }
         }
 
-        for(int ordinal=0;ordinal<=maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= maxOrdinal; ordinal++) {
             int shardNumber = ordinal & shardMask;
             int shardOrdinal = ordinal / numShards;
 
-            if(currentCyclePopulated.get(ordinal)) {
+            if (currentCyclePopulated.get(ordinal)) {
                 long readPointer = getPointerForData(ordinal);
                 ByteData data = getByteDataForOrdinal(ordinal);
 
@@ -255,15 +256,15 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
                 int numBuckets = HashCodes.hashTableSize(size);
 
-                mapPointersAndSizesArray[shardNumber].setElementValue(((long)bitsPerMapFixedLengthPortion * shardOrdinal) + bitsPerMapPointer, bitsPerMapSizeValue, size);
+                mapPointersAndSizesArray[shardNumber].setElementValue(((long) bitsPerMapFixedLengthPortion * shardOrdinal) + bitsPerMapPointer, bitsPerMapSizeValue, size);
 
                 int keyElementOrdinal = 0;
 
-                for(int j=0;j<numBuckets;j++) {
-                    entryData[shardNumber].setElementValue((long)bitsPerMapEntry * (bucketCounter[shardNumber] + j), bitsPerKeyElement, (1L << bitsPerKeyElement) - 1);
+                for (int j = 0; j < numBuckets; j++) {
+                    entryData[shardNumber].setElementValue((long) bitsPerMapEntry * (bucketCounter[shardNumber] + j), bitsPerKeyElement, (1L << bitsPerKeyElement) - 1);
                 }
 
-                for(int j=0;j<size;j++) {
+                for (int j = 0; j < size; j++) {
                     int keyElementOrdinalDelta = VarInt.readVInt(data, readPointer);
                     readPointer += VarInt.sizeOfVInt(keyElementOrdinalDelta);
                     int valueElementOrdinal = VarInt.readVInt(data, readPointer);
@@ -273,15 +274,15 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
                     keyElementOrdinal += keyElementOrdinalDelta;
 
-                    if(primaryKeyHasher != null)
+                    if (primaryKeyHasher != null)
                         hashedBucket = primaryKeyHasher.getRecordHash(keyElementOrdinal) & (numBuckets - 1);
 
-                    while(entryData[shardNumber].getElementValue((long)bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket), bitsPerKeyElement) != ((1L << bitsPerKeyElement) - 1)) {
+                    while (entryData[shardNumber].getElementValue((long) bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket), bitsPerKeyElement) != ((1L << bitsPerKeyElement) - 1)) {
                         hashedBucket++;
                         hashedBucket &= (numBuckets - 1);
                     }
 
-                    long mapEntryBitOffset = (long)bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket);
+                    long mapEntryBitOffset = (long) bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket);
                     entryData[shardNumber].clearElementValue(mapEntryBitOffset, bitsPerMapEntry);
                     entryData[shardNumber].setElementValue(mapEntryBitOffset, bitsPerKeyElement, keyElementOrdinal);
                     entryData[shardNumber].setElementValue(mapEntryBitOffset + bitsPerKeyElement, bitsPerValueElement, valueElementOrdinal);
@@ -290,31 +291,31 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
                 bucketCounter[shardNumber] += numBuckets;
             }
 
-            mapPointersAndSizesArray[shardNumber].setElementValue((long)bitsPerMapFixedLengthPortion * shardOrdinal, bitsPerMapPointer, bucketCounter[shardNumber]);
+            mapPointersAndSizesArray[shardNumber].setElementValue((long) bitsPerMapFixedLengthPortion * shardOrdinal, bitsPerMapPointer, bucketCounter[shardNumber]);
         }
     }
 
     @Override
     public void writeSnapshot(DataOutputStream os) throws IOException {
         /// for unsharded blobs, support pre v2.1.0 clients
-        if(numShards == 1) {
+        if (numShards == 1) {
             writeSnapshotShard(os, 0);
         } else {
             /// overall max ordinal
             VarInt.writeVInt(os, maxOrdinal);
-            
-            for(int i=0;i<numShards;i++) {
+
+            for (int i = 0; i < numShards; i++) {
                 writeSnapshotShard(os, i);
             }
         }
-        
+
         /// Populated bits
         currentCyclePopulated.serializeBitsTo(os);
 
         mapPointersAndSizesArray = null;
         entryData = null;
     }
-    
+
     private void writeSnapshotShard(DataOutputStream os, int shardNumber) throws IOException {
         int bitsPerMapFixedLengthPortion = bitsPerMapSizeValue + bitsPerMapPointer;
         int bitsPerMapEntry = bitsPerKeyElement + bitsPerValueElement;
@@ -330,16 +331,16 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         VarInt.writeVLong(os, totalOfMapBuckets[shardNumber]);
 
         /// 3) list pointer array
-        int numMapFixedLengthLongs = maxShardOrdinal[shardNumber] == -1 ? 0 : (int)((((long)(maxShardOrdinal[shardNumber] + 1) * bitsPerMapFixedLengthPortion) - 1) / 64) + 1;
+        int numMapFixedLengthLongs = maxShardOrdinal[shardNumber] == -1 ? 0 : (int) ((((long) (maxShardOrdinal[shardNumber] + 1) * bitsPerMapFixedLengthPortion) - 1) / 64) + 1;
         VarInt.writeVInt(os, numMapFixedLengthLongs);
-        for(int i=0;i<numMapFixedLengthLongs;i++) {
+        for (int i = 0; i < numMapFixedLengthLongs; i++) {
             os.writeLong(mapPointersAndSizesArray[shardNumber].get(i));
         }
 
         /// 4) element array
-        int numElementLongs = totalOfMapBuckets[shardNumber] == 0 ? 0 : (int)(((totalOfMapBuckets[shardNumber] * bitsPerMapEntry) - 1) / 64) + 1;
+        int numElementLongs = totalOfMapBuckets[shardNumber] == 0 ? 0 : (int) (((totalOfMapBuckets[shardNumber] * bitsPerMapEntry) - 1) / 64) + 1;
         VarInt.writeVInt(os, numElementLongs);
-        for(int i=0;i<numElementLongs;i++) {
+        for (int i = 0; i < numElementLongs; i++) {
             os.writeLong(entryData[shardNumber].get(i));
         }
     }
@@ -362,13 +363,13 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         entryData = new FixedLengthElementArray[numShards];
         deltaAddedOrdinals = new ByteDataArray[numShards];
         deltaRemovedOrdinals = new ByteDataArray[numShards];
-        
+
         ThreadSafeBitSet deltaAdditions = toCyclePopulated.andNot(fromCyclePopulated);
-        
+
         int shardMask = numShards - 1;
-        
+
         int addedOrdinal = deltaAdditions.nextSetBit(0);
-        while(addedOrdinal != -1) {
+        while (addedOrdinal != -1) {
             numMapsInDelta[addedOrdinal & shardMask]++;
             long readPointer = getPointerForData(addedOrdinal);
             int size = VarInt.readVInt(getByteDataForOrdinal(addedOrdinal), readPointer);
@@ -377,8 +378,8 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
             addedOrdinal = deltaAdditions.nextSetBit(addedOrdinal + 1);
         }
 
-        for(int i=0;i<numShards;i++) {
-            mapPointersAndSizesArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long)numMapsInDelta[i] * bitsPerMapFixedLengthPortion);
+        for (int i = 0; i < numShards; i++) {
+            mapPointersAndSizesArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long) numMapsInDelta[i] * bitsPerMapFixedLengthPortion);
             entryData[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, numBucketsInDelta[i] * bitsPerMapEntry);
             deltaAddedOrdinals[i] = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
             deltaRemovedOrdinals[i] = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
@@ -391,22 +392,22 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
         HollowWriteStateEnginePrimaryKeyHasher primaryKeyHasher = null;
 
-        if(getSchema().getHashKey() != null) {
+        if (getSchema().getHashKey() != null) {
             try {
                 primaryKeyHasher = new HollowWriteStateEnginePrimaryKeyHasher(getSchema().getHashKey(), getStateEngine());
             } catch (FieldPaths.FieldPathException e) {
                 if (e.error == NOT_BINDABLE) {
                     LOG.log(Level.WARNING, "Failed to create a key hasher for " + getSchema().getHashKey() +
-                        " because a field could not be bound to a type in the state");
+                            " because a field could not be bound to a type in the state");
                 } else {
                     throw e;
                 }
             }
         }
 
-        for(int ordinal=0;ordinal<=maxOrdinal;ordinal++) {
+        for (int ordinal = 0; ordinal <= maxOrdinal; ordinal++) {
             int shardNumber = ordinal & shardMask;
-            if(deltaAdditions.get(ordinal)) {
+            if (deltaAdditions.get(ordinal)) {
                 long readPointer = getPointerForData(ordinal);
                 ByteData data = getByteDataForOrdinal(ordinal);
 
@@ -417,16 +418,16 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
                 long endBucketPosition = bucketCounter[shardNumber] + numBuckets;
 
-                mapPointersAndSizesArray[shardNumber].setElementValue((long)bitsPerMapFixedLengthPortion * mapCounter[shardNumber], bitsPerMapPointer, endBucketPosition);
-                mapPointersAndSizesArray[shardNumber].setElementValue(((long)bitsPerMapFixedLengthPortion * mapCounter[shardNumber]) + bitsPerMapPointer, bitsPerMapSizeValue, size);
+                mapPointersAndSizesArray[shardNumber].setElementValue((long) bitsPerMapFixedLengthPortion * mapCounter[shardNumber], bitsPerMapPointer, endBucketPosition);
+                mapPointersAndSizesArray[shardNumber].setElementValue(((long) bitsPerMapFixedLengthPortion * mapCounter[shardNumber]) + bitsPerMapPointer, bitsPerMapSizeValue, size);
 
                 int keyElementOrdinal = 0;
 
-                for(int j=0;j<numBuckets;j++) {
-                    entryData[shardNumber].setElementValue((long)bitsPerMapEntry * (bucketCounter[shardNumber] + j), bitsPerKeyElement, (1L << bitsPerKeyElement) - 1);
+                for (int j = 0; j < numBuckets; j++) {
+                    entryData[shardNumber].setElementValue((long) bitsPerMapEntry * (bucketCounter[shardNumber] + j), bitsPerKeyElement, (1L << bitsPerKeyElement) - 1);
                 }
 
-                for(int j=0;j<size;j++) {
+                for (int j = 0; j < size; j++) {
                     int keyElementOrdinalDelta = VarInt.readVInt(data, readPointer);
                     readPointer += VarInt.sizeOfVInt(keyElementOrdinalDelta);
                     int valueElementOrdinal = VarInt.readVInt(data, readPointer);
@@ -436,15 +437,15 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
 
                     keyElementOrdinal += keyElementOrdinalDelta;
 
-                    if(primaryKeyHasher != null)
+                    if (primaryKeyHasher != null)
                         hashedBucket = primaryKeyHasher.getRecordHash(keyElementOrdinal) & (numBuckets - 1);
 
-                    while(entryData[shardNumber].getElementValue((long)bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket), bitsPerKeyElement) != ((1L << bitsPerKeyElement) - 1)) {
+                    while (entryData[shardNumber].getElementValue((long) bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket), bitsPerKeyElement) != ((1L << bitsPerKeyElement) - 1)) {
                         hashedBucket++;
                         hashedBucket &= (numBuckets - 1);
                     }
 
-                    long mapEntryBitOffset = (long)bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket);
+                    long mapEntryBitOffset = (long) bitsPerMapEntry * (bucketCounter[shardNumber] + hashedBucket);
                     entryData[shardNumber].clearElementValue(mapEntryBitOffset, bitsPerMapEntry);
                     entryData[shardNumber].setElementValue(mapEntryBitOffset, bitsPerKeyElement, keyElementOrdinal);
                     entryData[shardNumber].setElementValue(mapEntryBitOffset + bitsPerKeyElement, bitsPerValueElement, valueElementOrdinal);
@@ -456,7 +457,7 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
                 int shardOrdinal = ordinal / numShards;
                 VarInt.writeVInt(deltaAddedOrdinals[shardNumber], shardOrdinal - previousAddedOrdinal[shardNumber]);
                 previousAddedOrdinal[shardNumber] = shardOrdinal;
-            } else if(fromCyclePopulated.get(ordinal) && !toCyclePopulated.get(ordinal)) {
+            } else if (fromCyclePopulated.get(ordinal) && !toCyclePopulated.get(ordinal)) {
                 int shardOrdinal = ordinal / numShards;
                 VarInt.writeVInt(deltaRemovedOrdinals[shardNumber], shardOrdinal - previousRemovedOrdinal[shardNumber]);
                 previousRemovedOrdinal[shardNumber] = shardOrdinal;
@@ -476,25 +477,25 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         }
 
         /// for unsharded blobs, support pre v2.1.0 clients
-        if(numShards == 1) {
+        if (numShards == 1) {
             writeCalculatedDeltaShard(os, 0, maxShardOrdinal, bitsPerMapPointer, totalOfMapBuckets);
         } else {
             /// overall max ordinal
             VarInt.writeVInt(os, maxOrdinal);
-            
-            for(int i=0;i<numShards;i++) {
+
+            for (int i = 0; i < numShards; i++) {
                 writeCalculatedDeltaShard(os, i, maxShardOrdinal, bitsPerMapPointer, totalOfMapBuckets);
             }
         }
-        
+
         mapPointersAndSizesArray = null;
         entryData = null;
         deltaAddedOrdinals = null;
         deltaRemovedOrdinals = null;
     }
-    
+
     private void writeCalculatedDeltaShard(DataOutputStream os, int shardNumber, int[] maxShardOrdinal, int bitsPerMapPointer, long[] totalOfMapBuckets) throws IOException {
-        
+
         int bitsPerMapFixedLengthPortion = bitsPerMapSizeValue + bitsPerMapPointer;
         int bitsPerMapEntry = bitsPerKeyElement + bitsPerValueElement;
 
@@ -515,16 +516,16 @@ public class HollowMapTypeWriteState extends HollowTypeWriteState {
         VarInt.writeVLong(os, totalOfMapBuckets[shardNumber]);
 
         /// 4) pointer array
-        int numMapFixedLengthLongs = numMapsInDelta[shardNumber] == 0 ? 0 : (int)((((long)numMapsInDelta[shardNumber] * bitsPerMapFixedLengthPortion) - 1) / 64) + 1;
+        int numMapFixedLengthLongs = numMapsInDelta[shardNumber] == 0 ? 0 : (int) ((((long) numMapsInDelta[shardNumber] * bitsPerMapFixedLengthPortion) - 1) / 64) + 1;
         VarInt.writeVInt(os, numMapFixedLengthLongs);
-        for(int i=0;i<numMapFixedLengthLongs;i++) {
+        for (int i = 0; i < numMapFixedLengthLongs; i++) {
             os.writeLong(mapPointersAndSizesArray[shardNumber].get(i));
         }
 
         /// 5) element array
-        int numElementLongs = numBucketsInDelta[shardNumber] == 0 ? 0 : (int)(((numBucketsInDelta[shardNumber] * bitsPerMapEntry) - 1) / 64) + 1;
+        int numElementLongs = numBucketsInDelta[shardNumber] == 0 ? 0 : (int) (((numBucketsInDelta[shardNumber] * bitsPerMapEntry) - 1) / 64) + 1;
         VarInt.writeVInt(os, numElementLongs);
-        for(int i=0;i<numElementLongs;i++) {
+        for (int i = 0; i < numElementLongs; i++) {
             os.writeLong(entryData[shardNumber].get(i));
         }
     }

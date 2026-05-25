@@ -19,6 +19,7 @@ package com.netflix.hollow.api.testdata;
 import com.netflix.hollow.core.write.HollowListWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,19 +30,19 @@ public abstract class HollowTestListRecord<T> extends HollowTestRecord<T> {
     protected HollowTestListRecord(T parent) {
         super(parent);
     }
-    
+
     protected void addElement(HollowTestRecord<?> element) {
         elements.add(element);
     }
-    
-    @SuppressWarnings({ "hiding", "unchecked" })
+
+    @SuppressWarnings({"hiding", "unchecked"})
     public <T extends HollowTestRecord<?>> T getRecord(int idx) {
         return (T) elements.get(idx);
     }
 
     public HollowWriteRecord toWriteRecord(HollowWriteStateEngine writeEngine) {
         HollowListWriteRecord rec = new HollowListWriteRecord();
-        for(HollowTestRecord<?> e : elements) {
+        for (HollowTestRecord<?> e : elements) {
             rec.addElement(e.addTo(writeEngine));
         }
         return rec;

@@ -26,20 +26,20 @@ public class BooleanTypeAPI extends HollowObjectTypeAPI {
     private final BooleanDelegateLookupImpl delegateLookupImpl;
 
     public BooleanTypeAPI(HollowAPI api, HollowObjectTypeDataAccess typeDataAccess) {
-        super(api, typeDataAccess, new String[] {
-            "value"
+        super(api, typeDataAccess, new String[]{
+                "value"
         });
         this.delegateLookupImpl = new BooleanDelegateLookupImpl(this);
     }
 
     public boolean getValue(int ordinal) {
-        if(fieldIndex[0] == -1)
+        if (fieldIndex[0] == -1)
             return missingDataHandler().handleBoolean("Boolean", ordinal, "value") == Boolean.TRUE;
         return getTypeDataAccess().readBoolean(ordinal, fieldIndex[0]) == Boolean.TRUE;
     }
 
     public Boolean getValueBoxed(int ordinal) {
-        if(fieldIndex[0] == -1)
+        if (fieldIndex[0] == -1)
             return missingDataHandler().handleBoolean("Boolean", ordinal, "value");
         return getTypeDataAccess().readBoolean(ordinal, fieldIndex[0]);
     }

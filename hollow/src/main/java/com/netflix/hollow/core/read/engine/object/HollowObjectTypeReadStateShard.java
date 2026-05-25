@@ -25,6 +25,7 @@ import com.netflix.hollow.core.read.engine.HollowTypeReadStateShard;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -70,7 +71,7 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public int readFloat(int ordinal, int fieldIndex) {
-        return (int)readFixedLengthFieldValue(ordinal, fieldIndex);
+        return (int) readFixedLengthFieldValue(ordinal, fieldIndex);
     }
 
     public long readDouble(int ordinal, int fieldIndex) {
@@ -100,51 +101,51 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
     public byte[] readBytes(long startByte, long endByte, int numBitsForField, int fieldIndex) {
         byte[] result;
 
-        if((endByte & (1L << numBitsForField - 1)) != 0)
+        if ((endByte & (1L << numBitsForField - 1)) != 0)
             return null;
 
         startByte &= (1L << numBitsForField - 1) - 1;
 
-        int length = (int)(endByte - startByte);
+        int length = (int) (endByte - startByte);
 
         result = new byte[length];
-        for(int i=0;i<length;i++)
+        for (int i = 0; i < length; i++)
             result[i] = dataElements.varLengthData[fieldIndex].get(startByte + i);
 
         return result;
     }
 
     public String readString(long startByte, long endByte, int numBitsForField, int fieldIndex) {
-        if((endByte & (1L << numBitsForField - 1)) != 0)
+        if ((endByte & (1L << numBitsForField - 1)) != 0)
             return null;
 
         startByte &= (1L << numBitsForField - 1) - 1;
 
-        int length = (int)(endByte - startByte);
+        int length = (int) (endByte - startByte);
 
         return readString(dataElements.varLengthData[fieldIndex], startByte, length);
     }
 
     public boolean isStringFieldEqual(long startByte, long endByte, int numBitsForField, int fieldIndex, String testValue) {
-        if((endByte & (1L << numBitsForField - 1)) != 0)
+        if ((endByte & (1L << numBitsForField - 1)) != 0)
             return testValue == null;
-        if(testValue == null)
+        if (testValue == null)
             return false;
 
         startByte &= (1L << numBitsForField - 1) - 1;
 
-        int length = (int)(endByte - startByte);
+        int length = (int) (endByte - startByte);
 
         return testStringEquality(dataElements.varLengthData[fieldIndex], startByte, length, testValue);
     }
 
     public int findVarLengthFieldHashCode(long startByte, long endByte, int numBitsForField, int fieldIndex) {
-        if((endByte & (1L << numBitsForField - 1)) != 0)
+        if ((endByte & (1L << numBitsForField - 1)) != 0)
             return -1;
 
         startByte &= (1L << numBitsForField - 1) - 1;
 
-        int length = (int)(endByte - startByte);
+        int length = (int) (endByte - startByte);
 
         return HashCodes.hashCode(dataElements.varLengthData[fieldIndex], startByte, length);
     }
@@ -158,7 +159,7 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     long fieldOffset(int ordinal, int fieldIndex) {
-        return ((long)dataElements.bitsPerRecord * ordinal) + dataElements.bitOffsetPerField[fieldIndex];
+        return ((long) dataElements.bitsPerRecord * ordinal) + dataElements.bitOffsetPerField[fieldIndex];
     }
 
     /**
@@ -181,16 +182,16 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     private boolean testStringEquality(ByteData data, long position, int length, String testValue) {
-        if(length < testValue.length()) // can't check exact length here; the length argument is in bytes, which is equal to or greater than the number of characters.
+        if (length < testValue.length()) // can't check exact length here; the length argument is in bytes, which is equal to or greater than the number of characters.
             return false;
 
         long endPosition = position + length;
 
         int count = 0;
 
-        while(position < endPosition && count < testValue.length()) {
+        while (position < endPosition && count < testValue.length()) {
             int c = VarInt.readVInt(data, position);
-            if(testValue.charAt(count++) != (char)c)
+            if (testValue.charAt(count++) != (char) c)
                 return false;
             position += VarInt.sizeOfVInt(c);
         }
@@ -205,36 +206,36 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
         long endByte;
         long startByte;
 
-        if(!(withSchema instanceof HollowObjectSchema))
+        if (!(withSchema instanceof HollowObjectSchema))
             throw new IllegalArgumentException("HollowObjectTypeReadState can only calculate checksum with a HollowObjectSchema: " + schema.getName());
 
-        HollowObjectSchema commonSchema = schema.findCommonSchema((HollowObjectSchema)withSchema);
+        HollowObjectSchema commonSchema = schema.findCommonSchema((HollowObjectSchema) withSchema);
 
         List<String> commonFieldNames = new ArrayList<String>();
-        for(int i=0;i<commonSchema.numFields();i++)
+        for (int i = 0; i < commonSchema.numFields(); i++)
             commonFieldNames.add(commonSchema.getFieldName(i));
         Collections.sort(commonFieldNames);
-        
+
         int fieldIndexes[] = new int[commonFieldNames.size()];
-        for(int i=0;i<commonFieldNames.size();i++) {
+        for (int i = 0; i < commonFieldNames.size(); i++) {
             fieldIndexes[i] = schema.getPosition(commonFieldNames.get(i));
         }
 
         int ordinal = populatedOrdinals.nextSetBit(0);
-        while(ordinal != ORDINAL_NONE) {
-            if((ordinal & shardNumberMask) == shardNumber) {
+        while (ordinal != ORDINAL_NONE) {
+            if ((ordinal & shardNumberMask) == shardNumber) {
                 int shardOrdinal = ordinal >> shardOrdinalShift;
                 checksum.applyInt(ordinal);
-                for(int i=0;i<fieldIndexes.length;i++) {
+                for (int i = 0; i < fieldIndexes.length; i++) {
                     int fieldIdx = fieldIndexes[i];
                     bitOffset = fieldOffset(shardOrdinal, fieldIdx);
                     numBitsForField = dataElements.bitsPerField[fieldIdx];
-                    if(!schema.getFieldType(fieldIdx).isVariableLength()) {
+                    if (!schema.getFieldType(fieldIdx).isVariableLength()) {
                         long fixedLengthValue = numBitsForField <= 56 ?
                                 dataElements.fixedLengthData.getElementValue(bitOffset, numBitsForField)
                                 : dataElements.fixedLengthData.getLargeElementValue(bitOffset, numBitsForField);
-    
-                        if(fixedLengthValue == dataElements.nullValueForField[fieldIdx])
+
+                        if (fixedLengthValue == dataElements.nullValueForField[fieldIdx])
                             checksum.applyInt(Integer.MAX_VALUE);
                         else
                             checksum.applyLong(fixedLengthValue);
@@ -251,30 +252,30 @@ class HollowObjectTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public long getApproximateHeapFootprintInBytes() {
-        long bitsPerFixedLengthData = (long)dataElements.bitsPerRecord * (dataElements.maxOrdinal + 1);
-        
+        long bitsPerFixedLengthData = (long) dataElements.bitsPerRecord * (dataElements.maxOrdinal + 1);
+
         long requiredBytes = bitsPerFixedLengthData / 8;
-        
-        for(int i=0;i<dataElements.varLengthData.length;i++) {
-            if(dataElements.varLengthData[i] != null)
+
+        for (int i = 0; i < dataElements.varLengthData.length; i++) {
+            if (dataElements.varLengthData[i] != null)
                 requiredBytes += dataElements.varLengthData[i].size();
         }
-        
+
         return requiredBytes;
     }
 
     public long getApproximateHoleCostInBytes(BitSet populatedOrdinals, int shardNumber, int numShards) {
         long holeBits = 0;
-        
+
         int holeOrdinal = populatedOrdinals.nextClearBit(0);
-        while((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
-            if((holeOrdinal & (numShards - 1)) == shardNumber)
+        while ((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
+            if ((holeOrdinal & (numShards - 1)) == shardNumber)
                 holeBits += dataElements.bitsPerRecord;
-            
+
             holeOrdinal = populatedOrdinals.nextClearBit(holeOrdinal + 1);
         }
-        
+
         return holeBits / 8;
     }
-    
+
 }

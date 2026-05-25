@@ -20,7 +20,9 @@ import com.netflix.hollow.diffview.effigy.HollowEffigy;
 import com.netflix.hollow.diffview.effigy.HollowEffigy.Field;
 import com.netflix.hollow.diffview.effigy.pairer.HollowEffigyCollectionPairer;
 import com.netflix.hollow.diffview.effigy.pairer.HollowEffigyFieldPairer.EffigyFieldPair;
+
 import java.util.List;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -57,14 +59,14 @@ public class HollowEffigyCollectionPairerTest {
     }
 
     private void assertPair(EffigyFieldPair pair, String expectedFromField1, String expectedToField1) {
-        if(expectedFromField1 != null) {
+        if (expectedFromField1 != null) {
             HollowEffigy element = (HollowEffigy) pair.getFrom().getValue();
             Assert.assertEquals(expectedFromField1, element.getFields().get(0).getValue());
         } else {
             Assert.assertNull(pair.getFrom());
         }
 
-        if(expectedToField1 != null) {
+        if (expectedToField1 != null) {
             HollowEffigy element = (HollowEffigy) pair.getTo().getValue();
             Assert.assertEquals(expectedToField1, element.getFields().get(0).getValue());
         } else {
@@ -74,7 +76,7 @@ public class HollowEffigyCollectionPairerTest {
 
     private HollowEffigy list(HollowEffigy... elements) {
         HollowEffigy list = new HollowEffigy("list");
-        for(HollowEffigy element : elements) {
+        for (HollowEffigy element : elements) {
             list.add(new Field("element", element));
         }
         return list;

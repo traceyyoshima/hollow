@@ -23,6 +23,7 @@ import com.netflix.hollow.core.index.HollowPrimaryKeyIndex;
 import com.netflix.hollow.core.index.key.PrimaryKey;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.tools.stringifier.HollowRecordJsonStringifier;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -551,7 +553,9 @@ public class HollowObjectMapperTest extends AbstractStateEngineTest {
 
         TypeWithFinalAssignedOrdinal() {
             this.__assigned_ordinal = HollowConstants.ORDINAL_NONE;
-        };
+        }
+
+        ;
     }
 
     static class TypeWithIntAssignedOrdinal {

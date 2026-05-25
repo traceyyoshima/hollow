@@ -7,8 +7,10 @@ import static org.junit.Assert.assertNotNull;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.test.HollowReadStateEngineBuilder;
+
 import java.util.Arrays;
 import java.util.Map;
+
 import org.junit.Test;
 
 public class HollowSchemaHashTest {

@@ -21,6 +21,7 @@ import static com.netflix.hollow.core.HollowConstants.ORDINAL_NONE;
 import com.netflix.hollow.core.memory.encoding.HashCodes;
 import com.netflix.hollow.core.read.engine.HollowTypeReadStateShard;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.util.BitSet;
 
 class HollowSetTypeReadStateShard implements HollowTypeReadStateShard {
@@ -44,7 +45,7 @@ class HollowSetTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public int size(int ordinal) {
-        int size = (int)dataElements.setPointerAndSizeData.getElementValue(((long)ordinal * dataElements.bitsPerFixedLengthSetPortion) + dataElements.bitsPerSetPointer, dataElements.bitsPerSetSizeValue);
+        int size = (int) dataElements.setPointerAndSizeData.getElementValue(((long) ordinal * dataElements.bitsPerFixedLengthSetPortion) + dataElements.bitsPerSetPointer, dataElements.bitsPerSetSizeValue);
         return size;
     }
 
@@ -53,12 +54,12 @@ class HollowSetTypeReadStateShard implements HollowTypeReadStateShard {
         long bucket = startBucket + (hashCode & (endBucket - startBucket - 1));
         int bucketOrdinal = dataElements.getBucketValue(bucket);
 
-        while(bucketOrdinal != dataElements.emptyBucketValue) {
-            if(bucketOrdinal == value) {
+        while (bucketOrdinal != dataElements.emptyBucketValue) {
+            if (bucketOrdinal == value) {
                 return true;
             }
             bucket++;
-            if(bucket == endBucket)
+            if (bucket == endBucket)
                 bucket = startBucket;
             bucketOrdinal = dataElements.getBucketValue(bucket);
         }
@@ -67,16 +68,16 @@ class HollowSetTypeReadStateShard implements HollowTypeReadStateShard {
 
     protected void applyShardToChecksum(HollowChecksum checksum, BitSet populatedOrdinals, int shardNumber, int numShards) {
         int ordinal = populatedOrdinals.nextSetBit(shardNumber);
-        while(ordinal != ORDINAL_NONE) {
-            if((ordinal & (numShards - 1)) == shardNumber) {
+        while (ordinal != ORDINAL_NONE) {
+            if ((ordinal & (numShards - 1)) == shardNumber) {
                 int shardOrdinal = ordinal / numShards;
                 int numBuckets = HashCodes.hashTableSize(size(shardOrdinal));
                 long offset = dataElements.getStartBucket(shardOrdinal);
-    
+
                 checksum.applyInt(ordinal);
-                for(int i=0;i<numBuckets;i++) {
+                for (int i = 0; i < numBuckets; i++) {
                     int bucketValue = dataElements.getBucketValue(offset + i);
-                    if(bucketValue != dataElements.emptyBucketValue) {
+                    if (bucketValue != dataElements.emptyBucketValue) {
                         checksum.applyInt(i);
                         checksum.applyInt(bucketValue);
                     }
@@ -92,23 +93,23 @@ class HollowSetTypeReadStateShard implements HollowTypeReadStateShard {
     }
 
     public long getApproximateHeapFootprintInBytes() {
-        long requiredBitsForSetPointers = ((long)dataElements.maxOrdinal + 1) * dataElements.bitsPerFixedLengthSetPortion;
+        long requiredBitsForSetPointers = ((long) dataElements.maxOrdinal + 1) * dataElements.bitsPerFixedLengthSetPortion;
         long requiredBitsForBuckets = dataElements.totalNumberOfBuckets * dataElements.bitsPerElement;
         long requiredBits = requiredBitsForSetPointers + requiredBitsForBuckets;
         return requiredBits / 8;
     }
-    
+
     public long getApproximateHoleCostInBytes(BitSet populatedOrdinals, int shardNumber, int numShards) {
         long holeBits = 0;
-        
+
         int holeOrdinal = populatedOrdinals.nextClearBit(0);
-        while((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
-            if((holeOrdinal & (numShards - 1)) == shardNumber)
+        while ((holeOrdinal >>> shardOrdinalShift) <= dataElements.maxOrdinal) {
+            if ((holeOrdinal & (numShards - 1)) == shardNumber)
                 holeBits += dataElements.bitsPerFixedLengthSetPortion;
-            
+
             holeOrdinal = populatedOrdinals.nextClearBit(holeOrdinal + 1);
         }
-        
+
         return holeBits / 8;
     }
 }

@@ -5,9 +5,11 @@ import com.netflix.hollow.api.objects.generic.GenericHollowObject;
 import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.fs.HollowFilesystemPublisher;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -52,7 +54,7 @@ public class HollowFilesystemConsumerTest {
         return localDir;
     }
 
-    @HollowPrimaryKey(fields="id")
+    @HollowPrimaryKey(fields = "id")
     public static class Entity {
         @SuppressWarnings("unused")
         private final int id;

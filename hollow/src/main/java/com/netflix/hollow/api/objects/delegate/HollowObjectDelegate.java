@@ -22,7 +22,7 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 
 /**
  * This is the extension of the {@link HollowRecordDelegate} interface for OBJECT type records.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public interface HollowObjectDelegate extends HollowRecordDelegate {

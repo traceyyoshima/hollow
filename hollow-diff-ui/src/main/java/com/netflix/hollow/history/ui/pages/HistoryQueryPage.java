@@ -24,11 +24,13 @@ import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.HollowHistory;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoryTypeKeyIndex;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class HistoryQueryPage extends HistoryPage {
@@ -47,9 +49,9 @@ public class HistoryQueryPage extends HistoryPage {
 
         List<HistoryStateQueryMatches> list = new ArrayList<HistoryStateQueryMatches>();
 
-        for(HollowHistoricalState state : history.getHistoricalStates()) {
+        for (HollowHistoricalState state : history.getHistoricalStates()) {
             HistoryStateQueryMatches matches = new HistoryStateQueryMatches(state, ui, VersionTimestampConverter.getTimestamp(state.getVersion(), ui.getTimeZone()), typeQueryKeyMatches);
-            if(matches.hasMatches())
+            if (matches.hasMatches())
                 list.add(matches);
         }
 
@@ -60,9 +62,9 @@ public class HistoryQueryPage extends HistoryPage {
     private Map<String, IntList> typeQueryKeyMatches(HollowHistory history, String query) {
         Map<String, IntList> typeQueryKeyMatches = new HashMap<String, IntList>();
 
-        for(Map.Entry<String, HollowHistoryTypeKeyIndex> entry : history.getKeyIndex().getTypeKeyIndexes().entrySet()) {
+        for (Map.Entry<String, HollowHistoryTypeKeyIndex> entry : history.getKeyIndex().getTypeKeyIndexes().entrySet()) {
             IntList typeQueryResult = entry.getValue().queryIndexedFields(query);
-            if(typeQueryResult.size() != 0)
+            if (typeQueryResult.size() != 0)
                 typeQueryKeyMatches.put(entry.getKey(), typeQueryResult);
         }
         return typeQueryKeyMatches;

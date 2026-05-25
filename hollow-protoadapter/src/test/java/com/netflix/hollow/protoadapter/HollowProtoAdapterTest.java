@@ -55,16 +55,16 @@ public class HollowProtoAdapterTest {
         // Load the compiled proto classes dynamically
         File protoClassesDir = new File("build/test-proto-bin");
         assertTrue("Proto classes directory should exist: " + protoClassesDir.getAbsolutePath(),
-                   protoClassesDir.exists());
+                protoClassesDir.exists());
 
         // Also need main classes for HollowOptions
         File mainClassesDir = new File("build/classes/java/main");
         assertTrue("Main classes directory should exist: " + mainClassesDir.getAbsolutePath(),
-                   mainClassesDir.exists());
+                mainClassesDir.exists());
 
         protoClassLoader = new URLClassLoader(
-            new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
-            this.getClass().getClassLoader()
+                new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
+                this.getClass().getClassLoader()
         );
 
         // Load the generated proto classes using reflection
@@ -125,7 +125,7 @@ public class HollowProtoAdapterTest {
 
         // Verify Person data
         HollowObjectTypeReadState personState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
         assertNotNull("Person state should exist", personState);
 
         assertEquals(123, personState.readInt(ordinal, 0));
@@ -138,7 +138,7 @@ public class HollowProtoAdapterTest {
         assertTrue("Address ordinal should be valid", addressOrdinal >= 0);
 
         HollowObjectTypeReadState addressState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Address");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Address");
         assertEquals("123 Main St", addressState.readString(addressOrdinal, 0));
         assertEquals("San Francisco", addressState.readString(addressOrdinal, 1));
         assertEquals("CA", addressState.readString(addressOrdinal, 2));
@@ -152,7 +152,7 @@ public class HollowProtoAdapterTest {
 
         // Extract primary key from Person message which has hollow_primary_key = "id"
         com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey primaryKey =
-            mapper.extractPrimaryKey(personMessage);
+                mapper.extractPrimaryKey(personMessage);
 
         assertNotNull("Primary key should not be null", primaryKey);
         assertEquals("Person", primaryKey.getType());
@@ -174,28 +174,28 @@ public class HollowProtoAdapterTest {
         mapper.initializeTypeState(personMessage.getDescriptorForType());
 
         HollowObjectSchema personSchema =
-            (HollowObjectSchema) writeStateEngine.getSchema("Person");
+                (HollowObjectSchema) writeStateEngine.getSchema("Person");
         assertNotNull("Person schema should exist", personSchema);
         com.netflix.hollow.core.index.key.PrimaryKey pk = personSchema.getPrimaryKey();
         assertNotNull(
-            "Schema must carry a primary key so downstream indexes and the hollow-history"
-                + " UI can identify records by their logical identity",
-            pk);
-        assertArrayEquals(new String[] {"id"}, pk.getFieldPaths());
+                "Schema must carry a primary key so downstream indexes and the hollow-history"
+                        + " UI can identify records by their logical identity",
+                pk);
+        assertArrayEquals(new String[]{"id"}, pk.getFieldPaths());
 
         // Account's proto declares a composite key — verify that shape too.
         Class<?> accountClass = protoClassLoader.loadClass(
-            "com.netflix.hollow.test.proto.PersonProtos$Account");
+                "com.netflix.hollow.test.proto.PersonProtos$Account");
         Message.Builder accountBuilder = (Message.Builder)
-            accountClass.getMethod("newBuilder").invoke(null);
+                accountClass.getMethod("newBuilder").invoke(null);
         mapper.initializeTypeState(accountBuilder.getDescriptorForType());
         HollowObjectSchema accountSchema =
-            (HollowObjectSchema) writeStateEngine.getSchema("Account");
+                (HollowObjectSchema) writeStateEngine.getSchema("Account");
         assertNotNull("Account schema should exist", accountSchema);
         com.netflix.hollow.core.index.key.PrimaryKey accountPk = accountSchema.getPrimaryKey();
         assertNotNull("Account composite PK must round-trip into schema", accountPk);
         assertArrayEquals(
-            new String[] {"account_id", "region"}, accountPk.getFieldPaths());
+                new String[]{"account_id", "region"}, accountPk.getFieldPaths());
     }
 
     @Test
@@ -204,8 +204,8 @@ public class HollowProtoAdapterTest {
         File protoClassesDir = new File("build/test-proto-bin");
         File mainClassesDir = new File("build/classes/java/main");
         URLClassLoader protoClassLoader = new URLClassLoader(
-            new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
-            this.getClass().getClassLoader()
+                new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
+                this.getClass().getClassLoader()
         );
         Class<?> productClass = protoClassLoader.loadClass("com.netflix.hollow.test.proto.PersonProtos$Product");
         Method newBuilder = productClass.getMethod("newBuilder");
@@ -213,9 +213,9 @@ public class HollowProtoAdapterTest {
 
         // Set product fields
         productBuilder.setField(
-            productBuilder.getDescriptorForType().findFieldByName("id"), 1);
+                productBuilder.getDescriptorForType().findFieldByName("id"), 1);
         productBuilder.setField(
-            productBuilder.getDescriptorForType().findFieldByName("name"), "Test Product");
+                productBuilder.getDescriptorForType().findFieldByName("name"), "Test Product");
         Message product = productBuilder.build();
 
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
@@ -230,11 +230,11 @@ public class HollowProtoAdapterTest {
         int nameFieldPos = productSchema.getPosition("name");
         assertTrue("Field 'name' should exist", nameFieldPos >= 0);
         assertEquals("name field should be REFERENCE",
-            HollowObjectSchema.FieldType.REFERENCE,
-            productSchema.getFieldType(nameFieldPos));
+                HollowObjectSchema.FieldType.REFERENCE,
+                productSchema.getFieldType(nameFieldPos));
         assertEquals("name field should reference ProductTitle (namespaced type)",
-            "ProductTitle",
-            productSchema.getReferencedType(nameFieldPos));
+                "ProductTitle",
+                productSchema.getReferencedType(nameFieldPos));
 
         // Verify ProductTitle wrapper type exists
         HollowObjectSchema productTitleSchema = (HollowObjectSchema) writeStateEngine.getSchema("ProductTitle");
@@ -242,8 +242,8 @@ public class HollowProtoAdapterTest {
         int valueFieldPos = productTitleSchema.getPosition("value");
         assertTrue("ProductTitle should have 'value' field", valueFieldPos >= 0);
         assertEquals("ProductTitle.value should be STRING",
-            HollowObjectSchema.FieldType.STRING,
-            productTitleSchema.getFieldType(valueFieldPos));
+                HollowObjectSchema.FieldType.STRING,
+                productTitleSchema.getFieldType(valueFieldPos));
 
         // Round-trip and verify data
         writeStateEngine.prepareForWrite();
@@ -252,12 +252,12 @@ public class HollowProtoAdapterTest {
 
         // Verify data - read through the wrapper
         HollowObjectTypeReadState productState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Product");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Product");
         int productTitleOrdinal = productState.readOrdinal(ordinal, nameFieldPos);
         assertTrue("ProductTitle ordinal should be valid", productTitleOrdinal >= 0);
 
         HollowObjectTypeReadState productTitleState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("ProductTitle");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("ProductTitle");
         String productName = productTitleState.readString(productTitleOrdinal, valueFieldPos);
         assertEquals("Test Product", productName);
     }
@@ -268,8 +268,8 @@ public class HollowProtoAdapterTest {
         File protoClassesDir = new File("build/test-proto-bin");
         File mainClassesDir = new File("build/classes/java/main");
         URLClassLoader protoClassLoader = new URLClassLoader(
-            new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
-            this.getClass().getClassLoader()
+                new URL[]{protoClassesDir.toURI().toURL(), mainClassesDir.toURI().toURL()},
+                this.getClass().getClassLoader()
         );
         Class<?> accountClass = protoClassLoader.loadClass("com.netflix.hollow.test.proto.PersonProtos$Account");
         Class<?> int32ValueClass = protoClassLoader.loadClass("com.google.protobuf.Int32Value");
@@ -287,13 +287,13 @@ public class HollowProtoAdapterTest {
         Object accountTypeValue = stringValueOf.invoke(null, "CHECKING");
 
         accountBuilder.setField(
-            accountBuilder.getDescriptorForType().findFieldByName("account_id"), "ACC123");
+                accountBuilder.getDescriptorForType().findFieldByName("account_id"), "ACC123");
         accountBuilder.setField(
-            accountBuilder.getDescriptorForType().findFieldByName("region"), "us-west-2");
+                accountBuilder.getDescriptorForType().findFieldByName("region"), "us-west-2");
         accountBuilder.setField(
-            accountBuilder.getDescriptorForType().findFieldByName("balance"), balanceValue);
+                accountBuilder.getDescriptorForType().findFieldByName("balance"), balanceValue);
         accountBuilder.setField(
-            accountBuilder.getDescriptorForType().findFieldByName("account_type"), accountTypeValue);
+                accountBuilder.getDescriptorForType().findFieldByName("account_type"), accountTypeValue);
         Message account = accountBuilder.build();
 
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
@@ -308,24 +308,24 @@ public class HollowProtoAdapterTest {
         // Int32Value unwraps to reference to the underlying int type
         int balanceFieldPos = accountSchema.getPosition("balance");
         assertEquals("balance field should be REFERENCE",
-            HollowObjectSchema.FieldType.REFERENCE,
-            accountSchema.getFieldType(balanceFieldPos));
+                HollowObjectSchema.FieldType.REFERENCE,
+                accountSchema.getFieldType(balanceFieldPos));
         assertEquals("balance field should reference Integer (unwrapped from Int32Value)",
-            "Integer",
-            accountSchema.getReferencedType(balanceFieldPos));
+                "Integer",
+                accountSchema.getReferencedType(balanceFieldPos));
 
         // account_type field should be STRING (inlined due to hollow_inline option)
         // StringValue with hollow_inline unwraps to inline String
         int accountTypeFieldPos = accountSchema.getPosition("account_type");
         assertEquals("account_type field should be STRING (inlined)",
-            HollowObjectSchema.FieldType.STRING,
-            accountSchema.getFieldType(accountTypeFieldPos));
+                HollowObjectSchema.FieldType.STRING,
+                accountSchema.getFieldType(accountTypeFieldPos));
 
         // Verify no Int32Value or StringValue object schemas exist (they should be unwrapped)
         assertNull("Int32Value schema should not exist (unwrapped)",
-            writeStateEngine.getSchema("Int32Value"));
+                writeStateEngine.getSchema("Int32Value"));
         assertNull("StringValue schema should not exist (unwrapped)",
-            writeStateEngine.getSchema("StringValue"));
+                writeStateEngine.getSchema("StringValue"));
 
         // Round-trip and verify data
         writeStateEngine.prepareForWrite();
@@ -333,7 +333,7 @@ public class HollowProtoAdapterTest {
         StateEngineRoundTripper.roundTripSnapshot(writeStateEngine, readStateEngine);
 
         HollowObjectTypeReadState accountState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Account");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Account");
         // balance should be a reference ordinal
         int balanceOrdinal = accountState.readOrdinal(0, balanceFieldPos);
         assertTrue("balance should be a reference (ordinal >= 0)", balanceOrdinal >= 0);
@@ -385,13 +385,13 @@ public class HollowProtoAdapterTest {
         Message.Builder struct1Builder = (Message.Builder) structNewBuilder.invoke(null);
 
         structBuilderPutFields.invoke(struct1Builder, "age",
-            createNumberValue(valueNewBuilder, 35.0));
+                createNumberValue(valueNewBuilder, 35.0));
         structBuilderPutFields.invoke(struct1Builder, "department",
-            createStringValue(valueNewBuilder, "Engineering"));
+                createStringValue(valueNewBuilder, "Engineering"));
         structBuilderPutFields.invoke(struct1Builder, "employeeId",
-            createStringValue(valueNewBuilder, "EMP001"));
+                createStringValue(valueNewBuilder, "EMP001"));
         structBuilderPutFields.invoke(struct1Builder, "active",
-            createBoolValue(valueNewBuilder, true));
+                createBoolValue(valueNewBuilder, true));
 
         person1Builder.setField(person1Builder.getDescriptorForType().findFieldByName("id"), 1);
         person1Builder.setField(person1Builder.getDescriptorForType().findFieldByName("name"), "John Doe");
@@ -418,13 +418,13 @@ public class HollowProtoAdapterTest {
         Message.Builder struct2Builder = (Message.Builder) structNewBuilder.invoke(null);
 
         structBuilderPutFields.invoke(struct2Builder, "fullTime",
-            createStringValue(valueNewBuilder, "yes"));
+                createStringValue(valueNewBuilder, "yes"));
         structBuilderPutFields.invoke(struct2Builder, "department",
-            createStringValue(valueNewBuilder, "Product"));
+                createStringValue(valueNewBuilder, "Product"));
         structBuilderPutFields.invoke(struct2Builder, "remote",
-            createBoolValue(valueNewBuilder, true));
+                createBoolValue(valueNewBuilder, true));
         structBuilderPutFields.invoke(struct2Builder, "level",
-            createStringValue(valueNewBuilder, "Senior"));
+                createStringValue(valueNewBuilder, "Senior"));
 
         person2Builder.setField(person2Builder.getDescriptorForType().findFieldByName("id"), 2);
         person2Builder.setField(person2Builder.getDescriptorForType().findFieldByName("name"), "Jane Smith");
@@ -437,23 +437,23 @@ public class HollowProtoAdapterTest {
         Message.Builder struct3Builder = (Message.Builder) structNewBuilder.invoke(null);
 
         structBuilderPutFields.invoke(struct3Builder, "retired",
-            createBoolValue(valueNewBuilder, true));
+                createBoolValue(valueNewBuilder, true));
         structBuilderPutFields.invoke(struct3Builder, "yearsOfService",
-            createNumberValue(valueNewBuilder, 25.0));
+                createNumberValue(valueNewBuilder, 25.0));
         structBuilderPutFields.invoke(struct3Builder, "exitDate",
-            createStringValue(valueNewBuilder, "2024-12-31"));
+                createStringValue(valueNewBuilder, "2024-12-31"));
 
         // Test nested Struct: add "contact" field with nested Struct value
         Message.Builder nestedStructBuilder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(nestedStructBuilder, "phone",
-            createStringValue(valueNewBuilder, "555-0000"));
+                createStringValue(valueNewBuilder, "555-0000"));
         structBuilderPutFields.invoke(nestedStructBuilder, "preferred",
-            createBoolValue(valueNewBuilder, false));
+                createBoolValue(valueNewBuilder, false));
 
         Message.Builder nestedStructValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         nestedStructValueBuilder.setField(
-            nestedStructValueBuilder.getDescriptorForType().findFieldByName("struct_value"),
-            nestedStructBuilder.build());
+                nestedStructValueBuilder.getDescriptorForType().findFieldByName("struct_value"),
+                nestedStructBuilder.build());
         structBuilderPutFields.invoke(struct3Builder, "contact", nestedStructValueBuilder.build());
 
         // Test null value (NullValue enum)
@@ -482,16 +482,16 @@ public class HollowProtoAdapterTest {
 
         Message.Builder languagesValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         languagesValueBuilder.setField(
-            languagesValueBuilder.getDescriptorForType().findFieldByName("list_value"),
-            listBuilder.build());
+                languagesValueBuilder.getDescriptorForType().findFieldByName("list_value"),
+                listBuilder.build());
 
         structBuilderPutFields.invoke(struct4Builder, "languages", languagesValueBuilder.build());
         structBuilderPutFields.invoke(struct4Builder, "certifications",
-            createNumberValue(valueNewBuilder, 5.0));
+                createNumberValue(valueNewBuilder, 5.0));
         structBuilderPutFields.invoke(struct4Builder, "startDate",
-            createStringValue(valueNewBuilder, "2020-03-15"));
+                createStringValue(valueNewBuilder, "2020-03-15"));
         structBuilderPutFields.invoke(struct4Builder, "permanent",
-            createBoolValue(valueNewBuilder, true));
+                createBoolValue(valueNewBuilder, true));
 
         person4Builder.setField(person4Builder.getDescriptorForType().findFieldByName("id"), 4);
         person4Builder.setField(person4Builder.getDescriptorForType().findFieldByName("name"), "Alice Chen");
@@ -525,36 +525,36 @@ public class HollowProtoAdapterTest {
         // metadata field (Struct) should be REFERENCE (like boxed types)
         int metadataFieldPos = personSchema.getPosition("metadata");
         assertEquals("metadata field (Struct) should be REFERENCE",
-            HollowObjectSchema.FieldType.REFERENCE,
-            personSchema.getFieldType(metadataFieldPos));
+                HollowObjectSchema.FieldType.REFERENCE,
+                personSchema.getFieldType(metadataFieldPos));
         assertEquals("metadata should reference Struct type",
-            "Struct",
-            personSchema.getReferencedType(metadataFieldPos));
+                "Struct",
+                personSchema.getReferencedType(metadataFieldPos));
 
         // Verify hollow_type_name: employee_code should use EmployeeCode wrapper
         int employeeCodePos = personSchema.getPosition("employee_code");
         assertEquals("employee_code should be REFERENCE (namespaced wrapper)",
-            HollowObjectSchema.FieldType.REFERENCE,
-            personSchema.getFieldType(employeeCodePos));
+                HollowObjectSchema.FieldType.REFERENCE,
+                personSchema.getFieldType(employeeCodePos));
         assertEquals("employee_code should reference EmployeeCode type",
-            "EmployeeCode",
-            personSchema.getReferencedType(employeeCodePos));
+                "EmployeeCode",
+                personSchema.getReferencedType(employeeCodePos));
         assertNotNull("EmployeeCode schema should exist", writeStateEngine.getSchema("EmployeeCode"));
 
         // Verify google.protobuf.Int32Value as reference (default)
         int ageYearsPos = personSchema.getPosition("age_years");
         assertEquals("age_years should be REFERENCE",
-            HollowObjectSchema.FieldType.REFERENCE,
-            personSchema.getFieldType(ageYearsPos));
+                HollowObjectSchema.FieldType.REFERENCE,
+                personSchema.getFieldType(ageYearsPos));
         assertEquals("age_years should reference Integer wrapper",
-            "Integer",
-            personSchema.getReferencedType(ageYearsPos));
+                "Integer",
+                personSchema.getReferencedType(ageYearsPos));
 
         // Verify hollow_inline: priority should be inlined INT
         int priorityPos = personSchema.getPosition("priority");
         assertEquals("priority with hollow_inline should be INT (inlined)",
-            HollowObjectSchema.FieldType.INT,
-            personSchema.getFieldType(priorityPos));
+                HollowObjectSchema.FieldType.INT,
+                personSchema.getFieldType(priorityPos));
 
         // Verify that Struct and Value schemas exist (they are separate types)
         assertNotNull("Struct schema should exist", writeStateEngine.getSchema("Struct"));
@@ -603,17 +603,17 @@ public class HollowProtoAdapterTest {
         Message.Builder person1Builder = personMessage.toBuilder();
         person1Builder.clearField(person1Builder.getDescriptorForType().findFieldByName("phone_numbers"));
         person1Builder.addRepeatedField(
-            person1Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-1234");
+                person1Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-1234");
         person1Builder.addRepeatedField(
-            person1Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-5678");
+                person1Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-5678");
         Message person1 = person1Builder.build();
 
         Message.Builder person2Builder = personMessage.toBuilder();
         person2Builder.clearField(person2Builder.getDescriptorForType().findFieldByName("phone_numbers"));
         person2Builder.addRepeatedField(
-            person2Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-5678"); // Reversed!
+                person2Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-5678"); // Reversed!
         person2Builder.addRepeatedField(
-            person2Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-1234");
+                person2Builder.getDescriptorForType().findFieldByName("phone_numbers"), "555-1234");
         Message person2 = person2Builder.build();
 
         // Add both messages
@@ -629,7 +629,7 @@ public class HollowProtoAdapterTest {
 
         // Verify Person data - get both person records
         HollowObjectTypeReadState personState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
 
         // Both persons should reference the SAME list ordinal
         // because ignoreListOrdering is true and they have the same elements
@@ -637,7 +637,7 @@ public class HollowProtoAdapterTest {
         int person2PhoneListOrdinal = personState.readOrdinal(1, 3);
 
         assertEquals("Both persons should reference the same list (deduplicated)",
-                     person1PhoneListOrdinal, person2PhoneListOrdinal);
+                person1PhoneListOrdinal, person2PhoneListOrdinal);
     }
 
     @Test
@@ -648,7 +648,7 @@ public class HollowProtoAdapterTest {
         Message.Builder nodeBuilder = (Message.Builder) newBuilder.invoke(null);
 
         nodeBuilder.setField(
-            nodeBuilder.getDescriptorForType().findFieldByName("value"), "root");
+                nodeBuilder.getDescriptorForType().findFieldByName("value"), "root");
         Message node = nodeBuilder.build();
 
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
@@ -661,9 +661,9 @@ public class HollowProtoAdapterTest {
             fail("Expected IllegalStateException for circular reference");
         } catch (IllegalStateException e) {
             assertTrue("Error message should mention circular reference",
-                e.getMessage().contains("Circular reference detected"));
+                    e.getMessage().contains("Circular reference detected"));
             assertTrue("Error message should mention Node type",
-                e.getMessage().contains("Node"));
+                    e.getMessage().contains("Node"));
         }
     }
 
@@ -671,10 +671,10 @@ public class HollowProtoAdapterTest {
      * Test that lazy schema creation works correctly across multiple snapshot cycles.
      * This tests the concern that schemas created lazily (like Struct/Value) work
      * properly when publishing snapshots and deltas.
-     *
+     * <p>
      * Cycle 1: Add people WITHOUT metadata (no Struct/Value schemas created)
      * Cycle 2: Add people WITH metadata (triggers lazy schema creation)
-     *
+     * <p>
      * Verifies that:
      * - Schemas appear correctly in the state engine
      * - Data from both cycles can be read correctly
@@ -711,7 +711,7 @@ public class HollowProtoAdapterTest {
 
         // Verify person 1 data
         HollowObjectTypeReadState personState1 =
-            (HollowObjectTypeReadState) readEngine1.getTypeState("Person");
+                (HollowObjectTypeReadState) readEngine1.getTypeState("Person");
         assertNotNull("Person state should exist", personState1);
         assertEquals("Should have 1 person", 1, personState1.maxOrdinal() + 1);
 
@@ -738,20 +738,20 @@ public class HollowProtoAdapterTest {
         // Add string value to metadata
         Message.Builder stringValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         stringValueBuilder.setField(
-            stringValueBuilder.getDescriptorForType().findFieldByName("string_value"),
-            "test value");
+                stringValueBuilder.getDescriptorForType().findFieldByName("string_value"),
+                "test value");
         structBuilderPutFields.invoke(struct2Builder, "department", stringValueBuilder.build());
 
         // Add number value to metadata
         Message.Builder numberValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         numberValueBuilder.setField(
-            numberValueBuilder.getDescriptorForType().findFieldByName("number_value"),
-            42.0);
+                numberValueBuilder.getDescriptorForType().findFieldByName("number_value"),
+                42.0);
         structBuilderPutFields.invoke(struct2Builder, "score", numberValueBuilder.build());
 
         person2Builder.setField(
-            person2Builder.getDescriptorForType().findFieldByName("metadata"),
-            struct2Builder.build());
+                person2Builder.getDescriptorForType().findFieldByName("metadata"),
+                struct2Builder.build());
         Message person2 = (Message) build.invoke(person2Builder);
 
         mapper.add(person2);
@@ -768,17 +768,17 @@ public class HollowProtoAdapterTest {
 
         // Verify both people exist in second snapshot
         HollowObjectTypeReadState personState2 =
-            (HollowObjectTypeReadState) readEngine2.getTypeState("Person");
+                (HollowObjectTypeReadState) readEngine2.getTypeState("Person");
         assertNotNull("Person state should exist in second snapshot", personState2);
         assertEquals("Should have 2 people in second snapshot", 2, personState2.maxOrdinal() + 1);
 
         // Verify Struct/Value schemas exist in read engine
         assertNotNull("Struct schema should exist in read engine",
-            readEngine2.getTypeState("Struct"));
+                readEngine2.getTypeState("Struct"));
         assertNotNull("Value schema should exist in read engine",
-            readEngine2.getTypeState("Value"));
+                readEngine2.getTypeState("Value"));
         assertNotNull("MapOfStringToValue schema should exist in read engine",
-            readEngine2.getTypeState("MapOfStringToValue"));
+                readEngine2.getTypeState("MapOfStringToValue"));
 
         // Verify person 1 (no metadata) can still be read
         int person1Id = personState2.readInt(0, personState2.getSchema().getPosition("id"));
@@ -819,8 +819,8 @@ public class HollowProtoAdapterTest {
 
         Message.Builder numberValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         numberValueBuilder.setField(
-            numberValueBuilder.getDescriptorForType().findFieldByName("number_value"),
-            35.0);
+                numberValueBuilder.getDescriptorForType().findFieldByName("number_value"),
+                35.0);
         structBuilderPutFields.invoke(struct1Builder, "age", numberValueBuilder.build());
 
         person1Builder.setField(person1Builder.getDescriptorForType().findFieldByName("id"), 1);
@@ -835,8 +835,8 @@ public class HollowProtoAdapterTest {
 
         Message.Builder stringValueBuilder = (Message.Builder) valueNewBuilder.invoke(null);
         stringValueBuilder.setField(
-            stringValueBuilder.getDescriptorForType().findFieldByName("string_value"),
-            "twenty-eight");
+                stringValueBuilder.getDescriptorForType().findFieldByName("string_value"),
+                "twenty-eight");
         structBuilderPutFields.invoke(struct2Builder, "age", stringValueBuilder.build());
 
         person2Builder.setField(person2Builder.getDescriptorForType().findFieldByName("id"), 2);
@@ -851,16 +851,16 @@ public class HollowProtoAdapterTest {
             Throwable cause = e.getCause();
             assertNotNull("Should have a cause", cause);
             assertTrue("Cause should be IllegalStateException",
-                cause instanceof IllegalStateException);
+                    cause instanceof IllegalStateException);
             String message = cause.getMessage();
             assertTrue("Error message should mention conflicting types",
-                message.contains("Conflicting types"));
+                    message.contains("Conflicting types"));
             assertTrue("Error message should mention the field name 'age'",
-                message.contains("age"));
+                    message.contains("age"));
             assertTrue("Error message should mention number_value",
-                message.contains("number_value"));
+                    message.contains("number_value"));
             assertTrue("Error message should mention string_value",
-                message.contains("string_value"));
+                    message.contains("string_value"));
         }
     }
 
@@ -879,7 +879,7 @@ public class HollowProtoAdapterTest {
 
         Message.Builder builder = (Message.Builder) newBuilder.invoke(null);
         builder.setField(builder.getDescriptorForType().findFieldByName("id"), 1);
-        builder.setField(builder.getDescriptorForType().findFieldByName("counter"), (int)3000000000L); // Large unsigned value > INT32_MAX
+        builder.setField(builder.getDescriptorForType().findFieldByName("counter"), (int) 3000000000L); // Large unsigned value > INT32_MAX
         Message badMessage = (Message) build.invoke(builder);
 
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
@@ -891,13 +891,13 @@ public class HollowProtoAdapterTest {
             fail("Expected IllegalStateException for unsigned field without annotation");
         } catch (IllegalStateException e) {
             assertTrue("Error message should mention uint32",
-                e.getMessage().contains("uint32"));
+                    e.getMessage().contains("uint32"));
             assertTrue("Error message should mention the field name",
-                e.getMessage().contains("counter"));
+                    e.getMessage().contains("counter"));
             assertTrue("Error message should mention negative numbers",
-                e.getMessage().contains("negative"));
+                    e.getMessage().contains("negative"));
             assertTrue("Error message should mention the required annotation",
-                e.getMessage().contains("hollow_unsigned_to_signed"));
+                    e.getMessage().contains("hollow_unsigned_to_signed"));
         }
     }
 
@@ -916,7 +916,7 @@ public class HollowProtoAdapterTest {
         builder.setField(builder.getDescriptorForType().findFieldByName("id"), 1);
         builder.setField(builder.getDescriptorForType().findFieldByName("name"), "Test Person");
         // Set large unsigned values
-        builder.setField(builder.getDescriptorForType().findFieldByName("visitor_count"), (int)3000000000L); // > INT32_MAX
+        builder.setField(builder.getDescriptorForType().findFieldByName("visitor_count"), (int) 3000000000L); // > INT32_MAX
         builder.setField(builder.getDescriptorForType().findFieldByName("total_revenue"), 9000000000000000000L); // Large uint64
         Message person = (Message) build.invoke(builder);
 
@@ -933,16 +933,16 @@ public class HollowProtoAdapterTest {
         StateEngineRoundTripper.roundTripSnapshot(writeStateEngine, readStateEngine);
 
         HollowObjectTypeReadState personState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Person");
         HollowObjectSchema personSchema = personState.getSchema();
 
         int visitorCountPos = personSchema.getPosition("visitor_count");
         assertEquals("visitor_count should be INT",
-            HollowObjectSchema.FieldType.INT, personSchema.getFieldType(visitorCountPos));
+                HollowObjectSchema.FieldType.INT, personSchema.getFieldType(visitorCountPos));
 
         int totalRevenuePos = personSchema.getPosition("total_revenue");
         assertEquals("total_revenue should be LONG",
-            HollowObjectSchema.FieldType.LONG, personSchema.getFieldType(totalRevenuePos));
+                HollowObjectSchema.FieldType.LONG, personSchema.getFieldType(totalRevenuePos));
     }
 
     /**
@@ -964,13 +964,13 @@ public class HollowProtoAdapterTest {
         Message.Builder builder = (Message.Builder) newBuilder.invoke(null);
         builder.setField(builder.getDescriptorForType().findFieldByName("id"), "INV-001");
         builder.addRepeatedField(builder.getDescriptorForType().findFieldByName("tags"),
-            stringValueOf.invoke(null, "electronics"));
+                stringValueOf.invoke(null, "electronics"));
         builder.addRepeatedField(builder.getDescriptorForType().findFieldByName("tags"),
-            stringValueOf.invoke(null, "sale"));
+                stringValueOf.invoke(null, "sale"));
         builder.addRepeatedField(builder.getDescriptorForType().findFieldByName("quantities"),
-            int32ValueOf.invoke(null, 10));
+                int32ValueOf.invoke(null, 10));
         builder.addRepeatedField(builder.getDescriptorForType().findFieldByName("quantities"),
-            int32ValueOf.invoke(null, 25));
+                int32ValueOf.invoke(null, 25));
         Message inventory = builder.build();
 
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
@@ -1001,20 +1001,20 @@ public class HollowProtoAdapterTest {
 
         // Verify Inventory record exists
         HollowObjectTypeReadState inventoryState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Inventory");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Inventory");
         assertNotNull("Inventory state should exist", inventoryState);
         assertEquals("Should have 1 inventory", 1, inventoryState.maxOrdinal() + 1);
 
         // Verify String values are readable
         HollowObjectTypeReadState stringState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("String");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("String");
         assertNotNull("String state should exist", stringState);
         // Should have "electronics", "sale", and "INV-001" (from the id field's primary key)
         assertTrue("Should have String values", stringState.maxOrdinal() >= 1);
 
         // Verify Integer values are readable
         HollowObjectTypeReadState integerState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Integer");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Integer");
         assertNotNull("Integer state should exist", integerState);
         assertTrue("Should have Integer values", integerState.maxOrdinal() >= 1);
     }
@@ -1069,7 +1069,7 @@ public class HollowProtoAdapterTest {
         StateEngineRoundTripper.roundTripSnapshot(writeStateEngine, readStateEngine);
 
         HollowObjectTypeReadState inventoryState =
-            (HollowObjectTypeReadState) readStateEngine.getTypeState("Inventory");
+                (HollowObjectTypeReadState) readStateEngine.getTypeState("Inventory");
         assertNotNull("Inventory state should exist", inventoryState);
         assertEquals("Should have 1 inventory", 1, inventoryState.maxOrdinal() + 1);
     }
@@ -1078,7 +1078,7 @@ public class HollowProtoAdapterTest {
      * Reproduces the delta chain detection issue: when using HollowMessageMapper with
      * google.protobuf.Struct fields, changing a Struct value (e.g., adding a nonce) between
      * cycles should result in hasChangedSinceLastCycle() returning true.
-     *
+     * <p>
      * This test simulates the dgw-control Cinder producer flow:
      * 1. Cycle 1: populate with Person + metadata Struct
      * 2. prepareForNextCycle
@@ -1106,15 +1106,15 @@ public class HollowProtoAdapterTest {
 
         Message.Builder struct1Builder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(struct1Builder, "department",
-            createStringValue(valueNewBuilder, "Engineering"));
+                createStringValue(valueNewBuilder, "Engineering"));
         structBuilderPutFields.invoke(struct1Builder, "nonce",
-            createStringValue(valueNewBuilder, "nonce-value-1"));
+                createStringValue(valueNewBuilder, "nonce-value-1"));
         structBuilderPutFields.invoke(struct1Builder, "score",
-            createNumberValue(valueNewBuilder, 42.0));
+                createNumberValue(valueNewBuilder, 42.0));
         structBuilderPutFields.invoke(struct1Builder, "active",
-            createBoolValue(valueNewBuilder, true));
+                createBoolValue(valueNewBuilder, true));
         person1Builder.setField(person1Builder.getDescriptorForType().findFieldByName("metadata"),
-            struct1Builder.build());
+                struct1Builder.build());
 
         mapper.add(person1Builder.build());
 
@@ -1129,10 +1129,10 @@ public class HollowProtoAdapterTest {
 
         // Verify map data exists in read state
         assertNotNull("MapOfStringToValue should be in read state",
-            readStateEngine1.getTypeState("MapOfStringToValue"));
+                readStateEngine1.getTypeState("MapOfStringToValue"));
         int mapMaxOrdinal = readStateEngine1.getTypeState("MapOfStringToValue").maxOrdinal();
         assertTrue("MapOfStringToValue should have at least 1 entry, but maxOrdinal=" + mapMaxOrdinal,
-            mapMaxOrdinal >= 0);
+                mapMaxOrdinal >= 0);
 
         // --- Prepare for cycle 2 ---
         writeStateEngine.prepareForNextCycle();
@@ -1144,15 +1144,15 @@ public class HollowProtoAdapterTest {
 
         Message.Builder struct2Builder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(struct2Builder, "department",
-            createStringValue(valueNewBuilder, "Engineering"));
+                createStringValue(valueNewBuilder, "Engineering"));
         structBuilderPutFields.invoke(struct2Builder, "nonce",
-            createStringValue(valueNewBuilder, "nonce-value-2"));  // DIFFERENT string
+                createStringValue(valueNewBuilder, "nonce-value-2"));  // DIFFERENT string
         structBuilderPutFields.invoke(struct2Builder, "score",
-            createNumberValue(valueNewBuilder, 99.0));  // DIFFERENT number
+                createNumberValue(valueNewBuilder, 99.0));  // DIFFERENT number
         structBuilderPutFields.invoke(struct2Builder, "active",
-            createBoolValue(valueNewBuilder, false));  // DIFFERENT bool
+                createBoolValue(valueNewBuilder, false));  // DIFFERENT bool
         person2Builder.setField(person2Builder.getDescriptorForType().findFieldByName("metadata"),
-            struct2Builder.build());
+                struct2Builder.build());
 
         mapper.add(person2Builder.build());
 
@@ -1164,7 +1164,7 @@ public class HollowProtoAdapterTest {
         }
 
         assertTrue(debug.toString(),
-            writeStateEngine.hasChangedSinceLastCycle());
+                writeStateEngine.hasChangedSinceLastCycle());
 
         // Verify delta produces different data
         writeStateEngine.prepareForWrite();
@@ -1180,20 +1180,20 @@ public class HollowProtoAdapterTest {
 
         Message.Builder struct3Builder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(struct3Builder, "department",
-            createStringValue(valueNewBuilder, "Engineering"));
+                createStringValue(valueNewBuilder, "Engineering"));
         structBuilderPutFields.invoke(struct3Builder, "nonce",
-            createStringValue(valueNewBuilder, "nonce-value-2"));  // SAME as cycle 2
+                createStringValue(valueNewBuilder, "nonce-value-2"));  // SAME as cycle 2
         structBuilderPutFields.invoke(struct3Builder, "score",
-            createNumberValue(valueNewBuilder, 99.0));  // SAME as cycle 2
+                createNumberValue(valueNewBuilder, 99.0));  // SAME as cycle 2
         structBuilderPutFields.invoke(struct3Builder, "active",
-            createBoolValue(valueNewBuilder, false));  // SAME as cycle 2
+                createBoolValue(valueNewBuilder, false));  // SAME as cycle 2
         person3Builder.setField(person3Builder.getDescriptorForType().findFieldByName("metadata"),
-            struct3Builder.build());
+                struct3Builder.build());
 
         mapper.add(person3Builder.build());
 
         assertFalse("Should NOT detect changes when data is identical",
-            writeStateEngine.hasChangedSinceLastCycle());
+                writeStateEngine.hasChangedSinceLastCycle());
     }
 
     /**
@@ -1217,7 +1217,7 @@ public class HollowProtoAdapterTest {
         HollowMessageMapper mapper1 = new HollowMessageMapper(writeEngine1);
 
         Message person1 = buildPersonWithNonce(personNewBuilder, structNewBuilder, valueNewBuilder,
-            structBuilderPutFields, 1, "Alice", "nonce-value-1");
+                structBuilderPutFields, 1, "Alice", "nonce-value-1");
         mapper1.add(person1);
 
         writeEngine1.prepareForWrite();
@@ -1238,11 +1238,11 @@ public class HollowProtoAdapterTest {
 
         // --- Cycle 2: populate with DIFFERENT nonce ---
         Message person2 = buildPersonWithNonce(personNewBuilder, structNewBuilder, valueNewBuilder,
-            structBuilderPutFields, 1, "Alice", "nonce-value-2");
+                structBuilderPutFields, 1, "Alice", "nonce-value-2");
         mapper2.add(person2);
 
         assertTrue("Should detect changes after restore when Struct field value differs",
-            writeEngine2.hasChangedSinceLastCycle());
+                writeEngine2.hasChangedSinceLastCycle());
     }
 
     /**
@@ -1283,7 +1283,7 @@ public class HollowProtoAdapterTest {
         StateEngineRoundTripper.roundTripSnapshot(writeEngine1, readEngine1);
 
         assertNull("Snapshot must not contain Struct (simulates old snapshot)",
-            readEngine1.getTypeState("Struct"));
+                readEngine1.getTypeState("Struct"));
 
         // --- Simulate restart with fixed mapper ---
         HollowWriteStateEngine writeEngine2 = new HollowWriteStateEngine();
@@ -1302,9 +1302,9 @@ public class HollowProtoAdapterTest {
 
         Message.Builder struct2Builder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(struct2Builder, "nonce",
-            createStringValue(valueNewBuilder, "fresh-nonce"));
+                createStringValue(valueNewBuilder, "fresh-nonce"));
         hobby2Builder.setField(hobby2Builder.getDescriptorForType().findFieldByName("config"),
-            struct2Builder.build());
+                struct2Builder.build());
 
         Message.Builder person2Builder = (Message.Builder) personNewBuilder.invoke(null);
         person2Builder.setField(person2Builder.getDescriptorForType().findFieldByName("id"), 1);
@@ -1322,29 +1322,29 @@ public class HollowProtoAdapterTest {
         }
 
         assertTrue("Schema count must grow when Struct is added inside nested repeated field; " + debug,
-            typesAfter > typesBefore);
+                typesAfter > typesBefore);
         assertTrue(debug.toString(),
-            writeEngine2.hasChangedSinceLastCycle());
+                writeEngine2.hasChangedSinceLastCycle());
     }
 
     /**
      * Reproduces a production scenario we hit with the DGW Control Cinder producer on
      * test env.
-     *
+     * <p>
      * Historical context:
-     *   1. An old (buggy) version of HollowMessageMapper did not emit Struct/Value/
-     *      ListValue/MapOfStringToValue types. Snapshots published by that version
-     *      contain Person records with the `metadata` (Struct) field UNSET, and the
-     *      snapshot's type set lacks Struct entirely.
-     *   2. We redeployed with the fix. The new producer calls initializeTypeState()
-     *      (which adds Person + PersistenceConfiguration schemas that DO reference
-     *      Struct) and then restores from the old buggy snapshot.
-     *   3. Next cycle, the producer populates Person records WITH the metadata Struct
-     *      set from the source of truth.
-     *
+     * 1. An old (buggy) version of HollowMessageMapper did not emit Struct/Value/
+     * ListValue/MapOfStringToValue types. Snapshots published by that version
+     * contain Person records with the `metadata` (Struct) field UNSET, and the
+     * snapshot's type set lacks Struct entirely.
+     * 2. We redeployed with the fix. The new producer calls initializeTypeState()
+     * (which adds Person + PersistenceConfiguration schemas that DO reference
+     * Struct) and then restores from the old buggy snapshot.
+     * 3. Next cycle, the producer populates Person records WITH the metadata Struct
+     * set from the source of truth.
+     * <p>
      * Expected: hasChangedSinceLastCycle() returns true and a delta is published.
      * Observed in prod: every cycle reports "no delta" forever.
-     *
+     * <p>
      * This test must fail before the Hollow fix lands and pass after it.
      */
     @Test
@@ -1375,9 +1375,9 @@ public class HollowProtoAdapterTest {
         StateEngineRoundTripper.roundTripSnapshot(writeEngine1, readEngine1);
 
         assertNull("Snapshot should NOT contain a Struct type (simulates old snapshot)",
-            readEngine1.getTypeState("Struct"));
+                readEngine1.getTypeState("Struct"));
         assertNull("Snapshot should NOT contain a Value type (simulates old snapshot)",
-            readEngine1.getTypeState("Value"));
+                readEngine1.getTypeState("Value"));
 
         // --- Simulate restart with fixed mapper ---
         HollowWriteStateEngine writeEngine2 = new HollowWriteStateEngine();
@@ -1390,18 +1390,18 @@ public class HollowProtoAdapterTest {
 
         int typesBefore = writeEngine2.getSchemas().size();
         System.out.println("Types before populate: " + typesBefore
-            + " " + writeEngine2.getSchemas().stream()
+                + " " + writeEngine2.getSchemas().stream()
                 .map(com.netflix.hollow.core.schema.HollowSchema::getName)
                 .collect(Collectors.toList()));
 
         // --- Cycle 2: write Person WITH metadata Struct populated ---
         Message person2 = buildPersonWithNonce(personNewBuilder, structNewBuilder, valueNewBuilder,
-            structBuilderPutFields, 1, "Alice", "first-nonce");
+                structBuilderPutFields, 1, "Alice", "first-nonce");
         mapper2.add(person2);
 
         int typesAfter = writeEngine2.getSchemas().size();
         System.out.println("Types after populate: " + typesAfter
-            + " " + writeEngine2.getSchemas().stream()
+                + " " + writeEngine2.getSchemas().stream()
                 .map(com.netflix.hollow.core.schema.HollowSchema::getName)
                 .collect(Collectors.toList()));
 
@@ -1412,9 +1412,9 @@ public class HollowProtoAdapterTest {
         }
 
         assertTrue("Schema count should grow when Struct content is added on cycle 2; " + debug,
-            typesAfter > typesBefore);
+                typesAfter > typesBefore);
         assertTrue(debug.toString(),
-            writeEngine2.hasChangedSinceLastCycle());
+                writeEngine2.hasChangedSinceLastCycle());
     }
 
     private Message buildPersonWithNonce(
@@ -1426,11 +1426,11 @@ public class HollowProtoAdapterTest {
 
         Message.Builder structBuilder = (Message.Builder) structNewBuilder.invoke(null);
         structBuilderPutFields.invoke(structBuilder, "department",
-            createStringValue(valueNewBuilder, "Engineering"));
+                createStringValue(valueNewBuilder, "Engineering"));
         structBuilderPutFields.invoke(structBuilder, "nonce",
-            createStringValue(valueNewBuilder, nonce));
+                createStringValue(valueNewBuilder, nonce));
         personBuilder.setField(personBuilder.getDescriptorForType().findFieldByName("metadata"),
-            structBuilder.build());
+                structBuilder.build());
 
         return personBuilder.build();
     }

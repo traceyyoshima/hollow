@@ -21,13 +21,14 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.read.missing.MissingDataHandler;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
+
 import java.util.Collection;
 import java.util.List;
 
 /**
- * A {@link HollowDataAccess} is a consumer's root handle to a Hollow dataset.  
+ * A {@link HollowDataAccess} is a consumer's root handle to a Hollow dataset.
  * <p>
- * The most common type of {@link HollowDataAccess} is a {@link HollowReadStateEngine}.  
+ * The most common type of {@link HollowDataAccess} is a {@link HollowReadStateEngine}.
  *
  */
 public interface HollowDataAccess extends HollowDataset {
@@ -40,7 +41,7 @@ public interface HollowDataAccess extends HollowDataset {
 
     /**
      * @param typeName The type name
-     * @param ordinal optional parameter.  When known, may provide a more optimal data access implementation for traversal of historical data access.
+     * @param ordinal  optional parameter.  When known, may provide a more optimal data access implementation for traversal of historical data access.
      * @return The handle to data for a specific type in this dataset.
      */
     HollowTypeDataAccess getTypeDataAccess(String typeName, int ordinal);
@@ -49,10 +50,10 @@ public interface HollowDataAccess extends HollowDataset {
      * @return The names of all types in this dataset
      */
     Collection<String> getAllTypes();
-    
+
     @Override
     List<HollowSchema> getSchemas();
-    
+
     @Override
     HollowSchema getSchema(String name);
 

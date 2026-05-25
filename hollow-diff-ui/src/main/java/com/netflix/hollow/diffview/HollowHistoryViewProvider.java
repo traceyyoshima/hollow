@@ -20,6 +20,7 @@ import com.netflix.hollow.history.ui.HollowHistoryUI;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
 import com.netflix.hollow.ui.HollowUISession;
+
 import javax.servlet.http.HttpServletRequest;
 
 public class HollowHistoryViewProvider implements HollowObjectViewProvider {
@@ -44,8 +45,8 @@ public class HollowHistoryViewProvider implements HollowObjectViewProvider {
         HollowHistoryView objectView = (HollowHistoryView) session.getAttribute("hollow-history-view");
 
         long currentRandomizedTag = historyUI.getHistory().getLatestState().getCurrentRandomizedTag();
-        
-        if(objectView != null
+
+        if (objectView != null
                 && objectView.getHistoricalVersion() == version
                 && objectView.getType().equals(type)
                 && objectView.getKeyOrdinal() == keyOrdinal

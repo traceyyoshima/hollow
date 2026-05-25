@@ -28,6 +28,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
 import com.netflix.hollow.core.util.IntList;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,7 +49,7 @@ class TraversalTreeBuilder {
         this.type = type;
         this.fieldPaths = fieldPaths;
         this.fieldMatchLists = new IntList[fieldPaths.length];
-        for(int i=0;i<fieldPaths.length;i++)
+        for (int i = 0; i < fieldPaths.length; i++)
             fieldMatchLists[i] = new IntList();
         this.fieldTypeDataAccess = new HollowTypeDataAccess[fieldPaths.length];
         this.fieldSchemaPositions = new int[fieldPaths.length];
@@ -73,21 +74,21 @@ class TraversalTreeBuilder {
         List<HollowIndexerTraversalNode> allNodes = new ArrayList<HollowIndexerTraversalNode>();
         allNodes.add(rootNode);
 
-        for(int i=0;i<fieldPaths.length;i++) {
+        for (int i = 0; i < fieldPaths.length; i++) {
             String fieldPath = fieldPaths[i];
             String pathElements[] = "".equals(fieldPath) ? new String[0] : fieldPath.split("\\.");
 
-            if(pathElements.length == 0) {
+            if (pathElements.length == 0) {
                 rootNode.setIndexedFieldPosition(i);
                 fieldTypeDataAccess[i] = rootTypeDataAccess;
             } else {
                 HollowTypeDataAccess typeDataAccess = rootTypeDataAccess;
                 HollowIndexerTraversalNode currentNode = rootNode;
 
-                for(int j=0;j<pathElements.length;j++) {
+                for (int j = 0; j < pathElements.length; j++) {
                     String pathElement = pathElements[j];
                     HollowIndexerTraversalNode child = currentNode.getChild(pathElement);
-                    if(child == null) {
+                    if (child == null) {
                         child = createChildNode(typeDataAccess, pathElement);
                         currentNode.addChild(pathElement, child);
                         allNodes.add(child);
@@ -95,12 +96,12 @@ class TraversalTreeBuilder {
 
                     currentNode = child;
 
-                    if(j == pathElements.length - 1) {
+                    if (j == pathElements.length - 1) {
                         currentNode.setIndexedFieldPosition(i);
                         fieldTypeDataAccess[i] = typeDataAccess;
-                        if(typeDataAccess instanceof HollowObjectTypeDataAccess) {
-                            HollowObjectSchema schema = (HollowObjectSchema)typeDataAccess.getSchema();
-                            if(schema.getFieldType(pathElement) == FieldType.REFERENCE) {
+                        if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
+                            HollowObjectSchema schema = (HollowObjectSchema) typeDataAccess.getSchema();
+                            if (schema.getFieldType(pathElement) == FieldType.REFERENCE) {
                                 fieldSchemaPositions[i] = -1;
                                 fieldTypeDataAccess[i] = getChildDataAccess(typeDataAccess, pathElement);
                             } else {
@@ -121,7 +122,7 @@ class TraversalTreeBuilder {
             }
         }
 
-        for(HollowIndexerTraversalNode node : allNodes) {
+        for (HollowIndexerTraversalNode node : allNodes) {
             node.setUpMultiplication();
             node.setUpChildren();
         }
@@ -131,23 +132,23 @@ class TraversalTreeBuilder {
 
 
     private HollowIndexerTraversalNode createChildNode(HollowTypeDataAccess typeDataAccess, String childName) {
-        if(typeDataAccess instanceof HollowObjectTypeDataAccess) {
+        if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
             HollowObjectTypeDataAccess objectAccess = (HollowObjectTypeDataAccess) typeDataAccess;
             HollowObjectSchema schema = objectAccess.getSchema();
             int fieldIdx = schema.getPosition(childName);
 
-            if(schema.getFieldType(fieldIdx) == FieldType.REFERENCE) {
+            if (schema.getFieldType(fieldIdx) == FieldType.REFERENCE) {
                 String childType = schema.getReferencedType(fieldIdx);
                 HollowTypeDataAccess childTypeAccess = dataAccess.getTypeDataAccess(childType);
                 return createTypeNode(childTypeAccess);
             } else {
                 return new HollowIndexerObjectFieldTraversalNode(objectAccess, fieldMatchLists);
             }
-        } else if(typeDataAccess instanceof HollowCollectionTypeDataAccess) {
+        } else if (typeDataAccess instanceof HollowCollectionTypeDataAccess) {
             HollowCollectionSchema schema = (HollowCollectionSchema) typeDataAccess.getSchema();
             HollowTypeDataAccess childTypeAccess = dataAccess.getTypeDataAccess(schema.getElementType());
             return createTypeNode(childTypeAccess);
-        } else if(typeDataAccess instanceof HollowMapTypeDataAccess) {
+        } else if (typeDataAccess instanceof HollowMapTypeDataAccess) {
             HollowMapSchema schema = (HollowMapSchema) typeDataAccess.getSchema();
             String childType = "key".equals(childName) ? schema.getKeyType() : schema.getValueType();
             HollowTypeDataAccess childTypeAccess = dataAccess.getTypeDataAccess(childType);
@@ -158,15 +159,15 @@ class TraversalTreeBuilder {
     }
 
     private HollowTypeDataAccess getChildDataAccess(HollowTypeDataAccess typeDataAccess, String childName) {
-        if(typeDataAccess instanceof HollowObjectTypeDataAccess) {
+        if (typeDataAccess instanceof HollowObjectTypeDataAccess) {
             HollowObjectSchema schema = (HollowObjectSchema) typeDataAccess.getSchema();
             int fieldIdx = schema.getPosition(childName);
             String childType = schema.getReferencedType(fieldIdx);
             return dataAccess.getTypeDataAccess(childType);
-        } else if(typeDataAccess instanceof HollowCollectionTypeDataAccess) {
+        } else if (typeDataAccess instanceof HollowCollectionTypeDataAccess) {
             HollowCollectionSchema schema = (HollowCollectionSchema) typeDataAccess.getSchema();
             return dataAccess.getTypeDataAccess(schema.getElementType());
-        } else if(typeDataAccess instanceof HollowMapTypeDataAccess) {
+        } else if (typeDataAccess instanceof HollowMapTypeDataAccess) {
             HollowMapSchema schema = (HollowMapSchema) typeDataAccess.getSchema();
             String childType = "key".equals(childName) ? schema.getKeyType() : schema.getValueType();
             return dataAccess.getTypeDataAccess(childType);
@@ -176,13 +177,13 @@ class TraversalTreeBuilder {
     }
 
     private HollowIndexerTraversalNode createTypeNode(HollowTypeDataAccess typeDataAccess) {
-        if(typeDataAccess instanceof HollowObjectTypeDataAccess)
+        if (typeDataAccess instanceof HollowObjectTypeDataAccess)
             return new HollowIndexerObjectTraversalNode((HollowObjectTypeDataAccess) typeDataAccess, fieldMatchLists);
-        else if(typeDataAccess instanceof HollowListTypeDataAccess)
+        else if (typeDataAccess instanceof HollowListTypeDataAccess)
             return new HollowIndexerListTraversalNode((HollowListTypeDataAccess) typeDataAccess, fieldMatchLists);
-        else if(typeDataAccess instanceof HollowSetTypeDataAccess)
+        else if (typeDataAccess instanceof HollowSetTypeDataAccess)
             return new HollowIndexerCollectionTraversalNode(typeDataAccess, fieldMatchLists);
-        else if(typeDataAccess instanceof HollowMapTypeDataAccess)
+        else if (typeDataAccess instanceof HollowMapTypeDataAccess)
             return new HollowIndexerMapTraversalNode(typeDataAccess, fieldMatchLists);
 
         throw new IllegalArgumentException("I can't create a type node for a " + typeDataAccess.getClass());

@@ -42,13 +42,13 @@ public class IntList {
     }
 
     public void add(int value) {
-        if(values.length == size)
+        if (values.length == size)
             values = Arrays.copyOf(values, (values.length * 3) / 2);
         values[size++] = value;
     }
 
     public void addAll(IntList list) {
-        for(int i=0;i<list.size;i++)
+        for (int i = 0; i < list.size; i++)
             add(list.get(i));
     }
 
@@ -67,13 +67,13 @@ public class IntList {
     public void sort() {
         Arrays.sort(values, 0, size);
     }
-    
+
     public int binarySearch(int value) {
         return Arrays.binarySearch(values, 0, size, value);
     }
 
     public void expandTo(int size) {
-        if(values.length < size)
+        if (values.length < size)
             values = Arrays.copyOf(values, size);
         this.size = size;
     }
@@ -90,11 +90,11 @@ public class IntList {
 
     @Override
     public boolean equals(Object other) {
-        if(other instanceof IntList) {
-            IntList that = (IntList)other;
-            if(this.size() == that.size()) {
-                for(int i=0;i<size;i++) {
-                    if(this.get(i) != that.get(i))
+        if (other instanceof IntList) {
+            IntList that = (IntList) other;
+            if (this.size() == that.size()) {
+                for (int i = 0; i < size; i++) {
+                    if (this.get(i) != that.get(i))
                         return false;
                 }
                 return true;

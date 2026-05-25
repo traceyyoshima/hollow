@@ -12,7 +12,7 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 <style>
     .grey-text-border {
         color: grey; /* Set text color to grey */
@@ -39,19 +39,26 @@
         <th>Data State</th>
         <th>Top Level Changes</th>
         #foreach($overviewDisplayHeader in $overviewDisplayHeaders)
-        	<th>$overviewDisplayHeader</th>
+            <th>$overviewDisplayHeader</th>
         #end
         <th class="scrollable-column grey-text-border">Resharding (dev only)</th>
     </tr>
-    
+
     #foreach($overviewRow in $overviewRows)
         <tr>
-            <td><a href="$basePath/state?version=$overviewRow.getVersion()">$overviewRow.getDateDisplayString() $overviewRow.getVersion()</a></td>
             <td>
-                <table width="100%"><tr>
-                    <td align="left">$overviewRow.getTopLevelChanges().getTotal()</td>
-                    <td align="right">(&#916: $overviewRow.getTopLevelChanges().getModifiedRecords(), +: $overviewRow.getTopLevelChanges().getAddedRecords(), -: $overviewRow.getTopLevelChanges().getRemovedRecords())</td>
-                </tr></table>
+                <a href="$basePath/state?version=$overviewRow.getVersion()">$overviewRow.getDateDisplayString() $overviewRow.getVersion()</a>
+            </td>
+            <td>
+                <table width="100%">
+                    <tr>
+                        <td align="left">$overviewRow.getTopLevelChanges().getTotal()</td>
+                        <td align="right">(&#916: $overviewRow.getTopLevelChanges().getModifiedRecords(),
+                            +: $overviewRow.getTopLevelChanges().getAddedRecords(),
+                            -: $overviewRow.getTopLevelChanges().getRemovedRecords())
+                        </td>
+                    </tr>
+                </table>
             </td>
             #foreach($headerValue in $overviewRow.getOverviewDisplayHeaderValues())
                 #if ($headerValue)

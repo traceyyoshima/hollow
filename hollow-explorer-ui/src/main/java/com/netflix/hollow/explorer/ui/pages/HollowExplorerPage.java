@@ -19,21 +19,23 @@ package com.netflix.hollow.explorer.ui.pages;
 import com.netflix.hollow.explorer.ui.HollowExplorerUI;
 import com.netflix.hollow.ui.EscapingTool;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.io.IOException;
 import java.io.Writer;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 
 public abstract class HollowExplorerPage {
-    
+
     protected final HollowExplorerUI ui;
-    
+
     private final Template headerTemplate;
     private final Template footerTemplate;
 
-    
+
     public HollowExplorerPage(HollowExplorerUI ui) {
         this.ui = ui;
         this.headerTemplate = ui.getVelocityEngine().getTemplate("explorer-header.vm");
@@ -42,7 +44,7 @@ public abstract class HollowExplorerPage {
 
     public void render(HttpServletRequest req, HttpServletResponse resp, HollowUISession session) throws IOException {
         VelocityContext ctx = new VelocityContext();
-        
+
         if (ui.getCurrentStateVersion() != Long.MIN_VALUE)
             ctx.put("stateVersion", ui.getCurrentStateVersion());
 
@@ -59,9 +61,9 @@ public abstract class HollowExplorerPage {
         ctx.put("esc", new EscapingTool());
 
         String commonHeaderEntries = ui.commonHeaderEntries.values().stream()
-                        .sorted((a, b) -> Integer.compare(a.position, b.position))
-                                .map(pair->pair.value)
-                                        .reduce("", (a, b) -> a + b);
+                .sorted((a, b) -> Integer.compare(a.position, b.position))
+                .map(pair -> pair.value)
+                .reduce("", (a, b) -> a + b);
         ctx.put("commonHeaderEntries", commonHeaderEntries);
 
         setUpContext(req, session, ctx);

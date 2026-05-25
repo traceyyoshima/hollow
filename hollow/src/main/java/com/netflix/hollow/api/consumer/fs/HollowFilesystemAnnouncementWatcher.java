@@ -22,6 +22,7 @@ import static java.util.concurrent.Executors.newScheduledThreadPool;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.api.producer.fs.HollowFilesystemAnnouncer;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -67,7 +68,7 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
      * Creates a file system announcement watcher.
      *
      * @param publishPath the publish path
-     * @param executor the executor from which watching is executed
+     * @param executor    the executor from which watching is executed
      * @since 2.12.0
      */
     @SuppressWarnings("WeakerAccess")
@@ -113,7 +114,7 @@ public class HollowFilesystemAnnouncementWatcher implements HollowConsumer.Annou
         try (BufferedReader reader = new BufferedReader(new FileReader(announcePath.toFile()))) {
             return Long.parseLong(reader.readLine());
         } catch (IOException e) {
-        	throw new RuntimeException(e);
+            throw new RuntimeException(e);
         }
     }
 

@@ -54,14 +54,14 @@ final class ProducerListenerSupport extends ListenerSupport {
 
     private static final Collection<Class<? extends HollowProducerEventListener>> LISTENERS =
             Stream.of(DataModelInitializationListener.class,
-                    RestoreListener.class,
-                    CycleListener.class,
-                    PopulateListener.class,
-                    PublishListener.class,
-                    IntegrityCheckListener.class,
-                    AnnouncementListener.class,
-                    ValidatorListener.class,
-                    ValidationStatusListener.class)
+                            RestoreListener.class,
+                            CycleListener.class,
+                            PopulateListener.class,
+                            PublishListener.class,
+                            IntegrityCheckListener.class,
+                            AnnouncementListener.class,
+                            ValidatorListener.class,
+                            ValidationStatusListener.class)
                     .distinct().collect(toList());
 
     static boolean isValidListener(HollowProducerEventListener l) {
@@ -302,7 +302,6 @@ final class ProducerListenerSupport extends ListenerSupport {
                     l -> l.onAnnouncementComplete(s, readState, version, elapsed));
         }
     }
-
 
 
     // @@@ This is used only by HollowIncrementalProducer, and should be

@@ -2,8 +2,10 @@ package com.netflix.hollow.core.memory.encoding;
 
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
 import hollow.FixedLengthElementArrayPlainPut;
+
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -24,13 +26,13 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(1)
 public class ReadWriteFixedLengthElementArrayTest {
 
-    @Param( {"4096"})
+    @Param({"4096"})
     private int bitSize;
 
-    @Param( {"32"})
+    @Param({"32"})
     private int bitsPerElement;
 
-    @Param( {"1"})
+    @Param({"1"})
     private int bitsPerStep;
 
     FixedLengthElementArray f;

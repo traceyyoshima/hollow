@@ -30,6 +30,7 @@ import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.read.dataaccess.HollowObjectTypeDataAccess;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
+
 import java.util.Comparator;
 import java.util.Set;
 import java.util.TreeSet;
@@ -37,9 +38,8 @@ import java.util.TreeSet;
 /**
  * This class contains template logic for generating a {@link HollowAPI} implementation.  Not intended for external consumption.
  *
- * @see HollowAPIGenerator
- *
  * @author dkoszewnik
+ * @see HollowAPIGenerator
  *
  */
 public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
@@ -54,7 +54,7 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
     });
 
     public TypeAPIObjectJavaGenerator(String apiClassname, String packageName, HollowObjectSchema schema,
-            HollowDataset dataset, CodeGeneratorConfig config) {
+                                      HollowDataset dataset, CodeGeneratorConfig config) {
         super(apiClassname, packageName, schema, dataset, config);
         this.objectSchema = schema;
 
@@ -75,8 +75,8 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         classBodyBuilder.append(generateConstructor());
         classBodyBuilder.append("\n\n");
 
-        for(int i=0;i<objectSchema.numFields();i++) {
-            switch(objectSchema.getFieldType(i)) {
+        for (int i = 0; i < objectSchema.numFields(); i++) {
+            switch (objectSchema.getFieldType(i)) {
                 case BOOLEAN:
                     classBodyBuilder.append(generateBooleanFieldAccessor(i));
                     break;
@@ -123,7 +123,7 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         StringBuilder classBuilder = new StringBuilder();
         appendPackageAndCommonImports(classBuilder, apiClassname);
 
-        for(Class<?> clazz : importClasses) {
+        for (Class<?> clazz : importClasses) {
             classBuilder.append("import ").append(clazz.getName()).append(";\n");
         }
 
@@ -140,9 +140,9 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         builder.append("    public " + className + "(" + apiClassname + " api, HollowObjectTypeDataAccess typeDataAccess) {\n");
         builder.append("        super(api, typeDataAccess, new String[] {\n");
 
-        for(int i=0;i<objectSchema.numFields();i++) {
+        for (int i = 0; i < objectSchema.numFields(); i++) {
             builder.append("            \"" + objectSchema.getFieldName(i) + "\"");
-            if(i < objectSchema.numFields() - 1)
+            if (i < objectSchema.numFields() - 1)
                 builder.append(",");
             builder.append("\n");
         }
@@ -160,7 +160,7 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public byte[] get" + uppercase(fieldName) + "(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleBytes(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
         builder.append("        return getTypeDataAccess().readBytes(ordinal, fieldIndex[" + fieldNum + "]);\n");
@@ -175,14 +175,14 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public String get" + uppercase(fieldName) + "(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleString(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
         builder.append("        return getTypeDataAccess().readString(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
 
         builder.append("    public boolean is" + uppercase(fieldName) + "Equal(int ordinal, String testValue) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleStringEquals(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\", testValue);\n");
         builder.append("        return getTypeDataAccess().isStringFieldEqual(ordinal, fieldIndex[" + fieldNum + "], testValue);\n");
         builder.append("    }");
@@ -196,8 +196,8 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
         String referencedType = substituteInvalidChars(objectSchema.getReferencedType(fieldNum));
 
-        builder.append("    public int get"+ uppercase(fieldName) + "Ordinal(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("    public int get" + uppercase(fieldName) + "Ordinal(int ordinal) {\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleReferencedOrdinal(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        return getTypeDataAccess().readOrdinal(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
@@ -215,18 +215,18 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public double get").append(uppercase(fieldName)).append("(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleDouble(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
-        builder.append("        return getTypeDataAccess().readDouble(ordinal, fieldIndex["+fieldNum+"]);\n");
+        builder.append("        return getTypeDataAccess().readDouble(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
 
         builder.append("    public Double get").append(uppercase(fieldName)).append("Boxed(int ordinal) {\n");
         builder.append("        double d;\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1) {\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1) {\n");
         builder.append("            d = missingDataHandler().handleDouble(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        } else {\n");
         builder.append("            boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
-        builder.append("            d = getTypeDataAccess().readDouble(ordinal, fieldIndex["+fieldNum+"]);\n");
+        builder.append("            d = getTypeDataAccess().readDouble(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("        }\n");
         builder.append("        return Double.isNaN(d) ? null : Double.valueOf(d);\n");
         builder.append("    }\n\n");
@@ -242,18 +242,18 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public float get").append(uppercase(fieldName)).append("(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleFloat(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
-        builder.append("        return getTypeDataAccess().readFloat(ordinal, fieldIndex["+fieldNum+"]);\n");
+        builder.append("        return getTypeDataAccess().readFloat(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
 
         builder.append("    public Float get").append(uppercase(fieldName)).append("Boxed(int ordinal) {\n");
         builder.append("        float f;\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1) {\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1) {\n");
         builder.append("            f = missingDataHandler().handleFloat(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        } else {\n");
         builder.append("            boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
-        builder.append("            f = getTypeDataAccess().readFloat(ordinal, fieldIndex["+fieldNum+"]);\n");
+        builder.append("            f = getTypeDataAccess().readFloat(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("        }");
         builder.append("        return Float.isNaN(f) ? null : Float.valueOf(f);\n");
         builder.append("    }\n\n");
@@ -269,14 +269,14 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public long get").append(uppercase(fieldName)).append("(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleLong(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        return getTypeDataAccess().readLong(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
 
         builder.append("    public Long get").append(uppercase(fieldName)).append("Boxed(int ordinal) {\n");
         builder.append("        long l;\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1) {\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1) {\n");
         builder.append("            l = missingDataHandler().handleLong(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        } else {\n");
         builder.append("            boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
@@ -296,14 +296,14 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public int get").append(uppercase(fieldName)).append("(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleInt(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        return getTypeDataAccess().readInt(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");
 
         builder.append("    public Integer get").append(uppercase(fieldName)).append("Boxed(int ordinal) {\n");
         builder.append("        int i;\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1) {\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1) {\n");
         builder.append("            i = missingDataHandler().handleInt(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        } else {\n");
         builder.append("            boxedFieldAccessSampler.recordFieldAccess(fieldIndex[" + fieldNum + "]);\n");
@@ -323,13 +323,13 @@ public class TypeAPIObjectJavaGenerator extends HollowTypeAPIGenerator {
         String fieldName = substituteInvalidChars(objectSchema.getFieldName(fieldNum));
 
         builder.append("    public boolean get").append(uppercase(fieldName)).append("(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return Boolean.TRUE.equals(missingDataHandler().handleBoolean(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\"));\n");
         builder.append("        return Boolean.TRUE.equals(getTypeDataAccess().readBoolean(ordinal, fieldIndex[" + fieldNum + "]));\n");
         builder.append("    }\n\n");
 
         builder.append("    public Boolean get").append(uppercase(fieldName)).append("Boxed(int ordinal) {\n");
-        builder.append("        if(fieldIndex[" + fieldNum +"] == -1)\n");
+        builder.append("        if(fieldIndex[" + fieldNum + "] == -1)\n");
         builder.append("            return missingDataHandler().handleBoolean(\"").append(objectSchema.getName()).append("\", ordinal, \"").append(fieldName).append("\");\n");
         builder.append("        return getTypeDataAccess().readBoolean(ordinal, fieldIndex[" + fieldNum + "]);\n");
         builder.append("    }\n\n");

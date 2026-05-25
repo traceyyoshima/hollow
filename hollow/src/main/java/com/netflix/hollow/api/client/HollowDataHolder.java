@@ -31,6 +31,7 @@ import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.read.filter.TypeFilter;
 import com.netflix.hollow.tools.history.HollowHistoricalStateCreator;
 import com.netflix.hollow.tools.history.HollowHistoricalStateDataAccess;
+
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.logging.Logger;
@@ -59,12 +60,12 @@ class HollowDataHolder {
     private long currentVersion = HollowConstants.VERSION_NONE;
 
     HollowDataHolder(HollowReadStateEngine stateEngine,
-                            HollowAPIFactory apiFactory,
-                            MemoryMode memoryMode,
-                            HollowConsumer.DoubleSnapshotConfig doubleSnapshotConfig,
-                            FailedTransitionTracker failedTransitionTracker, 
-                            StaleHollowReferenceDetector staleReferenceDetector, 
-                            HollowConsumer.ObjectLongevityConfig objLongevityConfig) {
+                     HollowAPIFactory apiFactory,
+                     MemoryMode memoryMode,
+                     HollowConsumer.DoubleSnapshotConfig doubleSnapshotConfig,
+                     FailedTransitionTracker failedTransitionTracker,
+                     StaleHollowReferenceDetector staleReferenceDetector,
+                     HollowConsumer.ObjectLongevityConfig objLongevityConfig) {
         this.stateEngine = stateEngine;
         this.apiFactory = apiFactory;
         this.memoryMode = memoryMode;
@@ -92,7 +93,7 @@ class HollowDataHolder {
          * This method is preserved for binary compat from before TypeFilter was introduced.
          */
 
-        return setFilter((TypeFilter)filter);
+        return setFilter((TypeFilter) filter);
     }
 
     HollowDataHolder setFilter(TypeFilter filter) {
@@ -106,7 +107,7 @@ class HollowDataHolder {
     }
 
     void update(HollowUpdatePlan updatePlan, HollowConsumer.RefreshListener[] refreshListeners,
-            Runnable apiInitCallback) throws Throwable {
+                Runnable apiInitCallback) throws Throwable {
         // Only fail if double snapshot is configured.
         // This is a short term solution until it is decided to either remove this feature
         // or refine it.
@@ -130,26 +131,26 @@ class HollowDataHolder {
     }
 
     private void applySnapshotPlan(HollowUpdatePlan updatePlan,
-            HollowConsumer.RefreshListener[] refreshListeners,
-            Runnable apiInitCallback) throws Throwable {
+                                   HollowConsumer.RefreshListener[] refreshListeners,
+                                   Runnable apiInitCallback) throws Throwable {
         applySnapshotTransition(updatePlan.getSnapshotTransition(), refreshListeners, apiInitCallback);
-            
-        for(HollowConsumer.Blob blob : updatePlan.getDeltaTransitions()) {
+
+        for (HollowConsumer.Blob blob : updatePlan.getDeltaTransitions()) {
             applyDeltaTransition(blob, true, refreshListeners);
         }
 
         try {
-            for(HollowConsumer.RefreshListener refreshListener : refreshListeners)
+            for (HollowConsumer.RefreshListener refreshListener : refreshListeners)
                 refreshListener.snapshotUpdateOccurred(currentAPI, stateEngine, updatePlan.destinationVersion());
-        } catch(Throwable t) {
+        } catch (Throwable t) {
             failedTransitionTracker.markAllTransitionsAsFailed(updatePlan);
             throw t;
         }
     }
 
     private void applySnapshotTransition(HollowConsumer.Blob snapshotBlob,
-            HollowConsumer.RefreshListener[] refreshListeners,
-            Runnable apiInitCallback) throws Throwable {
+                                         HollowConsumer.RefreshListener[] refreshListeners,
+                                         Runnable apiInitCallback) throws Throwable {
         try (HollowBlobInput in = HollowBlobInput.modeBasedSelector(memoryMode, snapshotBlob);
              OptionalBlobPartInput optionalPartIn = snapshotBlob.getOptionalBlobPartInputs()) {
             applyStateEngineTransition(in, optionalPartIn, snapshotBlob, refreshListeners);
@@ -157,7 +158,7 @@ class HollowDataHolder {
 
             for (HollowConsumer.RefreshListener refreshListener : refreshListeners) {
                 if (refreshListener instanceof TransitionAwareRefreshListener)
-                    ((TransitionAwareRefreshListener)refreshListener).snapshotApplied(currentAPI, stateEngine, snapshotBlob.getToVersion());
+                    ((TransitionAwareRefreshListener) refreshListener).snapshotApplied(currentAPI, stateEngine, snapshotBlob.getToVersion());
             }
         } catch (Throwable t) {
             failedTransitionTracker.markFailedTransition(snapshotBlob);
@@ -166,11 +167,10 @@ class HollowDataHolder {
     }
 
     private void applyStateEngineTransition(HollowBlobInput in, OptionalBlobPartInput optionalPartIn, HollowConsumer.Blob transition, HollowConsumer.RefreshListener[] refreshListeners) throws IOException {
-        if(transition.isSnapshot()) {
-            if(filter == null) {
+        if (transition.isSnapshot()) {
+            if (filter == null) {
                 reader.readSnapshot(in, optionalPartIn);
-            }
-            else {
+            } else {
                 reader.readSnapshot(in, optionalPartIn, filter);
             }
         } else {
@@ -179,7 +179,7 @@ class HollowDataHolder {
 
         setVersion(transition.getToVersion());
 
-        for(HollowConsumer.RefreshListener refreshListener : refreshListeners)
+        for (HollowConsumer.RefreshListener refreshListener : refreshListeners)
             refreshListener.blobLoaded(transition);
     }
 
@@ -200,7 +200,7 @@ class HollowDataHolder {
     }
 
     private void applyDeltaOnlyPlan(HollowUpdatePlan updatePlan, HollowConsumer.RefreshListener[] refreshListeners) throws Throwable {
-        for(HollowConsumer.Blob blob : updatePlan) {
+        for (HollowConsumer.Blob blob : updatePlan) {
             applyDeltaTransition(blob, false, refreshListeners);
         }
     }
@@ -215,44 +215,44 @@ class HollowDataHolder {
              OptionalBlobPartInput optionalPartIn = blob.getOptionalBlobPartInputs()) {
             applyStateEngineTransition(in, optionalPartIn, blob, refreshListeners);
 
-            if(objLongevityConfig.enableLongLivedObjectSupport()) {
+            if (objLongevityConfig.enableLongLivedObjectSupport()) {
                 HollowDataAccess previousDataAccess = currentAPI.getDataAccess();
                 HollowHistoricalStateDataAccess priorState = new HollowHistoricalStateCreator(null).createBasedOnNewDelta(currentVersion, stateEngine);
                 HollowProxyDataAccess newDataAccess = new HollowProxyDataAccess();
                 newDataAccess.setDataAccess(stateEngine);
                 currentAPI = apiFactory.createAPI(newDataAccess, currentAPI);
 
-                if(previousDataAccess instanceof HollowProxyDataAccess)
-                    ((HollowProxyDataAccess)previousDataAccess).setDataAccess(priorState);
+                if (previousDataAccess instanceof HollowProxyDataAccess)
+                    ((HollowProxyDataAccess) previousDataAccess).setDataAccess(priorState);
 
                 wireHistoricalStateChain(priorState);
             } else {
-                if(currentAPI.getDataAccess() != stateEngine)
+                if (currentAPI.getDataAccess() != stateEngine)
                     currentAPI = apiFactory.createAPI(stateEngine);
 
                 priorHistoricalDataAccess = null;
             }
 
-            if(!staleReferenceDetector.isKnownAPIHandle(currentAPI))
+            if (!staleReferenceDetector.isKnownAPIHandle(currentAPI))
                 staleReferenceDetector.newAPIHandle(currentAPI);
 
-            for(HollowConsumer.RefreshListener refreshListener : refreshListeners) {
-                if(!isSnapshotPlan)
+            for (HollowConsumer.RefreshListener refreshListener : refreshListeners) {
+                if (!isSnapshotPlan)
                     refreshListener.deltaUpdateOccurred(currentAPI, stateEngine, blob.getToVersion());
                 if (refreshListener instanceof TransitionAwareRefreshListener)
-                    ((TransitionAwareRefreshListener)refreshListener).deltaApplied(currentAPI, stateEngine, blob.getToVersion());
+                    ((TransitionAwareRefreshListener) refreshListener).deltaApplied(currentAPI, stateEngine, blob.getToVersion());
             }
 
-        } catch(Throwable t) {
+        } catch (Throwable t) {
             failedTransitionTracker.markFailedTransition(blob);
             throw t;
         }
     }
 
     private void wireHistoricalStateChain(HollowHistoricalStateDataAccess nextPriorState) {
-        if(priorHistoricalDataAccess != null) {
+        if (priorHistoricalDataAccess != null) {
             HollowHistoricalStateDataAccess dataAccess = priorHistoricalDataAccess.get();
-            if(dataAccess != null) {
+            if (dataAccess != null) {
                 dataAccess.setNextState(nextPriorState);
             }
         }

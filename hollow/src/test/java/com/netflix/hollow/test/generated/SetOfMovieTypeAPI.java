@@ -19,7 +19,7 @@ public class SetOfMovieTypeAPI extends HollowSetTypeAPI {
     }
 
     public AwardsAPI getAPI() {
-        return (AwardsAPI)api;
+        return (AwardsAPI) api;
     }
 
     public HollowSetLookupDelegate getDelegateLookupImpl() {

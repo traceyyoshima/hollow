@@ -12,98 +12,102 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
 #if($filteredByQuery)
-NOTE: Results are filtered by query <span style="font-family: monospace;">$esc.html($filteredByQuery)</span>.  <a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&clearQuery=true">clear</a>
+NOTE: Results are filtered by query <span style="font-family: monospace;">$esc.html($filteredByQuery)</span>.  <a
+        href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&clearQuery=true">clear</a>
 #end
 
 <!-- navigation -->
 <table>
-	<tr>
-		<td class="nav">SIZE: $numRecords</td>
-		<td class="nav">PAGE: [$page / $numPages] </td>
-		<td class="nav"> 
-			#if($page != 0)
-				#set($prevPage = $page - 1)
-				<a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&page=$prevPage&pageSize=$pageSize">PREV</a>
-			#end
-			#set($lastPage = $numPages - 1)
-			#if($page != 0 && $page < $lastPage) 
-				-
-			#end
-			#if($page < $lastPage) 
-				#set($nextPage = $page + 1)
-				<a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&page=$nextPage&pageSize=$pageSize">NEXT</a>
-			#end
-		</td>
-		#if($ordinal != $null)
-			<td class="nav">
-				FORMAT: 
-				<a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&page=$page&pageSize=$pageSize&display=text">text</a> 
-				-
-				<a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&page=$page&pageSize=$pageSize&display=json">json</a> 
-				 
-			</td>
-		#end
-	</tr>
+    <tr>
+        <td class="nav">SIZE: $numRecords</td>
+        <td class="nav">PAGE: [$page / $numPages]</td>
+        <td class="nav">
+            #if($page != 0)
+                #set($prevPage = $page - 1)
+                <a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&page=$prevPage&pageSize=$pageSize">PREV</a>
+            #end
+            #set($lastPage = $numPages - 1)
+            #if($page != 0 && $page < $lastPage)
+                -
+            #end
+            #if($page < $lastPage)
+                #set($nextPage = $page + 1)
+                <a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&display=$display&page=$nextPage&pageSize=$pageSize">NEXT</a>
+            #end
+        </td>
+        #if($ordinal != $null)
+            <td class="nav">
+                FORMAT:
+                <a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&page=$page&pageSize=$pageSize&display=text">text</a>
+                -
+                <a href="$basePath/type?type=$esc.url($type)&key=$esc.url($key)&ordinal=$ordinal&page=$page&pageSize=$pageSize&display=json">json</a>
+
+            </td>
+        #end
+    </tr>
 </table>
 
 <table border=0 width=100%>
-	<tr valign=top>
-		<td width=5%>
+    <tr valign=top>
+        <td width=5%>
 
-			<!-- Record keys --> 
+            <!-- Record keys -->
 
-			<table border="1">
-				<tr>
-					<th>#</th>
-					<th>Key</th>
-				</tr>
-				
-				#foreach($key in $keys)
-					<tr>
-						<td>$key.getIdx()</td>
-						<td nowrap><a href="$basePath/type?type=$esc.url($type)&page=$page&pageSize=$pageSize&display=$display&ordinal=$key.getOrdinal()&key=$esc.url($key.getKey())">$esc.html($key.getKeyDisplay())</a></td>
-					</tr>
-				#end
-			</table>
-			
-		</td>
-		<td>
-		
-			<!-- Record Display -->
-			
-			<table border=1 cellpadding=5 cellspacing=1 width=100%>
-				<tr valign=top>
-					<th align=right nowrap>Find Key: </th>
-					<td>
-						<form id="fRec" method="get">
-							<input type="hidden" name="type" value="$esc.html($type)">
-							<input type="hidden" name="page" value="$page">
-							<input type="hidden" name="pageSize" value="$pageSize">
-							<input type="hidden" name="display" value="$display">
-							<input type="hidden" name="ordinal" value="$ordinal">
-							<input type="text" name="key" value="$esc.html($key)" size="120">
-							<input type="submit" value="Match">
-						</form>
-					</td>
-				</tr>
-				#if($ordinal != $null)
-					<tr valign=top>
-						<th align=right nowrap>Showing Record: </th>
-						<td id="recLink">
-							ordinal: $ordinal
-							#if($key)	<!-- not null and not empty -->
-								<br/>key: $esc.html($key)
-							#end
-						</td>
-					</tr>
-				#end
-				<tr valign=top>
-					<th align=right nowrap>
-						Record Data: 
-					</th>
-					<td>
-						<div style="min-height:400px">
-							#if($ordinal != $null)<pre>#end
+            <table border="1">
+                <tr>
+                    <th>#</th>
+                    <th>Key</th>
+                </tr>
+
+                #foreach($key in $keys)
+                    <tr>
+                        <td>$key.getIdx()</td>
+                        <td nowrap><a
+                                href="$basePath/type?type=$esc.url($type)&page=$page&pageSize=$pageSize&display=$display&ordinal=$key.getOrdinal()&key=$esc.url($key.getKey())">$esc.html($key.getKeyDisplay())</a>
+                        </td>
+                    </tr>
+                #end
+            </table>
+
+        </td>
+        <td>
+
+            <!-- Record Display -->
+
+            <table border=1 cellpadding=5 cellspacing=1 width=100%>
+                <tr valign=top>
+                    <th align=right nowrap>Find Key:</th>
+                    <td>
+                        <form id="fRec" method="get">
+                            <input type="hidden" name="type" value="$esc.html($type)">
+                            <input type="hidden" name="page" value="$page">
+                            <input type="hidden" name="pageSize" value="$pageSize">
+                            <input type="hidden" name="display" value="$display">
+                            <input type="hidden" name="ordinal" value="$ordinal">
+                            <input type="text" name="key" value="$esc.html($key)" size="120">
+                            <input type="submit" value="Match">
+                        </form>
+                    </td>
+                </tr>
+                #if($ordinal != $null)
+                    <tr valign=top>
+                        <th align=right nowrap>Showing Record:</th>
+                        <td id="recLink">
+                            ordinal: $ordinal
+                            #if($key)    <!-- not null and not empty -->
+                                <br/>key: $esc.html($key)
+                            #end
+                        </td>
+                    </tr>
+                #end
+                <tr valign=top>
+                    <th align=right nowrap>
+                        Record Data:
+                    </th>
+                    <td>
+                        <div style="min-height:400px">
+                            #if($ordinal != $null)
+                            <pre>#end

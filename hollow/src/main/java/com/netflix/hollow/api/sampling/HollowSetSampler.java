@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.sampling;
 
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -39,16 +40,16 @@ public class HollowSetSampler implements HollowSampler {
     }
 
     public void setSamplingDirector(HollowSamplingDirector director) {
-        if(!"".equals(typeName))
+        if (!"".equals(typeName))
             this.director = director;
     }
 
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
-        if(!"".equals(typeName) && fieldSpec.doesIncludeType(typeName))
+        if (!"".equals(typeName) && fieldSpec.doesIncludeType(typeName))
             this.director = director;
     }
-    
+
 
     @Override
     public void setUpdateThread(Thread t) {
@@ -56,17 +57,17 @@ public class HollowSetSampler implements HollowSampler {
     }
 
     public void recordGet() {
-        if(director.shouldRecord())
+        if (director.shouldRecord())
             getSamples++;
     }
 
     public void recordSize() {
-        if(director.shouldRecord())
+        if (director.shouldRecord())
             sizeSamples++;
     }
 
     public void recordIterator() {
-        if(director.shouldRecord())
+        if (director.shouldRecord())
             iteratorSamples++;
     }
 

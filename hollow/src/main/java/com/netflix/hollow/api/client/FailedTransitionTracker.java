@@ -17,6 +17,7 @@
 package com.netflix.hollow.api.client;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
+
 import java.util.HashSet;
 
 /**
@@ -34,12 +35,12 @@ public class FailedTransitionTracker {
     }
 
     public void markAllTransitionsAsFailed(HollowUpdatePlan plan) {
-        for(HollowConsumer.Blob transition : plan)
+        for (HollowConsumer.Blob transition : plan)
             markFailedTransition(transition);
     }
 
     public void markFailedTransition(HollowConsumer.Blob transition) {
-        if(transition.isSnapshot()) {
+        if (transition.isSnapshot()) {
             failedSnapshotTransitions.add(transition.getToVersion());
         } else {
             failedDeltaTransitions.add(delta(transition));
@@ -47,8 +48,8 @@ public class FailedTransitionTracker {
     }
 
     public boolean anyTransitionWasFailed(HollowUpdatePlan plan) {
-        for(HollowConsumer.Blob transition : plan) {
-            if(transitionWasFailed(transition))
+        for (HollowConsumer.Blob transition : plan) {
+            if (transitionWasFailed(transition))
                 return true;
         }
         return false;
@@ -77,7 +78,7 @@ public class FailedTransitionTracker {
     }
 
     private boolean transitionWasFailed(HollowConsumer.Blob transition) {
-        if(transition.isSnapshot())
+        if (transition.isSnapshot())
             return failedSnapshotTransitions.contains(transition.getToVersion());
 
         return failedDeltaTransitions.contains(delta(transition));
@@ -98,16 +99,16 @@ public class FailedTransitionTracker {
 
         @Override
         public int hashCode() {
-            return (int)fromState
-                    ^ (int)(fromState >> 32)
-                    ^ (int)toState
-                    ^ (int)(toState >> 32);
+            return (int) fromState
+                    ^ (int) (fromState >> 32)
+                    ^ (int) toState
+                    ^ (int) (toState >> 32);
         }
 
         @Override
         public boolean equals(Object obj) {
-            if(obj instanceof DeltaTransition) {
-                DeltaTransition other = (DeltaTransition)obj;
+            if (obj instanceof DeltaTransition) {
+                DeltaTransition other = (DeltaTransition) obj;
                 return other.fromState == fromState && other.toState == toState;
             }
             return false;

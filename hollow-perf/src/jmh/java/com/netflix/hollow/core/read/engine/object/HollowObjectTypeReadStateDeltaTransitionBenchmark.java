@@ -7,6 +7,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 import com.netflix.hollow.core.util.StateEngineRoundTripper;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -54,13 +55,13 @@ public class HollowObjectTypeReadStateDeltaTransitionBenchmark {
 
     int countStringsToRead = 500;
 
-    @Param({ "true" })
+    @Param({"true"})
     boolean isReshardingEnabled;
 
-    @Param({ "500", "1000" })
+    @Param({"500", "1000"})
     int shardSizeKBs;
 
-    @Param({ "5", "100" })
+    @Param({"5", "100"})
     int maxStringLength;
 
     int countStringsDb = 100000;
@@ -125,7 +126,7 @@ public class HollowObjectTypeReadStateDeltaTransitionBenchmark {
             long origShardSize = shardSizeKBs * 1000l;
             long newShardSize = origShardSize;
             do {
-                for (int i=0; i<readStrings.size(); i++) {
+                for (int i = 0; i < readStrings.size(); i++) {
                     objectMapper.add(readStrings.get(i));
                 }
                 for (int i = 0; i < deltaChanges; i++) {

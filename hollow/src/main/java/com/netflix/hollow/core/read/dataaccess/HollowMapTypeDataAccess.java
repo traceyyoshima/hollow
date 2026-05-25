@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 /**
  * A handle for all of the records of a specific MAP type in a Hollow dataset.  The most common type of {@link HollowMapTypeDataAccess}
  * is a {@link HollowMapTypeReadState}.
- * 
+ *
  * @see HollowMapSchema
  */
 public interface HollowMapTypeDataAccess extends HollowTypeDataAccess {
@@ -35,11 +35,11 @@ public interface HollowMapTypeDataAccess extends HollowTypeDataAccess {
     public int get(int ordinal, int keyOrdinal);
 
     public int get(int ordinal, int keyOrdinal, int hashCode);
-    
+
     public int findKey(int ordinal, Object... hashKey);
-    
+
     public int findValue(int ordinal, Object... hashKey);
-    
+
     public long findEntry(int ordinal, Object... hashKey);
 
     public HollowMapEntryOrdinalIterator potentialMatchOrdinalIterator(int ordinal, int hashCode);

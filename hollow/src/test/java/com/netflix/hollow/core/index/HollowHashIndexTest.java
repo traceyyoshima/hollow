@@ -31,12 +31,14 @@ import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowInline;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -98,7 +100,7 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
 
     @Test
     public void testIndexingBytesTypeFieldWithNullValues() throws Exception {
-        byte[] bytes = {-120,0,0,0};
+        byte[] bytes = {-120, 0, 0, 0};
         mapper.add(new TypeBytes(null));
         mapper.add(new TypeBytes(bytes));
 
@@ -335,7 +337,7 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
         Assert.assertNull("Original index subscribed using listenForDeltaUpdates not expected to refresh on " +
                 "deltas after incurring a double snapshot", index.findMatches(6));
     }
-    
+
     @Test
     public void testGettingPropertiesValues() throws Exception {
         mapper.add(new TypeInlinedString(null));
@@ -374,14 +376,16 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
         try {
             invalidHashIndex1.findMatches("test");
             fail("Index on root type not bound is expected to fail hard at query time");
-        } catch (IllegalStateException e) {}
+        } catch (IllegalStateException e) {
+        }
 
         // invalid because a type in the field paths doesn't exist
         HollowHashIndex invalidHashIndex2 = new HollowHashIndex(readEngine, "Movie", "id", "title.value");
         try {
             invalidHashIndex2.findMatches("test");
             fail("Index on field path not bound is expected to fail hard at query time");
-        } catch (IllegalStateException e) {}
+        } catch (IllegalStateException e) {
+        }
 
         // valid index despite a non-indexed field (title) not bindable to a type (String)
         HollowPrimaryKeyIndex validPki = new HollowPrimaryKeyIndex(readEngine, "Movie", "id");
@@ -525,7 +529,7 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
     private static class TypeList {
         private final List<String> data;
 
-        public TypeList(String ... data) {
+        public TypeList(String... data) {
             this.data = Arrays.asList(data);
         }
     }
@@ -534,7 +538,7 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
     private static class TypeListOfTypeString {
         private final List<TypeInteger> data;
 
-        public TypeListOfTypeString(Integer ... data) {
+        public TypeListOfTypeString(Integer... data) {
             this.data = stream(data).map(TypeInteger::new).collect(toList());
         }
     }
@@ -543,7 +547,7 @@ public class HollowHashIndexTest extends AbstractStateEngineTest {
     private static class TypeSet {
         private final Set<String> data;
 
-        public TypeSet(String ... data) {
+        public TypeSet(String... data) {
             this.data = new HashSet<>(Arrays.asList(data));
         }
     }

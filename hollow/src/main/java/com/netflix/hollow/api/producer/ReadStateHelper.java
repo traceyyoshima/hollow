@@ -22,7 +22,7 @@ import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
 
 /**
  * Beta API subject to change.
- *
+ * <p>
  * Helper for {@link HollowProducer} to manage current and pending read states and the
  * transition that occurs within a cycle.
  *
@@ -37,7 +37,7 @@ final class ReadStateHelper {
     static ReadStateHelper restored(ReadState state) {
         return new ReadStateHelper(state, null);
     }
-    
+
     static ReadState newReadState(final long version, final HollowReadStateEngine stateEngine) {
         return new HollowProducer.ReadState() {
             @Override
@@ -61,7 +61,7 @@ final class ReadStateHelper {
     }
 
     ReadStateHelper roundtrip(long version) {
-        if(pending != null) throw new IllegalStateException();
+        if (pending != null) throw new IllegalStateException();
         return new ReadStateHelper(this.current, newReadState(version, new HollowReadStateEngine()));
     }
 
@@ -77,12 +77,12 @@ final class ReadStateHelper {
     }
 
     ReadStateHelper commit() {
-        if(pending == null) throw new IllegalStateException();
+        if (pending == null) throw new IllegalStateException();
         return new ReadStateHelper(this.pending, null);
     }
 
     ReadStateHelper rollback() {
-        if(pending == null) throw new IllegalStateException();
+        if (pending == null) throw new IllegalStateException();
         return new ReadStateHelper(newReadState(current.getVersion(), pending.getStateEngine()), null);
     }
 

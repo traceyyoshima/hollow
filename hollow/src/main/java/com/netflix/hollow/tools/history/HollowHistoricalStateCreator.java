@@ -45,6 +45,7 @@ import com.netflix.hollow.tools.combine.IdentityOrdinalRemapper;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
 import com.netflix.hollow.tools.diff.exact.DiffEqualOrdinalMap;
 import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
+
 import java.io.BufferedOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
@@ -77,8 +78,8 @@ public class HollowHistoricalStateCreator {
     /**
      * Create a {@link HollowDataAccess} for the prior state of the supplied {@link HollowReadStateEngine} after a delta
      * has been applied.
-     * 
-     * @param version The state's version
+     *
+     * @param version     The state's version
      * @param stateEngine The current {@link HollowReadStateEngine} to which a delta has been applied.
      * @return a data access for history
      */
@@ -91,7 +92,7 @@ public class HollowHistoricalStateCreator {
 
         List<HollowTypeReadState> historicalTypeStates = new ArrayList<HollowTypeReadState>(stateEngine.getTypeStates().size());
 
-        for(HollowTypeReadState typeState : stateEngine.getTypeStates()) {
+        for (HollowTypeReadState typeState : stateEngine.getTypeStates()) {
             createDeltaHistoricalTypeState(typeRemovedOrdinalMapping, historicalTypeStates, typeState, reverse);
         }
 
@@ -102,27 +103,27 @@ public class HollowHistoricalStateCreator {
     }
 
     private void createDeltaHistoricalTypeState(IntMapOrdinalRemapper typeRemovedOrdinalMapping, List<HollowTypeReadState> historicalTypeStates, HollowTypeReadState typeState, boolean reverse) {
-        if(typeState instanceof HollowObjectTypeReadState) {
-            HollowObjectDeltaHistoricalStateCreator deltaHistoryCreator = new HollowObjectDeltaHistoricalStateCreator((HollowObjectTypeReadState)typeState, reverse);
+        if (typeState instanceof HollowObjectTypeReadState) {
+            HollowObjectDeltaHistoricalStateCreator deltaHistoryCreator = new HollowObjectDeltaHistoricalStateCreator((HollowObjectTypeReadState) typeState, reverse);
             deltaHistoryCreator.populateHistory();
             typeRemovedOrdinalMapping.addOrdinalRemapping(typeState.getSchema().getName(), deltaHistoryCreator.getOrdinalMapping());
             historicalTypeStates.add(deltaHistoryCreator.createHistoricalTypeReadState());
             // drop references into typeState to allow it to be GC'ed as soon as all historical states have been constructed
             deltaHistoryCreator.dereferenceTypeState();
-        } else if(typeState instanceof HollowListTypeReadState) {
-            HollowListDeltaHistoricalStateCreator deltaHistoryCreator = new HollowListDeltaHistoricalStateCreator((HollowListTypeReadState)typeState, reverse);
+        } else if (typeState instanceof HollowListTypeReadState) {
+            HollowListDeltaHistoricalStateCreator deltaHistoryCreator = new HollowListDeltaHistoricalStateCreator((HollowListTypeReadState) typeState, reverse);
             deltaHistoryCreator.populateHistory();
             typeRemovedOrdinalMapping.addOrdinalRemapping(typeState.getSchema().getName(), deltaHistoryCreator.getOrdinalMapping());
             historicalTypeStates.add(deltaHistoryCreator.createHistoricalTypeReadState());
             deltaHistoryCreator.dereferenceTypeState();
-        } else if(typeState instanceof HollowSetTypeReadState) {
-            HollowSetDeltaHistoricalStateCreator deltaHistoryCreator = new HollowSetDeltaHistoricalStateCreator((HollowSetTypeReadState)typeState, reverse);
+        } else if (typeState instanceof HollowSetTypeReadState) {
+            HollowSetDeltaHistoricalStateCreator deltaHistoryCreator = new HollowSetDeltaHistoricalStateCreator((HollowSetTypeReadState) typeState, reverse);
             deltaHistoryCreator.populateHistory();
             typeRemovedOrdinalMapping.addOrdinalRemapping(typeState.getSchema().getName(), deltaHistoryCreator.getOrdinalMapping());
             historicalTypeStates.add(deltaHistoryCreator.createHistoricalTypeReadState());
             deltaHistoryCreator.dereferenceTypeState();
-        } else if(typeState instanceof HollowMapTypeReadState) {
-            HollowMapDeltaHistoricalStateCreator deltaHistoryCreator = new HollowMapDeltaHistoricalStateCreator((HollowMapTypeReadState)typeState, reverse);
+        } else if (typeState instanceof HollowMapTypeReadState) {
+            HollowMapDeltaHistoricalStateCreator deltaHistoryCreator = new HollowMapDeltaHistoricalStateCreator((HollowMapTypeReadState) typeState, reverse);
             deltaHistoryCreator.populateHistory();
             typeRemovedOrdinalMapping.addOrdinalRemapping(typeState.getSchema().getName(), deltaHistoryCreator.getOrdinalMapping());
             historicalTypeStates.add(deltaHistoryCreator.createHistoricalTypeReadState());
@@ -134,7 +135,7 @@ public class HollowHistoricalStateCreator {
      * Create a {@link HollowDataAccess} for a {@link HollowHistory}.  Remap ordinal spaces for all prior historical
      * versions in the {@link HollowHistory} for consistency.
      *
-     * @param version the version
+     * @param version  the version
      * @param previous the prior read state
      * @return the data access for a history
      */
@@ -143,11 +144,11 @@ public class HollowHistoricalStateCreator {
     }
 
     /**
-     * Create a {@link HollowDataAccess} for a historical state after a double snapshot occurs, without a {@link HollowHistory}. 
+     * Create a {@link HollowDataAccess} for a historical state after a double snapshot occurs, without a {@link HollowHistory}.
      *
-     * @param version the version
-     * @param previous the previous state
-     * @param current the current state
+     * @param version         the version
+     * @param previous        the previous state
+     * @param current         the current state
      * @param ordinalRemapper the ordinal remapper
      * @return the data access for a history
      */
@@ -155,12 +156,12 @@ public class HollowHistoricalStateCreator {
         HollowWriteStateEngine writeEngine = HollowWriteStateCreator.createWithSchemas(schemasWithoutKeys(previous.getSchemas()));
         IntMapOrdinalRemapper typeRemovedOrdinalLookupMaps = new IntMapOrdinalRemapper();
 
-        for(HollowSchema previousSchema : HollowSchemaSorter.dependencyOrderedSchemaList(previous)) {
+        for (HollowSchema previousSchema : HollowSchemaSorter.dependencyOrderedSchemaList(previous)) {
             HollowTypeReadState previousTypeState = previous.getTypeState(previousSchema.getName());
             String typeName = previousTypeState.getSchema().getName();
             IntMap ordinalLookupMap;
 
-            if(current.getTypeState(typeName) == null) {
+            if (current.getTypeState(typeName) == null) {
                 ordinalLookupMap = copyAllRecords(previousTypeState, ordinalRemapper, writeEngine);
             } else {
                 HollowTypeReadState currentTypeState = current.getTypeState(typeName);
@@ -174,23 +175,23 @@ public class HollowHistoricalStateCreator {
 
         return new HollowHistoricalStateDataAccess(totalHistory, version, roundTripStateEngine(writeEngine), typeRemovedOrdinalLookupMaps, schemaChanges);
     }
-    
+
     private Map<String, HollowHistoricalSchemaChange> calculateSchemaChanges(HollowReadStateEngine previous, HollowReadStateEngine current, DiffEqualityMapping equalityMapping) {
         Map<String, HollowHistoricalSchemaChange> schemaChanges = new HashMap<String, HollowHistoricalSchemaChange>();
-        for(HollowTypeReadState previousTypeState : previous.getTypeStates()) {
+        for (HollowTypeReadState previousTypeState : previous.getTypeStates()) {
             String typeName = previousTypeState.getSchema().getName();
             HollowTypeReadState currentTypeState = current.getTypeState(typeName);
-            if(currentTypeState == null) {
+            if (currentTypeState == null) {
                 schemaChanges.put(typeName, new HollowHistoricalSchemaChange(previousTypeState.getSchema(), null));
             } else if (equalityMapping.requiresMissingFieldTraversal(typeName)) {
                 schemaChanges.put(typeName, new HollowHistoricalSchemaChange(previousTypeState.getSchema(), currentTypeState.getSchema()));
             }
         }
 
-        for(HollowTypeReadState currentTypeState : current.getTypeStates()) {
+        for (HollowTypeReadState currentTypeState : current.getTypeStates()) {
             String typeName = currentTypeState.getSchema().getName();
             HollowTypeReadState previousTypeState = previous.getTypeState(typeName);
-            if(previousTypeState == null) {
+            if (previousTypeState == null) {
                 schemaChanges.put(typeName, new HollowHistoricalSchemaChange(null, currentTypeState.getSchema()));
             }
         }
@@ -220,13 +221,13 @@ public class HollowHistoricalStateCreator {
         BitSet mappedToOrdinals = new BitSet(ordinalSpaceLength);
 
         int fromOrdinal = previouslyPopulatedOrdinals.nextSetBit(0);
-        while(fromOrdinal != -1) {
+        while (fromOrdinal != -1) {
             int matchedToOrdinal = equalityMap.getIdentityFromOrdinal(fromOrdinal);
-            if(matchedToOrdinal != -1) {
+            if (matchedToOrdinal != -1) {
                 mappedFromOrdinals.set(fromOrdinal);
                 mappedToOrdinals.set(matchedToOrdinal);
 
-                if(shouldCopyAllRecords) {
+                if (shouldCopyAllRecords) {
                     HollowWriteRecord rec = recordCopier.copy(fromOrdinal);
                     int removedMappedOrdinal = writeEngine.add(typeName, rec);
 
@@ -239,11 +240,11 @@ public class HollowHistoricalStateCreator {
 
         fromOrdinal = mappedFromOrdinals.nextClearBit(0);
         int toOrdinal = mappedToOrdinals.nextClearBit(0);
-        while(fromOrdinal < ordinalSpaceLength) {
+        while (fromOrdinal < ordinalSpaceLength) {
             ordinalRemapper.remapOrdinal(typeName, fromOrdinal, nextFreeOrdinal);
             ordinalRemapper.remapOrdinal(typeName, nextFreeOrdinal, toOrdinal);
 
-            if(previouslyPopulatedOrdinals.get(fromOrdinal)) {
+            if (previouslyPopulatedOrdinals.get(fromOrdinal)) {
                 HollowWriteRecord rec = recordCopier.copy(fromOrdinal);
                 int removedMappedOrdinal = writeEngine.add(typeName, rec);
 
@@ -261,8 +262,8 @@ public class HollowHistoricalStateCreator {
     private int countMatchedRecords(BitSet populatedOrdinals, DiffEqualOrdinalMap equalityMap) {
         int matchedRecordCount = 0;
         int ordinal = populatedOrdinals.nextSetBit(0);
-        while(ordinal != -1) {
-            if(equalityMap.getIdentityFromOrdinal(ordinal) != -1)
+        while (ordinal != -1) {
+            if (equalityMap.getIdentityFromOrdinal(ordinal) != -1)
                 matchedRecordCount++;
             ordinal = populatedOrdinals.nextSetBit(ordinal + 1);
         }
@@ -272,8 +273,8 @@ public class HollowHistoricalStateCreator {
     private int countUnmatchedRecords(BitSet populatedOrdinals, DiffEqualOrdinalMap equalityMap) {
         int unmatchedRecordCount = 0;
         int ordinal = populatedOrdinals.nextSetBit(0);
-        while(ordinal != -1) {
-            if(equalityMap.getIdentityFromOrdinal(ordinal) == -1)
+        while (ordinal != -1) {
+            if (equalityMap.getIdentityFromOrdinal(ordinal) == -1)
                 unmatchedRecordCount++;
             ordinal = populatedOrdinals.nextSetBit(ordinal + 1);
         }
@@ -286,7 +287,7 @@ public class HollowHistoricalStateCreator {
         PopulatedOrdinalListener listener = typeState.getListener(PopulatedOrdinalListener.class);
         IntMap ordinalLookupMap = new IntMap(listener.getPopulatedOrdinals().cardinality());
         int ordinal = listener.getPopulatedOrdinals().nextSetBit(0);
-        while(ordinal != -1) {
+        while (ordinal != -1) {
             HollowWriteRecord rec = recordCopier.copy(ordinal);
             int mappedOrdinal = writeEngine.add(typeName, rec);
             ordinalLookupMap.put(ordinal, mappedOrdinal);
@@ -301,7 +302,7 @@ public class HollowHistoricalStateCreator {
 
         IntMapOrdinalRemapper typeRemovedOrdinalRemapping = new IntMapOrdinalRemapper();
 
-        for(String typeName : previous.getAllTypes()) {
+        for (String typeName : previous.getAllTypes()) {
             HollowHistoricalTypeDataAccess typeDataAccess = (HollowHistoricalTypeDataAccess) previous.getTypeDataAccess(typeName);
             copyRemappedRecords(typeDataAccess.getRemovedRecords(), ordinalRemapper, writeEngine);
 
@@ -317,7 +318,7 @@ public class HollowHistoricalStateCreator {
         HollowTypeWriteState typeState = writeEngine.getTypeState(typeName);
         HollowRecordCopier copier = HollowRecordCopier.createCopier(readTypeState, ordinalRemapper, false);  ///NOTE: This will invalidate custom hash codes
 
-        for(int i=0;i<=readTypeState.maxOrdinal();i++) {
+        for (int i = 0; i <= readTypeState.maxOrdinal(); i++) {
             HollowWriteRecord rec = copier.copy(i);
             typeState.add(rec);
         }
@@ -327,7 +328,7 @@ public class HollowHistoricalStateCreator {
         IntMapEntryIterator ordinalMappingIter = previousOrdinalMapping.iterator();
         IntMap ordinalLookupMap = new IntMap(previousOrdinalMapping.size());
 
-        while(ordinalMappingIter.next())
+        while (ordinalMappingIter.next())
             ordinalLookupMap.put(ordinalRemapper.getMappedOrdinal(typeName, ordinalMappingIter.getKey()), ordinalMappingIter.getValue());
         return ordinalLookupMap;
     }
@@ -379,7 +380,7 @@ public class HollowHistoricalStateCreator {
 
     private List<HollowSchema> schemasWithoutKeys(List<HollowSchema> schemas) {
         List<HollowSchema> baldSchemas = new ArrayList<HollowSchema>();
-        for(HollowSchema prevSchema : schemas)
+        for (HollowSchema prevSchema : schemas)
             baldSchemas.add(HollowSchema.withoutKeys(prevSchema));
         return baldSchemas;
     }

@@ -22,7 +22,9 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.write.HollowSetTypeWriteState;
 import com.netflix.hollow.core.write.HollowSetWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -73,7 +75,7 @@ public class RestoreWriteStateEngineSetTest extends AbstractStateEngineTest {
     @Test
     public void restoreFailsIfShardConfigurationChanges() throws IOException {
         roundTripSnapshot();
-        
+
         HollowWriteStateEngine writeStateEngine = new HollowWriteStateEngine();
         HollowSetTypeWriteState misconfiguredTypeState = new HollowSetTypeWriteState(new HollowSetSchema("TestSet", "TestObject"), 16, false, null);
         writeStateEngine.addTypeState(misconfiguredTypeState);
@@ -81,13 +83,14 @@ public class RestoreWriteStateEngineSetTest extends AbstractStateEngineTest {
         try {
             writeStateEngine.restoreFrom(readStateEngine);
             Assert.fail("Should have thrown IllegalStateException because shard configuration has changed");
-        } catch(IllegalStateException expected) { }
+        } catch (IllegalStateException expected) {
+        }
     }
 
     private void addRecord(int... ordinals) {
         HollowSetWriteRecord rec = new HollowSetWriteRecord();
 
-        for(int i=0;i<ordinals.length;i++) {
+        for (int i = 0; i < ordinals.length; i++) {
             rec.addElement(ordinals[i], ordinals[i] + 10); // the hash code is deliberately specified here as different from the ordinal.
         }
 
@@ -99,8 +102,8 @@ public class RestoreWriteStateEngineSetTest extends AbstractStateEngineTest {
 
         Assert.assertEquals(elements.length, readState.size(ordinal));
 
-        for(int element : elements) {
-            if(!readState.contains(ordinal, element, element + 10)) { // the hash code is deliberately specified here as different from the ordinal.
+        for (int element : elements) {
+            if (!readState.contains(ordinal, element, element + 10)) { // the hash code is deliberately specified here as different from the ordinal.
                 Assert.fail("Set did not contain element: " + element);
             }
         }

@@ -39,16 +39,19 @@ public class RecordCountPercentChangeValidator implements ValidatorListener {
         HollowTypeReadState typeState = requireNonNull(readStateEngine.getTypeState(typeName),
                 "type not loaded or does not exist in dataset; type=" + typeName);
         accessor =
-            new AbstractHollowDataAccessor<Object>(readStateEngine, typeName) {
-                @Override public Object getRecord(int ordinal) { return null; }
-        };
+                new AbstractHollowDataAccessor<Object>(readStateEngine, typeName) {
+                    @Override
+                    public Object getRecord(int ordinal) {
+                        return null;
+                    }
+                };
         ValidationResult validationResult = validateChanges(typeState);
         log.info(validationResult.toString());
         return validationResult;
     }
 
     private ValidationResult validateChanges(HollowTypeReadState typeState) {
-        if(typeState.getPreviousOrdinals().isEmpty()) {
+        if (typeState.getPreviousOrdinals().isEmpty()) {
             return ValidationResult.from(this).passed("Ignore the check if previous records are empty.");
         }
         int addRecordNumber = accessor.getAddedRecords().size();
@@ -81,7 +84,7 @@ public class RecordCountPercentChangeValidator implements ValidatorListener {
         if (pass) {
             return builder.passed(String.format(
                     "%s added=%.2f%% (<%.2f%%), removed=%.2f%% (<%.2f%%), updated=%.2f%% (<%.2f%%)",
-                    getName(), addedPercent * 100, addedPercentageThreshold * 100,  removedPercent * 100,
+                    getName(), addedPercent * 100, addedPercentageThreshold * 100, removedPercent * 100,
                     removedPercentageThreshold * 100, updatedPercent * 100, updatedPercentageThreshold * 100));
         }
 

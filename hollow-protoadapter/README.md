@@ -1,14 +1,17 @@
 # Hollow Protocol Buffers Adapter
 
-The Hollow Protocol Buffers Adapter provides functionality to populate a `HollowWriteStateEngine` from data encoded in Protocol Buffers format.
+The Hollow Protocol Buffers Adapter provides functionality to populate a `HollowWriteStateEngine` from data encoded in
+Protocol Buffers format.
 
 ## Overview
 
-This adapter allows you to convert Protocol Buffer messages into Hollow's in-memory data structures, enabling efficient serialization, deserialization, and data distribution using Hollow.
+This adapter allows you to convert Protocol Buffer messages into Hollow's in-memory data structures, enabling efficient
+serialization, deserialization, and data distribution using Hollow.
 
 ## Quick Start
 
-The simplest way to use the Proto Adapter is with `HollowMessageMapper`, which works just like `HollowObjectMapper` for POJOs:
+The simplest way to use the Proto Adapter is with `HollowMessageMapper`, which works just like `HollowObjectMapper` for
+POJOs:
 
 ```java
 // Create the mapper
@@ -97,18 +100,18 @@ String email = personState.readString(ordinal, 2);
 
 The adapter supports mapping between Protocol Buffer types and Hollow types:
 
-| Protocol Buffer Type | Hollow Type | Notes |
-|---------------------|-------------|-------|
-| `int32`, `sint32`, `sfixed32` | `INT` | |
-| `int64`, `sint64`, `sfixed64` | `LONG` | |
-| `float` | `FLOAT` | |
-| `double` | `DOUBLE` | |
-| `bool` | `BOOLEAN` | |
-| `string` | `STRING` | |
-| `bytes` | `STRING` | Converted using UTF-8 |
-| `enum` | `STRING` | Stored as string representation |
-| `repeated` fields | `LIST` or `SET` | Mapped to Hollow collection types |
-| nested `message` | `REFERENCE` | Mapped to referenced Hollow type |
+| Protocol Buffer Type          | Hollow Type     | Notes                             |
+|-------------------------------|-----------------|-----------------------------------|
+| `int32`, `sint32`, `sfixed32` | `INT`           |                                   |
+| `int64`, `sint64`, `sfixed64` | `LONG`          |                                   |
+| `float`                       | `FLOAT`         |                                   |
+| `double`                      | `DOUBLE`        |                                   |
+| `bool`                        | `BOOLEAN`       |                                   |
+| `string`                      | `STRING`        |                                   |
+| `bytes`                       | `STRING`        | Converted using UTF-8             |
+| `enum`                        | `STRING`        | Stored as string representation   |
+| `repeated` fields             | `LIST` or `SET` | Mapped to Hollow collection types |
+| nested `message`              | `REFERENCE`     | Mapped to referenced Hollow type  |
 
 ## Field Processors
 
@@ -151,14 +154,17 @@ int ordinal = mapper.add(myMessage);
 ```
 
 **Benefits:**
+
 - **Memory savings**: 20-40% reduction for tag/ID-heavy data
 - **Better deduplication**: Lists with same elements in different orders share storage
 
 **When to use:**
+
 - ✅ Tags, categories, IDs (order doesn't matter)
 - ✅ Unordered collections
 
 **When NOT to use:**
+
 - ❌ Event sequences, histories (order matters)
 - ❌ Ordered data
 
@@ -198,7 +204,8 @@ RecordPrimaryKey key = mapper.extractPrimaryKey(myMessage);
 // key contains only the fields specified in hollow_primary_key option
 ```
 
-If no `hollow_primary_key` option is specified, all scalar (non-repeated, non-message) fields are used as the primary key.
+If no `hollow_primary_key` option is specified, all scalar (non-repeated, non-message) fields are used as the primary
+key.
 
 ## Field Path Remapping
 
@@ -213,16 +220,20 @@ adapter.remapFieldPath("Person", "email", "contact", "email");
 
 ### File-Based Processing
 
-File-based Protocol Buffer processing is not currently implemented. Use `processMessage()` directly with individual parsed Protocol Buffer `Message` objects.
+File-based Protocol Buffer processing is not currently implemented. Use `processMessage()` directly with individual
+parsed Protocol Buffer `Message` objects.
 
 Protocol Buffer files require specific framing/delimiting, and implementations vary. Common approaches include:
+
 - Length-delimited messages using `writeDelimitedTo()` / `parseDelimitedFrom()`
 - Size-prefixed messages
 - Custom framing protocols
 
 ### Top-Level Collections and Maps
 
-Top-level collection and map schemas are not commonly used with Protocol Buffers and are not currently supported. Instead:
+Top-level collection and map schemas are not commonly used with Protocol Buffers and are not currently supported.
+Instead:
+
 - Wrap collections in a message with a repeated field
 - Wrap maps in a message with a map field
 
@@ -237,6 +248,7 @@ Hollow provides adapters for different data formats:
 - **`hollow-protoadapter`**: For Protocol Buffers (binary, compact, strongly-typed)
 
 Use the Protocol Buffers adapter when:
+
 - You already have Protocol Buffer definitions
 - You need compact binary serialization
 - You want strong schema validation at compile-time
@@ -251,17 +263,20 @@ dependencies {
 }
 ```
 
-The `hollow_options.proto` file is included in the JAR at `proto/hollow_options.proto` and can be imported in your proto files using:
+The `hollow_options.proto` file is included in the JAR at `proto/hollow_options.proto` and can be imported in your proto
+files using:
 
 ```protobuf
 import "hollow_options.proto";
 ```
 
 **Available options:**
+
 - `hollow_primary_key` (message option): Define primary key fields
 - `hollow_ignore_list_ordering` (field option): Reserved for future per-field control
 
-**Note**: Currently, `ignoreListOrdering()` applies globally to all repeated fields. The field-level option is defined for future use but not yet implemented.
+**Note**: Currently, `ignoreListOrdering()` applies globally to all repeated fields. The field-level option is defined
+for future use but not yet implemented.
 
 Make sure to configure your `protoc` with `--proto_path` pointing to the JAR resources:
 

@@ -18,7 +18,9 @@ package com.netflix.hollow.core.memory.encoding;
 
 import com.netflix.hollow.core.memory.FixedLengthData;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
+
 import java.util.Random;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -32,13 +34,13 @@ public class FixedLengthElementArrayTest {
 
         FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 17000000);
 
-        for(int i=0;i<1000000;i++) {
-            arr.setElementValue(i*numBitsPerElement, numBitsPerElement, testValue);
+        for (int i = 0; i < 1000000; i++) {
+            arr.setElementValue(i * numBitsPerElement, numBitsPerElement, testValue);
         }
 
-        for(int j=0;j<100;j++) {
-            for(int i=0;i<1000000;i++) {
-                if(testValue != arr.getElementValue(i*numBitsPerElement, numBitsPerElement, bitMask))
+        for (int j = 0; j < 100; j++) {
+            for (int i = 0; i < 1000000; i++) {
+                if (testValue != arr.getElementValue(i * numBitsPerElement, numBitsPerElement, bitMask))
                     Assert.fail();
             }
         }
@@ -55,38 +57,38 @@ public class FixedLengthElementArrayTest {
         int numBitsPerElement = 59;
 
         // Populate ordinals 0-7
-        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64*10);
-        for(int i=0;i<8;i++) {
-            arr.setElementValue(i*numBitsPerElement, numBitsPerElement, testValue);
+        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64 * 10);
+        for (int i = 0; i < 8; i++) {
+            arr.setElementValue(i * numBitsPerElement, numBitsPerElement, testValue);
         }
 
         // Validate address of ordinal 2 is unaligned by 6 bits
         long offset_ord2 = 2 * numBitsPerElement;
-        if(offset_ord2 % 8 != 6) {
+        if (offset_ord2 % 8 != 6) {
             Assert.fail();
         }
 
         // Validate address of ordinal 5 is unaligned by 7 bits
         long offset_ord5 = 5 * numBitsPerElement;
-        if(offset_ord5 % 8 != 7) {
+        if (offset_ord5 % 8 != 7) {
             Assert.fail();
         }
 
         // Show value is incorrect when reading ordinal 2
         long value_ord2 = arr.getElementValue(offset_ord2, numBitsPerElement);
-        if(value_ord2 == testValue) {
+        if (value_ord2 == testValue) {
             Assert.fail();
         }
 
         // Show value is incorrect when reading ordinal 5
         long value_ord5 = arr.getElementValue(offset_ord2, numBitsPerElement);
-        if(value_ord5 == testValue) {
+        if (value_ord5 == testValue) {
             Assert.fail();
         }
 
         // Show value is correct when reading other ordinals
-        for(int i=0; i<8; i++) {
-            if(i!=2 && i!=5) {
+        for (int i = 0; i < 8; i++) {
+            if (i != 2 && i != 5) {
                 long value = arr.getElementValue(i * numBitsPerElement, numBitsPerElement);
                 if (value != testValue) {
                     Assert.fail();
@@ -106,35 +108,35 @@ public class FixedLengthElementArrayTest {
         int numBitsPerElement = 29;
 
         // Populate ordinals 0-5
-        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64*10);
-        for(int i=0;i<6;i++) {
-            arr.setElementValue(i*numBitsPerElement, numBitsPerElement, testValue);
+        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64 * 10);
+        for (int i = 0; i < 6; i++) {
+            arr.setElementValue(i * numBitsPerElement, numBitsPerElement, testValue);
         }
 
         // Validate address of ordinal 3 is unaligned by 7 bits
         long bitOffset = 3 * numBitsPerElement;
-        if(bitOffset % 8 != 7) {
+        if (bitOffset % 8 != 7) {
             Assert.fail();
         }
 
         // Read 2 values at once (ordinals 3 and 4)
-        long multiValue = arr.getElementValue(bitOffset, numBitsPerElement*2);
+        long multiValue = arr.getElementValue(bitOffset, numBitsPerElement * 2);
 
         // Show second value is incorrect due to overflow when reading 2 values
         long secondValue = multiValue >> numBitsPerElement;
-        if(secondValue == testValue) {
+        if (secondValue == testValue) {
             Assert.fail();
         }
 
         // Show first value is correct when reading single value
         long firstValue = arr.getElementValue(bitOffset, numBitsPerElement);
-        if(firstValue != testValue) {
+        if (firstValue != testValue) {
             Assert.fail();
         }
 
         // Show second value is correct when reading single value
-        secondValue = arr.getElementValue(bitOffset+numBitsPerElement, numBitsPerElement);
-        if(secondValue != testValue) {
+        secondValue = arr.getElementValue(bitOffset + numBitsPerElement, numBitsPerElement);
+        if (secondValue != testValue) {
             Assert.fail();
         }
     }
@@ -150,23 +152,23 @@ public class FixedLengthElementArrayTest {
         int numBitsPerElement = 27;
 
         // Populate ordinals 0-7
-        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64*10);
-        for(int i=0;i<8;i++) {
-            arr.setElementValue(i*numBitsPerElement, numBitsPerElement, testValue);
+        FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 64 * 10);
+        for (int i = 0; i < 8; i++) {
+            arr.setElementValue(i * numBitsPerElement, numBitsPerElement, testValue);
         }
 
         // Validate address of ordinal 5 is unaligned by 7 bits
         long bitOffset = 5 * numBitsPerElement;
-        if(bitOffset % 8 != 7) {
+        if (bitOffset % 8 != 7) {
             Assert.fail();
         }
 
         // Read 2 values at once (ordinals 5 and 6)
-        long multiValue = arr.getElementValue(bitOffset, numBitsPerElement*2);
+        long multiValue = arr.getElementValue(bitOffset, numBitsPerElement * 2);
 
         // Validate second value is correct (no overflow)
         long secondValue = multiValue >> numBitsPerElement;
-        if(secondValue != testValue) {
+        if (secondValue != testValue) {
             Assert.fail();
         }
     }
@@ -185,13 +187,13 @@ public class FixedLengthElementArrayTest {
 
         FixedLengthElementArray arr = new FixedLengthElementArray(WastefulRecycler.SMALL_ARRAY_RECYCLER, 610000);
 
-        for(int i=0;i<10000;i++) {
-            arr.setElementValue(i*numBitsPerElement, numBitsPerElement, testValue);
+        for (int i = 0; i < 10000; i++) {
+            arr.setElementValue(i * numBitsPerElement, numBitsPerElement, testValue);
         }
 
-        for(int j=0;j<100;j++) {
-            for(int i=0;i<10000;i++) {
-                if(testValue != arr.getLargeElementValue(i*numBitsPerElement, numBitsPerElement))
+        for (int j = 0; j < 100; j++) {
+            for (int i = 0; i < 10000; i++) {
+                if (testValue != arr.getLargeElementValue(i * numBitsPerElement, numBitsPerElement))
                     Assert.fail();
             }
         }
@@ -199,8 +201,8 @@ public class FixedLengthElementArrayTest {
 
     @Test
     public void testCopyBitRange() {
-        for(int iteration = 0;iteration < 100;iteration++) {
-            if(iteration % 1024 == 1023)
+        for (int iteration = 0; iteration < 100; iteration++) {
+            if (iteration % 1024 == 1023)
                 System.out.println(iteration);
 
             Random rand = new Random();
@@ -215,7 +217,7 @@ public class FixedLengthElementArrayTest {
 
             int numLongs = (totalBitsInArray >>> 6);
 
-            for(int i=0;i<=numLongs;i++) {
+            for (int i = 0; i <= numLongs; i++) {
                 source.set(i, rand.nextLong());
             }
 
@@ -226,12 +228,12 @@ public class FixedLengthElementArrayTest {
             int copyToRangeOffset = copyToRangeStartBit - copyFromRangeStartBit;
             int numBitsLeftToCompare = totalBitsInCopyRange;
 
-            while(numBitsLeftToCompare > 0) {
+            while (numBitsLeftToCompare > 0) {
                 int bitsToCompare = numBitsLeftToCompare > 56 ? 56 : numBitsLeftToCompare;
                 long fromLong = source.getElementValue(compareBitStart, bitsToCompare);
                 long toLong = dest.getElementValue(compareBitStart + copyToRangeOffset, bitsToCompare);
 
-                if(fromLong != toLong)
+                if (fromLong != toLong)
                     Assert.fail();
 
                 numBitsLeftToCompare -= bitsToCompare;
@@ -264,21 +266,21 @@ public class FixedLengthElementArrayTest {
         long startVal = rand.nextInt(Integer.MAX_VALUE);
         int elementCount = 0;
 
-        for(int i=0;i<1000000;i+=65) {
-            arr.setElementValue(i, 60, startVal+i);
+        for (int i = 0; i < 1000000; i += 65) {
+            arr.setElementValue(i, 60, startVal + i);
             elementCount++;
         }
 
         arr.incrementMany(0, 1000, 65, elementCount);
 
-        for(int i=0;i<1000000;i+=65) {
+        for (int i = 0; i < 1000000; i += 65) {
             long val = arr.getElementValue(i, 60);
             Assert.assertEquals(startVal + i + 1000, val);
         }
 
         arr.incrementMany(0, -2000, 65, elementCount);
 
-        for(int i=0;i<1000000;i+=65) {
+        for (int i = 0; i < 1000000; i += 65) {
             long val = arr.getElementValue(i, 60);
             Assert.assertEquals(startVal + i - 1000, val);
         }
@@ -289,17 +291,18 @@ public class FixedLengthElementArrayTest {
     public void doesNotThrowSIGSEGV() {
         FixedLengthElementArray arr = new FixedLengthElementArray(new WastefulRecycler(2, 2), 1793);
 
-        for(int i=0;i<2500;i++) {
+        for (int i = 0; i < 2500; i++) {
             try {
                 arr.setElementValue(i, 2, 3);
-            } catch(ArrayIndexOutOfBoundsException acceptable) { }
+            } catch (ArrayIndexOutOfBoundsException acceptable) {
+            }
         }
     }
-    
+
     @Test
     public void testArrayIndexOutOfBoundsEdgeCase() {
         FixedLengthElementArray arr = new FixedLengthElementArray(new WastefulRecycler(2, 2), 256);
-        
+
         arr.copyBits(arr, 256, 10, 0);
     }
 

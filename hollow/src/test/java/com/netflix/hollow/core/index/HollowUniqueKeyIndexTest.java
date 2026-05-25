@@ -24,7 +24,9 @@ import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -34,11 +36,11 @@ import static org.junit.Assert.fail;
 @SuppressWarnings("unused")
 public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
 
-    protected TestableUniqueKeyIndex createIndex(String type, String ... fieldPaths) {
+    protected TestableUniqueKeyIndex createIndex(String type, String... fieldPaths) {
         return new HollowUniqueKeyIndex(readStateEngine, type, fieldPaths);
     }
 
-    protected TestableUniqueKeyIndex createIndex(ArraySegmentRecycler memoryRecycler, String type, String ... fieldPaths) {
+    protected TestableUniqueKeyIndex createIndex(ArraySegmentRecycler memoryRecycler, String type, String... fieldPaths) {
         return new HollowUniqueKeyIndex(readStateEngine, memoryRecycler, type, fieldPaths);
     }
 
@@ -395,7 +397,7 @@ public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
     }
 
 
-    @HollowPrimaryKey(fields = { "a1", "a2", "ab.b1" })
+    @HollowPrimaryKey(fields = {"a1", "a2", "ab.b1"})
     private static class TypeA {
         private final int a1;
         private final double a2;
@@ -433,7 +435,8 @@ public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
         try {
             createIndex("TypeB", "b1", "isDuplicate");
             fail("Unique key index on type with null fields is expected to fail construction");
-        } catch (NullPointerException e) {}
+        } catch (NullPointerException e) {
+        }
     }
 
     @Test
@@ -448,7 +451,8 @@ public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
         try {
             createIndex("TypeA", "a1", "a2", "ab.b1");
             fail("UniqueKeyIndex on type with null fields is expected to fail construction");
-        } catch (NullPointerException e) {}
+        } catch (NullPointerException e) {
+        }
     }
 
     @Test
@@ -462,7 +466,8 @@ public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
         try {
             createIndex("TypeA", "a1", "a2", "ab.b1");
             fail("UniqueKeyIndex on type with null fields is expected to fail construction");
-        } catch (NullPointerException e) {}
+        } catch (NullPointerException e) {
+        }
     }
 
 
@@ -482,6 +487,7 @@ public class HollowUniqueKeyIndexTest extends HollowPrimaryKeyIndexTest {
     }
 
     @Override
-    protected void initializeTypeStates() { }
+    protected void initializeTypeStates() {
+    }
 
 }

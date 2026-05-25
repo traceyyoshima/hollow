@@ -22,8 +22,8 @@ import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 
 /**
- * Obtained via a {@link HollowTypeDiff}, this is a report of the differences in a specific field between two data states. 
- * 
+ * Obtained via a {@link HollowTypeDiff}, this is a report of the differences in a specific field between two data states.
+ *
  */
 public class HollowFieldDiff implements Comparable<HollowFieldDiff> {
     private final HollowDiffNodeIdentifier fieldIdentifier;
@@ -44,11 +44,11 @@ public class HollowFieldDiff implements Comparable<HollowFieldDiff> {
      * Should be called exclusively from the {@link HollowDiff} -- not intended for external consumption
      *
      * @param fromOrdinal the from ordinal
-     * @param toOrdinal the to ordinal
-     * @param score the score
+     * @param toOrdinal   the to ordinal
+     * @param score       the score
      */
     public void addDiff(int fromOrdinal, int toOrdinal, int score) {
-        if(isSameDiffAsLastAdd(fromOrdinal, toOrdinal)) {
+        if (isSameDiffAsLastAdd(fromOrdinal, toOrdinal)) {
             int scoreIdx = diffPairScores.size() - 1;
             diffPairScores.set(scoreIdx, diffPairScores.get(scoreIdx) + score);
         } else {
@@ -74,7 +74,7 @@ public class HollowFieldDiff implements Comparable<HollowFieldDiff> {
     }
 
     /**
-     * @return the total score, used to judge relative magnitude of the diff. 
+     * @return the total score, used to judge relative magnitude of the diff.
      */
     public long getTotalDiffScore() {
         return totalDiffScore;
@@ -113,10 +113,11 @@ public class HollowFieldDiff implements Comparable<HollowFieldDiff> {
 
     /**
      * This should be called exclusively from the {@link HollowDiff}.  Not for external consumption.
+     *
      * @param otherFieldDiff the field diff to add
      */
     public void addResults(HollowFieldDiff otherFieldDiff) {
-        for(int i=0;i<otherFieldDiff.getNumDiffs();i++) {
+        for (int i = 0; i < otherFieldDiff.getNumDiffs(); i++) {
             addDiff(otherFieldDiff.getFromOrdinal(i), otherFieldDiff.getToOrdinal(i), otherFieldDiff.getPairScore(i));
         }
     }
@@ -126,9 +127,9 @@ public class HollowFieldDiff implements Comparable<HollowFieldDiff> {
      */
     @Override
     public int compareTo(HollowFieldDiff o) {
-        if(o.getTotalDiffScore() > totalDiffScore)
+        if (o.getTotalDiffScore() > totalDiffScore)
             return 1;
-        else if(o.getTotalDiffScore() < totalDiffScore)
+        else if (o.getTotalDiffScore() < totalDiffScore)
             return -1;
         return 0;
     }

@@ -18,6 +18,7 @@ package com.netflix.hollow.diffview.effigy.pairer;
 
 import com.netflix.hollow.diffview.effigy.HollowEffigy;
 import com.netflix.hollow.diffview.effigy.HollowEffigy.Field;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,10 +36,10 @@ public class HollowEffigyDiffRecord {
     }
 
     private void traverseOriginalFields(HollowEffigy effigy) {
-        for(Field field : effigy.getFields()) {
-            if(field.isLeafNode()) {
+        for (Field field : effigy.getFields()) {
+            if (field.isLeafNode()) {
                 FieldDiffCount fieldCount = map.get(field);
-                if(fieldCount == null) {
+                if (fieldCount == null) {
                     fieldCount = new FieldDiffCount();
                     map.put(field, fieldCount);
                 }
@@ -54,17 +55,17 @@ public class HollowEffigyDiffRecord {
         runId++;
         simDiffCount.reset();
         traverseComparisonFields(comparison, maxDiff);
-        if(simDiffCount.diffCount >= maxDiff)
+        if (simDiffCount.diffCount >= maxDiff)
             return HollowEffigyCollectionPairer.MAX_MATRIX_ELEMENT_FIELD_VALUE;
         return score();
     }
 
     public void traverseComparisonFields(HollowEffigy comparison, int maxDiff) {
-        for(Field field : comparison.getFields()) {
-            if(field.isLeafNode()) {
+        for (Field field : comparison.getFields()) {
+            if (field.isLeafNode()) {
                 FieldDiffCount fieldCount = map.get(field);
-                if(fieldCount == null) {
-                    if(simDiffCount.diffCount+1 >= maxDiff) {
+                if (fieldCount == null) {
+                    if (simDiffCount.diffCount + 1 >= maxDiff) {
                         simDiffCount.diffCount++;
                         return;
                     }
@@ -72,15 +73,15 @@ public class HollowEffigyDiffRecord {
                     map.put(field, fieldCount);
                 }
 
-                if(fieldCount.incrementComparisonCount(runId)) {
-                    if(++simDiffCount.diffCount >= maxDiff)
+                if (fieldCount.incrementComparisonCount(runId)) {
+                    if (++simDiffCount.diffCount >= maxDiff)
                         return;
                 } else {
                     simDiffCount.simCount++;
                 }
             } else {
                 traverseComparisonFields((HollowEffigy) field.getValue(), maxDiff);
-                if(simDiffCount.diffCount >= maxDiff)
+                if (simDiffCount.diffCount >= maxDiff)
                     return;
             }
         }
@@ -89,7 +90,7 @@ public class HollowEffigyDiffRecord {
     private int score() {
         int totalDiff = (totalOriginalFieldCount - simDiffCount.simCount) + simDiffCount.diffCount;
 
-        if(simDiffCount.simCount == 0 && totalDiff != 0)
+        if (simDiffCount.simCount == 0 && totalDiff != 0)
             return HollowEffigyCollectionPairer.MAX_MATRIX_ELEMENT_FIELD_VALUE;
 
         return totalDiff;
@@ -110,7 +111,7 @@ public class HollowEffigyDiffRecord {
         }
 
         private void clearComparisonIfRunChanged(int runId) {
-            if(runId != lastComparisonUpdatedRunId) {
+            if (runId != lastComparisonUpdatedRunId) {
                 comparisonCount = 0;
                 lastComparisonUpdatedRunId = runId;
             }

@@ -14,17 +14,17 @@ public abstract class HollowTypeDataElementsJoiner<T extends HollowTypeDataEleme
         this.fromMask = from.length - 1;
         this.fromOrdinalShift = 31 - Integer.numberOfLeadingZeros(from.length);
 
-        if (from.length<=0 || !((from.length&(from.length-1))==0)) {
+        if (from.length <= 0 || !((from.length & (from.length - 1)) == 0)) {
             throw new IllegalStateException("No. of DataElements to be joined must be a power of 2");
         }
 
-        for (int i=0;i<from.length;i++) {
+        for (int i = 0; i < from.length; i++) {
             if (from[i].maxOrdinal == -1) {
                 continue;
             }
-            if (from[i].maxOrdinal > (1<<29)
-             || from[i].maxOrdinal != 0 && (from.length > (1<<29)/from[i].maxOrdinal)
-             || from[i].maxOrdinal * from.length + i > (1<<29)) {
+            if (from[i].maxOrdinal > (1 << 29)
+                    || from[i].maxOrdinal != 0 && (from.length > (1 << 29) / from[i].maxOrdinal)
+                    || from[i].maxOrdinal * from.length + i > (1 << 29)) {
                 throw new IllegalArgumentException("Too large to join, maxOrdinal would exceed 2<<29");
             }
         }
@@ -48,7 +48,7 @@ public abstract class HollowTypeDataElementsJoiner<T extends HollowTypeDataEleme
         copyRecords();
 
         GapEncodedVariableLengthIntegerReader[] fromRemovals = new GapEncodedVariableLengthIntegerReader[from.length];
-        for (int i=0;i<from.length;i++) {
+        for (int i = 0; i < from.length; i++) {
             fromRemovals[i] = from[i].encodedRemovals;
         }
         to.encodedRemovals = GapEncodedVariableLengthIntegerReader.join(fromRemovals);

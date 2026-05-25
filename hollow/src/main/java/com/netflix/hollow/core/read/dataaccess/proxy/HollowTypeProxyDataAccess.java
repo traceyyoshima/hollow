@@ -25,7 +25,7 @@ import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 
 /**
  * A {@link HollowTypeDataAccess} which delegates all calls to another {@link HollowTypeDataAccess}
- * 
+ *
  * @see HollowProxyDataAccess
  */
 public abstract class HollowTypeProxyDataAccess implements HollowTypeDataAccess {
@@ -59,12 +59,12 @@ public abstract class HollowTypeProxyDataAccess implements HollowTypeDataAccess 
     public void setSamplingDirector(HollowSamplingDirector director) {
         currentDataAccess.setSamplingDirector(director);
     }
-    
+
     @Override
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
         currentDataAccess.setFieldSpecificSamplingDirector(fieldSpec, director);
     }
-    
+
     @Override
     public void ignoreUpdateThreadForSampling(Thread t) {
         currentDataAccess.ignoreUpdateThreadForSampling(t);

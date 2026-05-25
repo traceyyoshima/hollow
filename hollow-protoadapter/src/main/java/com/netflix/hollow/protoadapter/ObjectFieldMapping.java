@@ -22,6 +22,7 @@ import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecordWriter;
 import com.netflix.hollow.protoadapter.field.FieldProcessor;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -47,7 +48,7 @@ public class ObjectFieldMapping {
         this.mappedFieldPaths = new HashMap<String, ObjectMappedFieldPath>();
         this.writeRecords = new HashMap<String, HollowObjectWriteRecord>();
 
-        mapAllPaths((HollowObjectSchema)stateEngine.getSchema(typeName));
+        mapAllPaths((HollowObjectSchema) stateEngine.getSchema(typeName));
     }
 
     private ObjectFieldMapping(String typeName, HollowProtoAdapter adapter, Map<String, ObjectMappedFieldPath> mappedFieldPaths, RemappingBuilderInstruction rootInstruction, Map<String, HollowObjectWriteRecord> writeRecords) {
@@ -62,15 +63,15 @@ public class ObjectFieldMapping {
     public int build(int passthroughOrdinal, FlatRecordWriter flatRecordWriter) {
         int ordinal = rootInstruction.executeInstruction(passthroughOrdinal, flatRecordWriter);
 
-        for(Map.Entry<String, HollowObjectWriteRecord> entry : writeRecords.entrySet())
+        for (Map.Entry<String, HollowObjectWriteRecord> entry : writeRecords.entrySet())
             entry.getValue().reset();
 
         return ordinal;
     }
 
     private void mapAllPaths(HollowObjectSchema schema) {
-        for(int i=0;i<schema.numFields();i++) {
-            if(!mappedFieldPaths.containsKey(schema.getFieldName(i))) {
+        for (int i = 0; i < schema.numFields(); i++) {
+            if (!mappedFieldPaths.containsKey(schema.getFieldName(i))) {
                 HollowObjectWriteRecord rec = getWriteRecord(schema);
                 mappedFieldPaths.put(schema.getFieldName(i), new ObjectMappedFieldPath(rec, schema.getFieldName(i), schema.getName(), schema.getFieldName(i), i, adapter.getFieldProcessor(schema.getName(), schema.getFieldName(i))));
             }
@@ -91,14 +92,14 @@ public class ObjectFieldMapping {
     }
 
     public void addFieldProcessor(FieldProcessor fieldProcessor) {
-        for(Map.Entry<String, ObjectMappedFieldPath> entry : mappedFieldPaths.entrySet()) {
-            if(fieldProcessor.getEntityName().equals(entry.getValue().getTypeName())
+        for (Map.Entry<String, ObjectMappedFieldPath> entry : mappedFieldPaths.entrySet()) {
+            if (fieldProcessor.getEntityName().equals(entry.getValue().getTypeName())
                     && fieldProcessor.getFieldName().equals(entry.getValue().getFieldName())) {
                 entry.getValue().setFieldProcessor(fieldProcessor);
                 return;
             }
 
-            if(fieldProcessor.getEntityName().equals(entry.getValue().getUnmappedTypeName())
+            if (fieldProcessor.getEntityName().equals(entry.getValue().getUnmappedTypeName())
                     && fieldProcessor.getFieldName().equals(entry.getValue().getUnmappedFieldName())) {
                 entry.getValue().setFieldProcessor(fieldProcessor);
                 return;
@@ -107,12 +108,12 @@ public class ObjectFieldMapping {
     }
 
     private ObjectMappedFieldPath addPathMapping(String fieldName, String[] fieldPaths, RemappingBuilderInstruction instruction, int idx) {
-        if(idx < fieldPaths.length - 1) {
+        if (idx < fieldPaths.length - 1) {
             RemappingBuilderInstruction childInstruction = instruction.childrenRecs.get(fieldPaths[idx]);
             HollowObjectSchema schema = instruction.typeState.getSchema();
             String referencedType = schema.getReferencedType(fieldPaths[idx]);
 
-            if(childInstruction == null) {
+            if (childInstruction == null) {
                 HollowObjectTypeWriteState childTypeState = (HollowObjectTypeWriteState) stateEngine.getTypeState(referencedType);
                 HollowObjectWriteRecord childWriteRec = getWriteRecord(childTypeState.getSchema());
 
@@ -120,7 +121,7 @@ public class ObjectFieldMapping {
                 instruction.addChildInstruction(fieldPaths[idx], childInstruction);
             }
 
-            return addPathMapping(fieldName, fieldPaths, childInstruction, idx+1);
+            return addPathMapping(fieldName, fieldPaths, childInstruction, idx + 1);
         }
 
         HollowObjectSchema schema = instruction.rec.getSchema();
@@ -131,7 +132,7 @@ public class ObjectFieldMapping {
 
     private FieldProcessor findFieldProcessor(String typeName, String fieldName, String mappedTypeName, String mappedFieldName) {
         FieldProcessor fp = adapter.getFieldProcessor(typeName, fieldName);
-        if(fp != null)
+        if (fp != null)
             return fp;
 
         return adapter.getFieldProcessor(mappedTypeName, mappedFieldName);
@@ -139,7 +140,7 @@ public class ObjectFieldMapping {
 
     private HollowObjectWriteRecord getWriteRecord(HollowObjectSchema schema) {
         HollowObjectWriteRecord writeRecord = writeRecords.get(schema.getName());
-        if(writeRecord == null) {
+        if (writeRecord == null) {
             writeRecord = new HollowObjectWriteRecord(schema);
             writeRecords.put(schema.getName(), writeRecord);
         }
@@ -167,22 +168,22 @@ public class ObjectFieldMapping {
         }
 
         public int executeInstruction(int passthroughOrdinal, FlatRecordWriter flatRecordWriter) {
-            for(Map.Entry<String, RemappingBuilderInstruction> childEntry : childrenRecs.entrySet()) {
+            for (Map.Entry<String, RemappingBuilderInstruction> childEntry : childrenRecs.entrySet()) {
                 int childOrdinal = childEntry.getValue().executeInstruction(-1, flatRecordWriter);
                 rec.setReference(childEntry.getKey(), childOrdinal);
             }
 
-            if(passthroughOrdinal != -1)
+            if (passthroughOrdinal != -1)
                 rec.setReference("passthrough", passthroughOrdinal);
 
-            if(flatRecordWriter != null)
+            if (flatRecordWriter != null)
                 return flatRecordWriter.write(typeState.getSchema(), rec);
             return typeState.add(rec);
         }
 
         public RemappingBuilderInstruction clone(Map<String, HollowObjectWriteRecord> clonedWriteRecords) {
             Map<String, RemappingBuilderInstruction> childClones = new HashMap<String, ObjectFieldMapping.RemappingBuilderInstruction>();
-            for(Map.Entry<String, RemappingBuilderInstruction> childEntry : childrenRecs.entrySet())
+            for (Map.Entry<String, RemappingBuilderInstruction> childEntry : childrenRecs.entrySet())
                 childClones.put(childEntry.getKey(), childEntry.getValue().clone(clonedWriteRecords));
 
             HollowObjectWriteRecord clonedRec = clonedWriteRecords.get(rec.getSchema().getName());
@@ -194,12 +195,12 @@ public class ObjectFieldMapping {
     @Override
     public ObjectFieldMapping clone() {
         Map<String, HollowObjectWriteRecord> clonedWriteRecords = new HashMap<String, HollowObjectWriteRecord>();
-        for(Map.Entry<String, HollowObjectWriteRecord> recEntry : writeRecords.entrySet()) {
+        for (Map.Entry<String, HollowObjectWriteRecord> recEntry : writeRecords.entrySet()) {
             clonedWriteRecords.put(recEntry.getKey(), new HollowObjectWriteRecord(recEntry.getValue().getSchema()));
         }
 
         Map<String, ObjectMappedFieldPath> clonedMappedFieldPaths = new HashMap<String, ObjectMappedFieldPath>();
-        for(Map.Entry<String, ObjectMappedFieldPath> fieldEntry : mappedFieldPaths.entrySet()) {
+        for (Map.Entry<String, ObjectMappedFieldPath> fieldEntry : mappedFieldPaths.entrySet()) {
             ObjectMappedFieldPath original = fieldEntry.getValue();
             HollowObjectWriteRecord clonedWriteRecord = clonedWriteRecords.get(original.getWriteRecord().getSchema().getName());
             clonedMappedFieldPaths.put(fieldEntry.getKey(), new ObjectMappedFieldPath(clonedWriteRecord, original.getFieldName(), original.getUnmappedTypeName(), original.getUnmappedFieldName(), original.getFieldPosition(), original.getFieldProcessor()));

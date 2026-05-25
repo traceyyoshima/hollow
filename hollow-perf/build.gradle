@@ -5,16 +5,16 @@ plugins {
 apply plugin: 'java'
 
 dependencies {
-  implementation project(':hollow')
+    implementation project(':hollow')
 
-  implementation 'org.openjdk.jmh:jmh-core:1.21'
-  compileOnly 'org.openjdk.jmh:jmh-generator-annprocess:1.21'
+    implementation 'org.openjdk.jmh:jmh-core:1.21'
+    compileOnly 'org.openjdk.jmh:jmh-generator-annprocess:1.21'
 }
 
 tasks.withType(JavaCompile).configureEach {
-  options.compilerArgs << '-XDignore.symbol.file'
+    options.compilerArgs << '-XDignore.symbol.file'
 }
 
 jmh {
-  duplicateClassesStrategy = DuplicatesStrategy.WARN
+    duplicateClassesStrategy = DuplicatesStrategy.WARN
 }

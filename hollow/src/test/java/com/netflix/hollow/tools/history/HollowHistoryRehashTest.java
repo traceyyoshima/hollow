@@ -65,7 +65,7 @@ public class HollowHistoryRehashTest extends AbstractStateEngineTest {
         keyIdx.update(readStateEngine, false);
 
         // Will rehash before 2069, otherwise couldn't store all values
-        for(int i=0;i<5000;i++) {
+        for (int i = 0; i < 5000; i++) {
             addRecord((float) i, Integer.toString(i), 1L, 1.1D);
         }
 
@@ -75,9 +75,9 @@ public class HollowHistoryRehashTest extends AbstractStateEngineTest {
         HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) readStateEngine.getTypeState("A");
 
         // Test objects before and after rehash
-        for(int ordinal=0;ordinal<5000;ordinal++) {
+        for (int ordinal = 0; ordinal < 5000; ordinal++) {
             Assert.assertEquals(keyIdx.getRecordKeyOrdinal(typeState, ordinal), ordinal);
-            String expectedString = (float)ordinal+":"+ordinal;
+            String expectedString = (float) ordinal + ":" + ordinal;
             Assert.assertEquals(keyIdx.getKeyDisplayString("A", ordinal), expectedString);
         }
     }
@@ -97,14 +97,14 @@ public class HollowHistoryRehashTest extends AbstractStateEngineTest {
         keyIdx.update(readStateEngine, false);
 
         // Will rehash before 2069, otherwise couldn't store all values
-        for(int i=0;i<1000;i++) {
+        for (int i = 0; i < 1000; i++) {
             addRecord((float) i, Integer.toString(i), 1L, 1.1D);
         }
 
         roundTripSnapshot();
         keyIdx.update(readStateEngine, false);
 
-        for(int i=1000;i<5000;i++) {
+        for (int i = 1000; i < 5000; i++) {
             addRecord((float) i, Integer.toString(i), 1L, 1.1D);
         }
 
@@ -114,9 +114,9 @@ public class HollowHistoryRehashTest extends AbstractStateEngineTest {
         HollowObjectTypeReadState typeState = (HollowObjectTypeReadState) readStateEngine.getTypeState("A");
 
         // Test objects before and after rehash
-        for(int ordinal=0;ordinal<5000;ordinal++) {
+        for (int ordinal = 0; ordinal < 5000; ordinal++) {
             Assert.assertEquals(keyIdx.getRecordKeyOrdinal(typeState, ordinal), ordinal);
-            String expectedString = (float)ordinal+":"+ordinal;
+            String expectedString = (float) ordinal + ":" + ordinal;
             Assert.assertEquals(keyIdx.getKeyDisplayString("A", ordinal), expectedString);
         }
     }

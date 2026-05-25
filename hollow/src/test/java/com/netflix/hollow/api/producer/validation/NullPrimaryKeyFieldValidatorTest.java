@@ -46,8 +46,8 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("NullPrimaryKeyFieldValidator defined for data type TypeWithSinglePrimaryKey "+
-                            "but schema not found. Please check that the HollowProducer is initialized "+
+            assertEquals("NullPrimaryKeyFieldValidator defined for data type TypeWithSinglePrimaryKey " +
+                            "but schema not found. Please check that the HollowProducer is initialized " +
                             "with the data type's schema (see initializeDataModel)",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }
@@ -67,7 +67,7 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("NullPrimaryKeyFieldValidator defined but unable to find primary key "+
+            assertEquals("NullPrimaryKeyFieldValidator defined but unable to find primary key " +
                             "for data type TypeWithoutPrimaryKey. Please check schema definition.",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }
@@ -88,8 +88,8 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("Null primary key fields found for type TypeWithSinglePrimaryKey. "+
-                    "Primary Key in schema is [id]. Null records: [(ordinal=0, key=[null])]",
+            assertEquals("Null primary key fields found for type TypeWithSinglePrimaryKey. " +
+                            "Primary Key in schema is [id]. Null records: [(ordinal=0, key=[null])]",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }
     }
@@ -109,7 +109,7 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("Null primary key fields found for type TypeWithMultiplePrimaryKeys. "+
+            assertEquals("Null primary key fields found for type TypeWithMultiplePrimaryKeys. " +
                             "Primary Key in schema is [id, name]. Null records: [(ordinal=0, key=[1, null])]",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }
@@ -132,7 +132,7 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("Null primary key fields found for type TypeWithNestedPrimaryKey. "+
+            assertEquals("Null primary key fields found for type TypeWithNestedPrimaryKey. " +
                             "Primary Key in schema is [nested.id]. Null records: [(ordinal=0, key=[null])]",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }
@@ -148,7 +148,7 @@ public class NullPrimaryKeyFieldValidatorTest {
             assertTrue(e instanceof ValidationStatusException);
             ValidationStatusException expected = (ValidationStatusException) e;
             assertEquals(1, expected.getValidationStatus().getResults().size());
-            assertEquals("Null primary key fields found for type TypeWithNestedPrimaryKey. "+
+            assertEquals("Null primary key fields found for type TypeWithNestedPrimaryKey. " +
                             "Primary Key in schema is [nested.id]. Null records: [(ordinal=0, key=[null])]",
                     expected.getValidationStatus().getResults().get(0).getMessage());
         }

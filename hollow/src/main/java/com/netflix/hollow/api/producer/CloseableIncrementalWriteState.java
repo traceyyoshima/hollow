@@ -6,6 +6,7 @@ import static com.netflix.hollow.api.producer.HollowIncrementalCyclePopulator.DE
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.RecordPrimaryKey;
 import com.netflix.hollow.core.write.objectmapper.flatrecords.FlatRecord;
+
 import java.util.concurrent.ConcurrentHashMap;
 
 // @@@ Move into HollowIncrementalCyclePopulator since the event map is a shared resource
@@ -65,7 +66,8 @@ final class CloseableIncrementalWriteState implements HollowProducer.Incremental
         }
     }
 
-    @Override public void close() {
+    @Override
+    public void close() {
         closed = true;
     }
 }

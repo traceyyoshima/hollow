@@ -22,9 +22,11 @@ import com.netflix.hollow.diffview.HollowDiffHtmlKickstarter;
 import com.netflix.hollow.diffview.HollowObjectView;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class DiffObjectPage extends DiffPage {
@@ -40,7 +42,7 @@ public class DiffObjectPage extends DiffPage {
         int toOrdinal = Integer.parseInt(req.getParameter("toOrdinal"));
 
         int fieldIdx = -1;
-        if(req.getParameter("fieldIdx") != null)
+        if (req.getParameter("fieldIdx") != null)
             fieldIdx = Integer.parseInt(req.getParameter("fieldIdx"));
 
         ctx.put("typeName", type);
@@ -66,15 +68,15 @@ public class DiffObjectPage extends DiffPage {
                 "/" : diffUI.getDiffUIPath(), "Overview"));
         breadcrumbs.add(new HollowDiffUIBreadcrumbs((diffUI.getDiffUIPath() == null || diffUI.getDiffUIPath().length() == 0) ?
                 "typediff?type=" + type : diffUI.getDiffUIPath() + "/typediff?type=" + type, type));
-        if(fieldIdx != -1) {
+        if (fieldIdx != -1) {
             breadcrumbs.add(new HollowDiffUIBreadcrumbs((diffUI.getDiffUIPath() == null || diffUI.getDiffUIPath().length() == 0) ?
                     "fielddiff?type=" + type + "&fieldIdx=" + fieldIdx : diffUI.getDiffUIPath() + "/fielddiff?type=" + type + "&fieldIdx=" + fieldIdx, typeDiff.getFieldDiffs().get(fieldIdx).getFieldIdentifier().toString()));
         }
 
         String displayKey =
                 fromOrdinal != -1 ?
-                    typeDiff.getMatcher().getKeyDisplayString(typeDiff.getFromTypeState(), fromOrdinal)
-                    : typeDiff.getMatcher().getKeyDisplayString(typeDiff.getToTypeState(), toOrdinal);
+                        typeDiff.getMatcher().getKeyDisplayString(typeDiff.getFromTypeState(), fromOrdinal)
+                        : typeDiff.getMatcher().getKeyDisplayString(typeDiff.getToTypeState(), toOrdinal);
         breadcrumbs.add(new HollowDiffUIBreadcrumbs(null, displayKey));
 
         return breadcrumbs;

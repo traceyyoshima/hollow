@@ -19,15 +19,16 @@ package com.netflix.hollow.api.producer.fs;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 import com.netflix.hollow.api.producer.HollowProducer;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class HollowFilesystemAnnouncer implements HollowProducer.Announcer {
-    
+
     public static final String ANNOUNCEMENT_FILENAME = "announced.version";
     public static final String ANNOUNCEMENT_FILENAME_TEMPORARY = "announced.version.tmp";
-    
+
     private final Path publishPath;
 
     /**

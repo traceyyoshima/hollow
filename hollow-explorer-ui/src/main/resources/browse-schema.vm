@@ -12,45 +12,46 @@
  *     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *     See the License for the specific language governing permissions and
  *     limitations under the License.
-*#
+ *#
 
 #foreach($schemaDisplay in $schemaDisplays)
-	<b>TYPE:</b> &nbsp;&nbsp; <span style="font-family: monospace;">$esc.html($schemaDisplay.getSchema().getName())</span>
-	#showSchema($schemaDisplay)
+<b>TYPE:</b> &nbsp;&nbsp; <span style="font-family: monospace;">$esc.html($schemaDisplay.getSchema().getName())</span>
+    #showSchema($schemaDisplay)
 #end
 
 #macro(showSchema $schemaDisplay)
-	
-	#set($typeName = "$schemaDisplay.getTypeName()")
 
-	<ul>
-		#foreach($field in $schemaDisplay.getFields())
-			<li>
+    #set($typeName = "$schemaDisplay.getTypeName()")
+
+<ul>
+    #foreach($field in $schemaDisplay.getFields())
+        <li>
 				<span style="font-family: monospace;">
 					#if($field.getReferencedType())
-						#if($field.getReferencedType().isExpanded())
-							<a href="$basePath/schema?#foreach($t in $type)type=$esc.url($t)#if($foreach.hasNext)&amp;
+                        #if($field.getReferencedType().isExpanded())
+                            <a href="$basePath/schema?#foreach($t in $type)type=$esc.url($t)#if($foreach.hasNext)&amp;
 #end#end&collapse=$esc.url($field.getFieldPath())">$esc.html($field.getFieldName())</a>
-						#else
-							<a href="$basePath/schema?#foreach($t in $type)type=$esc.url($t)#if($foreach.hasNext)&amp;
+                        #else
+                            <a href="$basePath/schema?#foreach($t in $type)type=$esc.url($t)#if($foreach.hasNext)&amp;
 #end#end&expand=$esc.url($field.getFieldPath())">$esc.html($field.getFieldName())</a>
-						#end
-						
-						($esc.html($field.getReferencedType().getTypeName()) - $esc.html($field.getReferencedType().getSchema().getSchemaType()))
-					#else
-						$esc.html($field.getFieldName()) ($esc.html($field.getFieldType()))
-					#end
-					
-					#if($field.isSearchable())
-						<a href="$basePath/query?type=$esc.url($typeName)&field=$esc.url($field.getFieldName())">search</a>
-					#end
+                        #end
+
+                        ($esc.html($field.getReferencedType().getTypeName())
+                        - $esc.html($field.getReferencedType().getSchema().getSchemaType()))
+                    #else
+                        $esc.html($field.getFieldName()) ($esc.html($field.getFieldType()))
+                    #end
+
+                    #if($field.isSearchable())
+                        <a href="$basePath/query?type=$esc.url($typeName)&field=$esc.url($field.getFieldName())">search</a>
+                    #end
 				</span>
-				
-				#if($field.getReferencedType() && $field.getReferencedType().isExpanded())
-					#showSchema($field.getReferencedType())
-				#end
-			</li>
-		#end
-	</ul>
-	
+
+            #if($field.getReferencedType() && $field.getReferencedType().isExpanded())
+                #showSchema($field.getReferencedType())
+            #end
+        </li>
+    #end
+</ul>
+
 #end

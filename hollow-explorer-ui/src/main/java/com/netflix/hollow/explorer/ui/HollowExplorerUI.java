@@ -39,11 +39,13 @@ public class HollowExplorerUI extends HollowUIRouter {
     private final HollowConsumer consumer;
     private final HollowClient client;
     private final HollowReadStateEngine stateEngine;
-    /** General purpose map to store header string and corresponding values used in HollowExplorer. It also stores headerDisplayString
-     *  for backwards compatibility.
+    /**
+     * General purpose map to store header string and corresponding values used in HollowExplorer. It also stores headerDisplayString
+     * for backwards compatibility.
      **/
     private final HashMap<String, String> headerDisplayMap = new HashMap<>();
-    /** General purpose map to store common header table data cell to be displayed on all pages rendered by HollowExplorerPage.
+    /**
+     * General purpose map to store common header table data cell to be displayed on all pages rendered by HollowExplorerPage.
      * ValuePosition.value stores the string value of the html table data cell.
      * ValuePosition.position stores the relative position of the table data cell.
      * They are placed in ascending order of position.
@@ -57,25 +59,25 @@ public class HollowExplorerUI extends HollowUIRouter {
     private final BrowseSelectedTypePage browseTypePage;
     private final BrowseSchemaPage browseSchemaPage;
     private final QueryPage queryPage;
-    
+
     public HollowExplorerUI(String baseUrlPath, HollowConsumer consumer) {
         this(baseUrlPath, consumer, null, null);
     }
-    
+
     public HollowExplorerUI(String baseUrlPath, HollowClient client) {
         this(baseUrlPath, null, client, null);
     }
-    
+
     public HollowExplorerUI(String baseUrlPath, HollowReadStateEngine stateEngine) {
         this(baseUrlPath, null, null, stateEngine);
     }
-    
+
     private HollowExplorerUI(String baseUrlPath, HollowConsumer consumer, HollowClient client, HollowReadStateEngine stateEngine) {
         super(baseUrlPath);
         this.consumer = consumer;
         this.client = client;
         this.stateEngine = stateEngine;
-        
+
         this.showAllTypesPage = new ShowAllTypesPage(this);
         this.browseTypePage = new BrowseSelectedTypePage(this);
         this.browseSchemaPage = new BrowseSchemaPage(this);
@@ -89,16 +91,16 @@ public class HollowExplorerUI extends HollowUIRouter {
 
         HollowUISession session = HollowUISession.getSession(req, resp);
 
-        if("".equals(pageName) || "home".equals(pageName)) {
+        if ("".equals(pageName) || "home".equals(pageName)) {
             showAllTypesPage.render(req, resp, session);
             return true;
-        } else if("type".equals(pageName)) {
+        } else if ("type".equals(pageName)) {
             browseTypePage.render(req, resp, session);
             return true;
-        } else if("schema".equals(pageName)) {
+        } else if ("schema".equals(pageName)) {
             browseSchemaPage.render(req, resp, session);
             return true;
-        } else if("query".equals(pageName)) {
+        } else if ("query".equals(pageName)) {
             queryPage.render(req, resp, session);
             return true;
         }
@@ -106,17 +108,17 @@ public class HollowExplorerUI extends HollowUIRouter {
     }
 
     public long getCurrentStateVersion() {
-        if(consumer != null)
+        if (consumer != null)
             return consumer.getCurrentVersionId();
-        if(client != null)
+        if (client != null)
             return client.getCurrentVersionId();
         return Long.MIN_VALUE;
     }
-    
+
     public HollowReadStateEngine getStateEngine() {
-        if(consumer != null)
+        if (consumer != null)
             return consumer.getStateEngine();
-        if(client != null)
+        if (client != null)
             return client.getStateEngine();
         return stateEngine;
     }

@@ -4,14 +4,17 @@ import static org.junit.Assert.assertSame;
 
 import com.netflix.hollow.api.producer.HollowProducer.PublishArtifact;
 import com.netflix.hollow.api.producer.metrics.AbstractProducerMetricsListener;
+
 import java.io.IOException;
+
 import org.junit.Test;
 
 public class HollowProducerBuilderWithListenersTest {
 
     private static final class NoopPublisher implements HollowProducer.Publisher {
         @Override
-        public void publish(PublishArtifact publishArtifact) {}
+        public void publish(PublishArtifact publishArtifact) {
+        }
     }
 
     private static final class TestMetricsListener extends AbstractProducerMetricsListener {

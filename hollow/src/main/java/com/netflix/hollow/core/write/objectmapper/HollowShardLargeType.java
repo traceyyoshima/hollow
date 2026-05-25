@@ -41,19 +41,20 @@ import java.lang.annotation.Target;
  * calculated given a target shard size in bytes
  * (see
  * {@link com.netflix.hollow.api.producer.HollowProducer.Builder#withTargetMaxTypeShardSize(long)
- *  HollowProducer.Builder.withTargetMaxTypeShardSize}
+ * HollowProducer.Builder.withTargetMaxTypeShardSize}
  * and
  * {@link com.netflix.hollow.core.write.HollowWriteStateEngine#setTargetMaxTypeShardSize(long)
- *  HollowWriteStateEngine.setTargetMaxTypeShardSize}
+ * HollowWriteStateEngine.setTargetMaxTypeShardSize}
  * )
  * and the projected size in bytes of the hollow records for a particular type.
  * For example, if the target shard size is set to a value in bytes of {@code 25MB} and the
  * projected size of the hollow records for a type is {@code 50MB} then the number of shards
  * will be {@code 2}.
+ *
  * @see <a href="https://hollow.how/advanced-topics/#type-sharding">Type-sharding documentation</a>
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target( {ElementType.TYPE, ElementType.FIELD})
+@Target({ElementType.TYPE, ElementType.FIELD})
 public @interface HollowShardLargeType {
 
     /**

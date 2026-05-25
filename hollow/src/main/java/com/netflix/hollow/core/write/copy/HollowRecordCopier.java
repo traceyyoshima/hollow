@@ -30,7 +30,7 @@ import com.netflix.hollow.tools.combine.IdentityOrdinalRemapper;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
 
 /**
- * A HollowRecordCopier is used to copy records from a {@link HollowReadStateEngine} into a {@link HollowWriteStateEngine} 
+ * A HollowRecordCopier is used to copy records from a {@link HollowReadStateEngine} into a {@link HollowWriteStateEngine}
  *
  */
 public abstract class HollowRecordCopier {
@@ -66,13 +66,13 @@ public abstract class HollowRecordCopier {
     }
 
     public static HollowRecordCopier createCopier(HollowTypeReadState typeState, HollowSchema destinationSchema, OrdinalRemapper ordinalRemapper, boolean preserveHashPositions) {
-        if(typeState instanceof HollowObjectTypeReadState)
-            return new HollowObjectCopier((HollowObjectTypeReadState) typeState, (HollowObjectSchema)destinationSchema, ordinalRemapper);
-        if(typeState instanceof HollowListTypeReadState)
+        if (typeState instanceof HollowObjectTypeReadState)
+            return new HollowObjectCopier((HollowObjectTypeReadState) typeState, (HollowObjectSchema) destinationSchema, ordinalRemapper);
+        if (typeState instanceof HollowListTypeReadState)
             return new HollowListCopier((HollowListTypeReadState) typeState, ordinalRemapper);
-        if(typeState instanceof HollowSetTypeReadState)
+        if (typeState instanceof HollowSetTypeReadState)
             return new HollowSetCopier((HollowSetTypeReadState) typeState, ordinalRemapper, preserveHashPositions);
-        if(typeState instanceof HollowMapTypeReadState)
+        if (typeState instanceof HollowMapTypeReadState)
             return new HollowMapCopier((HollowMapTypeReadState) typeState, ordinalRemapper, preserveHashPositions);
 
         throw new UnsupportedOperationException("I don't know how to create a copier for a " + typeState.getClass().getSimpleName());

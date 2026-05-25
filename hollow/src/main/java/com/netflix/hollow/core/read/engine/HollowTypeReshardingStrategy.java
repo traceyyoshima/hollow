@@ -8,6 +8,7 @@ import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReshardingStrategy;
 import com.netflix.hollow.core.read.engine.set.HollowSetTypeReadState;
 import com.netflix.hollow.core.read.engine.set.HollowSetTypeReshardingStrategy;
+
 import java.util.Arrays;
 
 public abstract class HollowTypeReshardingStrategy {
@@ -38,9 +39,9 @@ public abstract class HollowTypeReshardingStrategy {
      * Reshards this type state to the desired shard count using O(shard size) space while supporting concurrent reads
      * into the underlying data elements.
      *
-     * @param typeState The type state to reshard
+     * @param typeState     The type state to reshard
      * @param prevNumShards The current number of shards in typeState
-     * @param newNumShards The desired number of shards for typeState
+     * @param newNumShards  The desired number of shards for typeState
      */
     public void reshard(HollowTypeReadState typeState, int prevNumShards, int newNumShards) {
         int shardingFactor = shardingFactor(prevNumShards, newNumShards);
@@ -135,7 +136,7 @@ public abstract class HollowTypeReshardingStrategy {
     }
 
     private void copyShardDataElements(ShardsHolder from, HollowTypeDataElements[] newDataElements, int[] shardOrdinalShifts) {
-        for (int i=0; i<from.getShards().length; i++) {
+        for (int i = 0; i < from.getShards().length; i++) {
             newDataElements[i] = from.getShards()[i].getDataElements();
             shardOrdinalShifts[i] = from.getShards()[i].getShardOrdinalShift();
         }
@@ -145,8 +146,8 @@ public abstract class HollowTypeReshardingStrategy {
         HollowTypeReadStateShard[] shards = typeState.getShardsVolatile().getShards();
         HollowTypeDataElements[] result = typeState.createTypeDataElements(shardingFactor);
         int newNumShards = shards.length / shardingFactor;
-        for (int i=0; i<shardingFactor; i++) {
-            result[i] = shards[indexIntoShards + (newNumShards*i)].getDataElements();
+        for (int i = 0; i < shardingFactor; i++) {
+            result[i] = shards[indexIntoShards + (newNumShards * i)].getDataElements();
         }
         return result;
     }
@@ -161,8 +162,8 @@ public abstract class HollowTypeReshardingStrategy {
         HollowTypeDataElements joined = joiner.join();
 
         HollowTypeReadStateShard[] newShards = Arrays.copyOf(shardsHolder.getShards(), shardsHolder.getShards().length);
-        for (int i=0; i<shardingFactor; i++) {
-            newShards[currentIndex + (newNumShards*i)] = typeState.createTypeReadStateShard(typeState.getSchema(), joined, newShardOrdinalShift);
+        for (int i = 0; i < shardingFactor; i++) {
+            newShards[currentIndex + (newNumShards * i)] = typeState.createTypeReadStateShard(typeState.getSchema(), joined, newShardOrdinalShift);
         }
 
         return newShards;
@@ -173,9 +174,9 @@ public abstract class HollowTypeReshardingStrategy {
         int newNumShards = prevNumShards * shardingFactor;
         HollowTypeReadStateShard[] newShards = new HollowTypeReadStateShard[newNumShards];
 
-        for(int i=0; i<prevNumShards; i++) {
-            for (int j=0; j<shardingFactor; j++) {
-                newShards[i+(prevNumShards*j)] = shardsHolder.getShards()[i];
+        for (int i = 0; i < prevNumShards; i++) {
+            for (int j = 0; j < shardingFactor; j++) {
+                newShards[i + (prevNumShards * j)] = shardsHolder.getShards()[i];
             }
         }
         return newShards;
@@ -191,8 +192,8 @@ public abstract class HollowTypeReshardingStrategy {
         HollowTypeDataElements[] splits = splitter.split();
 
         HollowTypeReadStateShard[] newShards = Arrays.copyOf(shardsHolder.getShards(), shardsHolder.getShards().length);
-        for (int i = 0; i < shardingFactor; i ++) {
-            newShards[currentIndex + (prevNumShards*i)] = typeState.createTypeReadStateShard(typeState.getSchema(), splits[i], newShardOrdinalShift);
+        for (int i = 0; i < shardingFactor; i++) {
+            newShards[currentIndex + (prevNumShards * i)] = typeState.createTypeReadStateShard(typeState.getSchema(), splits[i], newShardOrdinalShift);
         }
         return newShards;
     }

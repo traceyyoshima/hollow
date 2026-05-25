@@ -18,10 +18,11 @@ package com.netflix.hollow.api.client;
 
 import com.netflix.hollow.api.consumer.HollowConsumer;
 import com.netflix.hollow.core.HollowConstants;
+
 import java.util.logging.Logger;
 
 /**
- * The HollowUpdatePlanner defines the logic responsible for interacting with a {@link HollowBlobRetriever} 
+ * The HollowUpdatePlanner defines the logic responsible for interacting with a {@link HollowBlobRetriever}
  * to create a {@link HollowUpdatePlan}.
  */
 public class HollowUpdatePlanner {
@@ -30,7 +31,7 @@ public class HollowUpdatePlanner {
     private final HollowConsumer.BlobRetriever transitionCreator;
     private final HollowConsumer.DoubleSnapshotConfig doubleSnapshotConfig;
     private final HollowConsumer.UpdatePlanBlobVerifier updatePlanBlobVerifier;
-    
+
     @Deprecated
     public HollowUpdatePlanner(HollowBlobRetriever blobRetriever) {
         this(HollowClientConsumerBridge.consumerBlobRetrieverFor(blobRetriever));
@@ -45,8 +46,8 @@ public class HollowUpdatePlanner {
     }
 
     /**
-     * @param transitionCreator A blob retriever implementation
-     * @param doubleSnapshotConfig Double snapshot config
+     * @param transitionCreator      A blob retriever implementation
+     * @param doubleSnapshotConfig   Double snapshot config
      * @param updatePlanBlobVerifier Update plan config
      */
     public HollowUpdatePlanner(HollowConsumer.BlobRetriever transitionCreator,
@@ -66,8 +67,8 @@ public class HollowUpdatePlanner {
     }
 
     /**
-     * @return the sequence of steps necessary to initialize a hollow state engine to a given state.
      * @param desiredVersionInfo - The version to which the hollow state engine should be updated once the resultant steps are applied.
+     * @return the sequence of steps necessary to initialize a hollow state engine to a given state.
      * @throws Exception if the plan cannot be initialized
      */
     public HollowUpdatePlan planInitializingUpdate(HollowConsumer.VersionInfo desiredVersionInfo) throws Exception {
@@ -87,16 +88,16 @@ public class HollowUpdatePlanner {
      * If the desired version was announced, and if announcement watcher impl has been initialized, the update plan config
      * will default to snapshot plans only retrieving a snapshot version that was successfully announced.
      *
-     * @param currentVersion - The current version of the hollow state engine, or HollowConstants.VERSION_NONE if not yet initialized
+     * @param currentVersion     - The current version of the hollow state engine, or HollowConstants.VERSION_NONE if not yet initialized
      * @param desiredVersionInfo - The version info to which the hollow state engine should be updated once the resultant steps are applied.
-     * @param allowSnapshot  - Allow a snapshot plan to be created if the destination version is not reachable
+     * @param allowSnapshot      - Allow a snapshot plan to be created if the destination version is not reachable
      * @return the sequence of steps necessary to bring a hollow state engine up to date.
      * @throws Exception if the plan cannot be updated
      */
     public HollowUpdatePlan planUpdate(long currentVersion, HollowConsumer.VersionInfo desiredVersionInfo, boolean allowSnapshot) throws Exception {
         long desiredVersion = desiredVersionInfo.getVersion();
 
-        if(desiredVersion == currentVersion)
+        if (desiredVersion == currentVersion)
             return HollowUpdatePlan.DO_NOTHING;
 
         if (currentVersion == HollowConstants.VERSION_NONE)
@@ -106,11 +107,11 @@ public class HollowUpdatePlanner {
 
         long deltaDestinationVersion = deltaPlan.destinationVersion(currentVersion);
 
-        if(deltaDestinationVersion != desiredVersion && allowSnapshot) {
+        if (deltaDestinationVersion != desiredVersion && allowSnapshot) {
             HollowUpdatePlan snapshotPlan = snapshotPlan(desiredVersionInfo);
             long snapshotDestinationVersion = snapshotPlan.destinationVersion(currentVersion);
 
-            if(snapshotDestinationVersion == desiredVersion
+            if (snapshotDestinationVersion == desiredVersion
                     || ((deltaDestinationVersion > desiredVersion) && (snapshotDestinationVersion < desiredVersion))
                     || ((snapshotDestinationVersion < desiredVersion) && (snapshotDestinationVersion > deltaDestinationVersion)))
 
@@ -124,9 +125,10 @@ public class HollowUpdatePlanner {
      * Returns an update plan that if executed will update the client to a version that is either equal to or as close to but
      * less than the desired version as possible. This plan normally contains one snapshot transition and zero or more delta
      * transitions but if no previous versions were found then an empty plan, {@code HollowUpdatePlan.DO_NOTHING}, is returned.
+     *
      * @param desiredVersionInfo Version info for the desired version to which the client wishes to update to, or update to as close to as possible but lesser than this version
      * @return An update plan containing 1 snapshot transition and 0+ delta transitions if requested versions were found,
-     *         or an empty plan, {@code HollowUpdatePlan.DO_NOTHING}, if no previous versions were found
+     * or an empty plan, {@code HollowUpdatePlan.DO_NOTHING}, if no previous versions were found
      */
     private HollowUpdatePlan snapshotPlan(HollowConsumer.VersionInfo desiredVersionInfo) {
         HollowUpdatePlan plan = new HollowUpdatePlan();
@@ -134,12 +136,12 @@ public class HollowUpdatePlanner {
         long nearestPreviousSnapshotVersion = includeNearestSnapshot(plan, desiredVersionInfo);
 
         // The includeNearestSnapshot function returns a  snapshot version that is less than or equal to the desired version
-        if(nearestPreviousSnapshotVersion > desiredVersion)
+        if (nearestPreviousSnapshotVersion > desiredVersion)
             return HollowUpdatePlan.DO_NOTHING;
 
         // If the nearest snapshot version is {@code HollowConstants.VERSION_LATEST} then no past snapshots were found, so
         // skip the delta planning and the update plan does nothing
-        if(nearestPreviousSnapshotVersion == HollowConstants.VERSION_LATEST)
+        if (nearestPreviousSnapshotVersion == HollowConstants.VERSION_LATEST)
             return HollowUpdatePlan.DO_NOTHING;
 
         plan.appendPlan(deltaPlan(nearestPreviousSnapshotVersion, desiredVersion, Integer.MAX_VALUE));
@@ -149,9 +151,9 @@ public class HollowUpdatePlanner {
 
     private HollowUpdatePlan deltaPlan(long currentVersion, long desiredVersion, int maxDeltas) {
         HollowUpdatePlan plan = new HollowUpdatePlan();
-        if(currentVersion < desiredVersion) {
+        if (currentVersion < desiredVersion) {
             applyForwardDeltasToPlan(currentVersion, desiredVersion, plan, maxDeltas);
-        } else if(currentVersion > desiredVersion) {
+        } else if (currentVersion > desiredVersion) {
             applyReverseDeltasToPlan(currentVersion, desiredVersion, plan, maxDeltas);
         }
 
@@ -161,12 +163,14 @@ public class HollowUpdatePlanner {
     private long applyForwardDeltasToPlan(long currentVersion, long desiredVersion, HollowUpdatePlan plan, int maxDeltas) {
         int transitionCounter = 0;
 
-        while(currentVersion < desiredVersion && transitionCounter < maxDeltas) {
+        while (currentVersion < desiredVersion && transitionCounter < maxDeltas) {
             currentVersion = includeNextDelta(plan, currentVersion, desiredVersion);
             transitionCounter++;
         }
         return currentVersion;
-    };
+    }
+
+    ;
 
     private long applyReverseDeltasToPlan(long currentVersion, long desiredVersion, HollowUpdatePlan plan, int maxDeltas) {
         long achievedVersion = currentVersion;
@@ -188,8 +192,8 @@ public class HollowUpdatePlanner {
     private long includeNextDelta(HollowUpdatePlan plan, long currentVersion, long desiredVersion) {
         HollowConsumer.Blob transition = transitionCreator.retrieveDeltaBlob(currentVersion);
 
-        if(transition != null) {
-            if(transition.getToVersion() <= desiredVersion) {
+        if (transition != null) {
+            if (transition.getToVersion() <= desiredVersion) {
                 plan.add(transition);
             }
 
@@ -201,7 +205,7 @@ public class HollowUpdatePlanner {
 
     private long includeNextReverseDelta(HollowUpdatePlan plan, long currentVersion) {
         HollowConsumer.Blob transition = transitionCreator.retrieveReverseDeltaBlob(currentVersion);
-        if(transition != null) {
+        if (transition != null) {
             plan.add(transition);
             return transition.getToVersion();
         }
@@ -221,10 +225,10 @@ public class HollowUpdatePlanner {
 
             // else if update is to an announced version then add only announced versions to plan
             if (updatePlanBlobVerifier != null
-                && updatePlanBlobVerifier.announcementVerificationEnabled()
-                && desiredVersionInfo.wasAnnounced() != null
-                && desiredVersionInfo.wasAnnounced().isPresent()
-                && desiredVersionInfo.wasAnnounced().get()) {
+                    && updatePlanBlobVerifier.announcementVerificationEnabled()
+                    && desiredVersionInfo.wasAnnounced() != null
+                    && desiredVersionInfo.wasAnnounced().isPresent()
+                    && desiredVersionInfo.wasAnnounced().get()) {
 
                 int lookback = 1;
                 int maxLookback = updatePlanBlobVerifier.announcementVerificationMaxLookback();
@@ -234,8 +238,8 @@ public class HollowUpdatePlanner {
                             ? HollowConsumer.AnnouncementStatus.UNKNOWN : announcementWatcher.getVersionAnnouncementStatus(transition.getToVersion());
 
                     if (announcementStatus == null
-                     || announcementStatus.equals(HollowConsumer.AnnouncementStatus.UNKNOWN)
-                     || announcementStatus.equals(HollowConsumer.AnnouncementStatus.ANNOUNCED)) {
+                            || announcementStatus.equals(HollowConsumer.AnnouncementStatus.UNKNOWN)
+                            || announcementStatus.equals(HollowConsumer.AnnouncementStatus.ANNOUNCED)) {
                         // backwards compatibility
                         if (announcementStatus == HollowConsumer.AnnouncementStatus.UNKNOWN) {
                             if (announcementWatcher == null) {
@@ -252,7 +256,7 @@ public class HollowUpdatePlanner {
                         plan.add(transition);
                         return transition.getToVersion();
                     }
-                    lookback ++;
+                    lookback++;
                     desiredVersion = transition.getToVersion() - 1; // try the next highest snapshot version less than the previous one
                     transition = transitionCreator.retrieveSnapshotBlob(desiredVersion);
                     if (transition == null) {

@@ -19,11 +19,12 @@ package com.netflix.hollow.core;
 import com.netflix.hollow.api.error.SchemaNotFoundException;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.schema.HollowSchema;
+
 import java.util.List;
 
 /**
  * A Hollow dataset contains a set of strongly typed schemas.
- *
+ * <p>
  * This is the superinterface for {@link HollowStateEngine} and {@link HollowDataAccess}
  *
  */
@@ -46,7 +47,7 @@ public interface HollowDataset {
      * @throws SchemaNotFoundException if the schema is not found
      */
     HollowSchema getNonNullSchema(String typeName) throws SchemaNotFoundException;
-    
+
     /**
      * @param other another HollowDataset
      * @return true iff the other HollowDataset has an identical set of schemas.
@@ -54,14 +55,14 @@ public interface HollowDataset {
     default boolean hasIdenticalSchemas(HollowDataset other) {
         List<HollowSchema> thisSchemas = getSchemas();
         List<HollowSchema> otherSchemas = other.getSchemas();
-        
-        if(thisSchemas.size() != otherSchemas.size())
+
+        if (thisSchemas.size() != otherSchemas.size())
             return false;
-        
+
         for (HollowSchema thisSchema : thisSchemas) {
             HollowSchema otherSchema = other.getSchema(thisSchema.getName());
-            
-            if(otherSchema == null || !thisSchema.equals(otherSchema))
+
+            if (otherSchema == null || !thisSchema.equals(otherSchema))
                 return false;
         }
         return true;

@@ -10,12 +10,12 @@ public class SetOfMovieHollowFactory<T extends SetOfMovie> extends HollowFactory
 
     @Override
     public T newHollowObject(HollowTypeDataAccess dataAccess, HollowTypeAPI typeAPI, int ordinal) {
-        return (T)new SetOfMovie(((SetOfMovieTypeAPI)typeAPI).getDelegateLookupImpl(), ordinal);
+        return (T) new SetOfMovie(((SetOfMovieTypeAPI) typeAPI).getDelegateLookupImpl(), ordinal);
     }
 
     @Override
     public T newCachedHollowObject(HollowTypeDataAccess dataAccess, HollowTypeAPI typeAPI, int ordinal) {
-        return (T)new SetOfMovie(new HollowSetCachedDelegate((SetOfMovieTypeAPI)typeAPI, ordinal), ordinal);
+        return (T) new SetOfMovie(new HollowSetCachedDelegate((SetOfMovieTypeAPI) typeAPI, ordinal), ordinal);
     }
 
 }

@@ -26,26 +26,27 @@ public class FloatTypeAPI extends HollowObjectTypeAPI {
     private final FloatDelegateLookupImpl delegateLookupImpl;
 
     public FloatTypeAPI(HollowAPI api, HollowObjectTypeDataAccess typeDataAccess) {
-        super(api, typeDataAccess, new String[] {
-            "value"
+        super(api, typeDataAccess, new String[]{
+                "value"
         });
         this.delegateLookupImpl = new FloatDelegateLookupImpl(this);
     }
 
     public float getValue(int ordinal) {
-        if(fieldIndex[0] == -1)
+        if (fieldIndex[0] == -1)
             return missingDataHandler().handleFloat("Float", ordinal, "value");
         return getTypeDataAccess().readFloat(ordinal, fieldIndex[0]);
     }
 
     public Float getValueBoxed(int ordinal) {
         float f;
-        if(fieldIndex[0] == -1) {
+        if (fieldIndex[0] == -1) {
             f = missingDataHandler().handleFloat("Float", ordinal, "value");
         } else {
             boxedFieldAccessSampler.recordFieldAccess(fieldIndex[0]);
             f = getTypeDataAccess().readFloat(ordinal, fieldIndex[0]);
-        }        return Float.isNaN(f) ? null : Float.valueOf(f);
+        }
+        return Float.isNaN(f) ? null : Float.valueOf(f);
     }
 
     public FloatDelegateLookupImpl getDelegateLookupImpl() {

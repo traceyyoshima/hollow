@@ -25,6 +25,7 @@ import com.netflix.hollow.core.read.engine.HollowTypeStateListener;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.read.iterator.HollowOrdinalIterator;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
+
 import java.util.BitSet;
 import java.util.List;
 import java.util.logging.Logger;
@@ -38,16 +39,17 @@ import java.util.logging.Logger;
  * considerations when using this implementation that can impact memory usage and query performance:
  * <p><ul>
  * <li> Memory utilization will be efficient with more duplicates in the indexed keys. This is because by default
- *      the underlying TST reserves space for one key reference per node but as it encounters duplicate keys it the data it
- *      dynamically resizes each node in the tree to hold multiple references. This leads to un-utilized space at nodes
- *      corresponding to which there is less duplication in keys and memory churn from resize when building the index. If
- *      measure of duplication of values is known upfront it can be specified during index initialization to minimize resizing.
+ * the underlying TST reserves space for one key reference per node but as it encounters duplicate keys it the data it
+ * dynamically resizes each node in the tree to hold multiple references. This leads to un-utilized space at nodes
+ * corresponding to which there is less duplication in keys and memory churn from resize when building the index. If
+ * measure of duplication of values is known upfront it can be specified during index initialization to minimize resizing.
  * <li> Future: bits per key defaults to 16 (for utf-16), but if the input character set can be represented in fewer bits
- *      (for e.g. 1 for binary strings and 4 for hex strings) then the implementation could support a constructor that accepts
- *      custom bitsPerKey to allocate less space per node.
+ * (for e.g. 1 for binary strings and 4 for hex strings) then the implementation could support a constructor that accepts
+ * custom bitsPerKey to allocate less space per node.
  * </ul><p>
  * Includes methods for getting stats on memory usage and query performance.
  */
+
 /**
  * @deprecated experimental, discontinued due to memory efficiency concerns. Could try multiple lookups into UniqueKeyIndex instead.
  */
@@ -107,7 +109,7 @@ public class HollowPrefixIndex implements HollowTypeStateListener {
      * @param caseSensitive                Specify the case sensitivity for indexing and querying
      */
     public HollowPrefixIndex(HollowReadStateEngine readStateEngine, String type, String fieldPath,
-            int estimatedMaxStringDuplicates, boolean caseSensitive) {
+                             int estimatedMaxStringDuplicates, boolean caseSensitive) {
         requireNonNull(type, "Hollow Prefix Key Index creation failed because type was null");
         requireNonNull(readStateEngine, "Hollow Prefix Key Index creation for type [" + type
                 + "] failed because read state wasn't initialized");
@@ -376,11 +378,11 @@ public class HollowPrefixIndex implements HollowTypeStateListener {
         @Override
         public String toString() {
             return "nodesCapacity=" + nodesCapacity + ", "
-                 + "nodesUsed=" + nodesUsed + ", "
-                 + "nodesEmpty=" + nodesEmpty + ", "
-                 + "worstCaseLookups=" + worstCaseLookups + ", "
-                 + "maxValuesPerNode=" + maxValuesPerNode + ", "
-                 + "approxHeapFootprintInBytes=" + approxHeapFootprintInBytes;
+                    + "nodesUsed=" + nodesUsed + ", "
+                    + "nodesEmpty=" + nodesEmpty + ", "
+                    + "worstCaseLookups=" + worstCaseLookups + ", "
+                    + "maxValuesPerNode=" + maxValuesPerNode + ", "
+                    + "approxHeapFootprintInBytes=" + approxHeapFootprintInBytes;
         }
     }
 }

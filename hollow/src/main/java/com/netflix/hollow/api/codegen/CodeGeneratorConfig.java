@@ -47,7 +47,8 @@ public class CodeGeneratorConfig {
         return metaInfoPath;
     }
 
-    public CodeGeneratorConfig() {}
+    public CodeGeneratorConfig() {
+    }
 
     public CodeGeneratorConfig(String classPostfix, String getterPrefix) {
         this.classPostfix = classPostfix;

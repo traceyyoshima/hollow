@@ -8,8 +8,10 @@ import com.netflix.hollow.api.producer.HollowProducer;
 import com.netflix.hollow.api.producer.fs.HollowInMemoryBlobStager;
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
 import com.netflix.hollow.test.InMemoryBlobStore;
+
 import java.util.ArrayList;
 import java.util.List;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -81,7 +83,7 @@ public class RecordCountPercentChangeValidatorTests {
     public void testUpdateExceedThreshold() {
         try {
             testHelper(RecordCountPercentChangeValidator.Threshold.builder()
-                    .withUpdatedPercentageThreshold(() ->0.5f)
+                    .withUpdatedPercentageThreshold(() -> 0.5f)
                     .build(), 4, 0, 0);
             fail();
         } catch (Exception e) {

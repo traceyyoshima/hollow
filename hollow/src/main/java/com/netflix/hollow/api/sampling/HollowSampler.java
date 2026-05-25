@@ -17,14 +17,15 @@
 package com.netflix.hollow.api.sampling;
 
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
+
 import java.util.Collection;
 
 public interface HollowSampler {
 
     public void setSamplingDirector(HollowSamplingDirector director);
-    
+
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director);
-    
+
     public void setUpdateThread(Thread t);
 
     public boolean hasSampleResults();

@@ -24,13 +24,14 @@ import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.read.engine.HollowTypeDataElements;
+
 import java.io.IOException;
 
 /**
  * This class holds the data for a {@link HollowListTypeReadState}.
- * 
+ * <p>
  * During a delta, the HollowListTypeReadState will create a new HollowListTypeDataElements and atomically swap
- * with the existing one to make sure a consistent view of the data is always available. 
+ * with the existing one to make sure a consistent view of the data is always available.
  */
 public class HollowListTypeDataElements extends HollowTypeDataElements {
 
@@ -50,17 +51,17 @@ public class HollowListTypeDataElements extends HollowTypeDataElements {
     }
 
     void readSnapshot(HollowBlobInput in) throws IOException {
-        readFromInput(in,false);
+        readFromInput(in, false);
     }
 
     void readDelta(HollowBlobInput in) throws IOException {
-        readFromInput(in,true);
+        readFromInput(in, true);
     }
 
     private void readFromInput(HollowBlobInput in, boolean isDelta) throws IOException {
         maxOrdinal = VarInt.readVInt(in);
 
-        if(isDelta) {
+        if (isDelta) {
             encodedRemovals = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
             encodedAdditions = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
         }
@@ -74,23 +75,23 @@ public class HollowListTypeDataElements extends HollowTypeDataElements {
     }
 
     static void discardFromStream(HollowBlobInput in, int numShards, boolean isDelta) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             VarInt.readVInt(in); /// max ordinal
-        
-        for(int i=0;i<numShards;i++) {
+
+        for (int i = 0; i < numShards; i++) {
             VarInt.readVInt(in); /// max ordinal
-    
-            if(isDelta) {
+
+            if (isDelta) {
                 /// addition/removal ordinals
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
             }
-    
+
             /// statistics
             VarInt.readVInt(in);
             VarInt.readVInt(in);
             VarInt.readVLong(in);
-    
+
             /// fixed-length data
             FixedLengthData.discardFrom(in);
             FixedLengthData.discardFrom(in);
@@ -108,11 +109,11 @@ public class HollowListTypeDataElements extends HollowTypeDataElements {
     }
 
     long getStartElement(int ordinal) {
-        return ordinal == 0 ? 0 : listPointerData.getElementValue(((long)(ordinal-1) * bitsPerListPointer), bitsPerListPointer);
+        return ordinal == 0 ? 0 : listPointerData.getElementValue(((long) (ordinal - 1) * bitsPerListPointer), bitsPerListPointer);
     }
 
     long getEndElement(int ordinal) {
-        return listPointerData.getElementValue((long)ordinal * bitsPerListPointer, bitsPerListPointer);
+        return listPointerData.getElementValue((long) ordinal * bitsPerListPointer, bitsPerListPointer);
     }
 
     void copyElementsFrom(long startElement, HollowListTypeDataElements src, long srcStartElement, long srcEndElement) {
@@ -121,7 +122,7 @@ public class HollowListTypeDataElements extends HollowTypeDataElements {
             long numElements = srcEndElement - srcStartElement;
             elementData.copyBits(src.elementData, srcStartElement * bitsPerElement, startElement * bitsPerElement, numElements * bitsPerElement);
         } else {
-            for (long element=srcStartElement;element<srcEndElement;element++) {
+            for (long element = srcStartElement; element < srcEndElement; element++) {
                 long elementVal = src.elementData.getElementValue(element * src.bitsPerElement, src.bitsPerElement);
                 elementData.setElementValue(startElement * bitsPerElement, bitsPerElement, elementVal);
                 startElement++;

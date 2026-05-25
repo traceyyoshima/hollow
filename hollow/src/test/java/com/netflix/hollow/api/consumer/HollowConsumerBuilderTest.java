@@ -11,8 +11,10 @@ import com.netflix.hollow.test.generated.Award;
 import com.netflix.hollow.test.generated.AwardsAPI;
 import com.netflix.hollow.test.generated.Movie;
 import com.netflix.hollow.test.generated.MoviePrimaryKeyIndex;
+
 import java.io.IOException;
 import java.util.HashSet;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -30,6 +32,7 @@ public class HollowConsumerBuilderTest {
 
     @Rule
     public ExpectedException expectedEx = ExpectedException.none();
+
     @Test
     public void testCachedTypes_inputSanitization() {
         expectedEx.expect(NullPointerException.class);
@@ -61,8 +64,12 @@ public class HollowConsumerBuilderTest {
     private void testConsumerCache(boolean hasCache, boolean detachCache, TestHollowConsumer consumer) throws IOException {
         com.netflix.hollow.test.model.Movie m1 = new com.netflix.hollow.test.model.Movie(1, "test movie 1", 2023);
         com.netflix.hollow.test.model.Movie m2 = new com.netflix.hollow.test.model.Movie(2, "test movie 2", 2023);
-        com.netflix.hollow.test.model.Award a1 = new com.netflix.hollow.test.model.Award(1, m1, new HashSet<com.netflix.hollow.test.model.Movie>() {{ add(m2); }});
-        com.netflix.hollow.test.model.Award a2 = new com.netflix.hollow.test.model.Award(2, m2, new HashSet<com.netflix.hollow.test.model.Movie>() {{ add(m1); }});
+        com.netflix.hollow.test.model.Award a1 = new com.netflix.hollow.test.model.Award(1, m1, new HashSet<com.netflix.hollow.test.model.Movie>() {{
+            add(m2);
+        }});
+        com.netflix.hollow.test.model.Award a2 = new com.netflix.hollow.test.model.Award(2, m2, new HashSet<com.netflix.hollow.test.model.Movie>() {{
+            add(m1);
+        }});
 
         // v1
         consumer.addSnapshot(1l, new HollowWriteStateEngineBuilder()

@@ -32,21 +32,27 @@ public class AnnouncementMetrics {
     public long getDataSizeBytes() {
         return dataSizeBytes;
     }
+
     public Map<String, Integer> getNumShardsPerType() {
         return numShardsPerType;
     }
+
     public Map<String, Long> getShardSizePerType() {
         return shardSizePerType;
     }
+
     public long getAnnouncementDurationMillis() {
         return announcementDurationMillis;
     }
+
     public boolean getIsAnnouncementSuccess() {
         return isAnnouncementSuccess;
     }
+
     public OptionalLong getLastAnnouncementSuccessTimeNano() {
         return lastAnnouncementSuccessTimeNano;
     }
+
     public OptionalLong getDeltaChainVersionCounter() {
         return deltaChainVersionCounter;
     }
@@ -80,26 +86,32 @@ public class AnnouncementMetrics {
             this.dataSizeBytes = dataSizeBytes;
             return this;
         }
+
         public Builder setNumShardsPerType(Map<String, Integer> numShardsPerType) {
             this.numShardsPerType = numShardsPerType;
             return this;
         }
+
         public Builder setShardSizePerType(Map<String, Long> shardSizePerType) {
             this.shardSizePerType = shardSizePerType;
             return this;
         }
+
         public Builder setAnnouncementDurationMillis(long announcementDurationMillis) {
             this.announcementDurationMillis = announcementDurationMillis;
             return this;
         }
+
         public Builder setIsAnnouncementSuccess(boolean isAnnouncementSuccess) {
             this.isAnnouncementSuccess = isAnnouncementSuccess;
             return this;
         }
+
         public Builder setLastAnnouncementSuccessTimeNano(long lastAnnouncementSuccessTimeNano) {
             this.lastAnnouncementSuccessTimeNano = OptionalLong.of(lastAnnouncementSuccessTimeNano);
             return this;
         }
+
         public Builder setDeltaChainVersionCounter(long deltaChainVersionCounter) {
             this.deltaChainVersionCounter = OptionalLong.of(deltaChainVersionCounter);
             return this;

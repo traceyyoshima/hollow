@@ -26,6 +26,7 @@ import com.netflix.hollow.api.consumer.HollowConsumer.AbstractRefreshListener;
 import com.netflix.hollow.api.consumer.HollowConsumer.Blob.BlobType;
 import com.netflix.hollow.api.custom.HollowAPI;
 import com.netflix.hollow.core.read.engine.HollowReadStateEngine;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -109,9 +110,10 @@ public abstract class AbstractRefreshMetricsListener extends AbstractRefreshList
      * Details of transitions in a refresh such as count and type can be useful to understand consumer performance and
      * to troubleshoot issues relating to refresh failure.
      * </p>
-     * @param beforeVersion The version when refresh started
-     * @param desiredVersion The version that the consumer refresh tries update to, even though it might not be attainable eg. HollowConstants.VERSION_LATEST
-     * @param isSnapshotPlan Indicates whether the refresh involves a snapshot transition
+     *
+     * @param beforeVersion      The version when refresh started
+     * @param desiredVersion     The version that the consumer refresh tries update to, even though it might not be attainable eg. HollowConstants.VERSION_LATEST
+     * @param isSnapshotPlan     Indicates whether the refresh involves a snapshot transition
      * @param transitionSequence List of transitions comprising the refresh
      */
     @Override
@@ -129,7 +131,7 @@ public abstract class AbstractRefreshMetricsListener extends AbstractRefreshList
 
     @Override
     public void blobLoaded(HollowConsumer.Blob transition) {
-        updatePlanDetails.numSuccessfulTransitions ++;
+        updatePlanDetails.numSuccessfulTransitions++;
     }
 
     /**
@@ -137,6 +139,7 @@ public abstract class AbstractRefreshMetricsListener extends AbstractRefreshList
      * in the extending subclass then an exception there can fail the consumer refresh, even though metrics reporting
      * might not be mission critical. This method protects against that scenario by catching all exceptions, logging
      * that there was an exception, and continuing with the consumer refresh.
+     *
      * @param refreshMetrics Consumer refresh metrics being reported
      */
     private final void noFailRefreshEndMetricsReporting(ConsumerRefreshMetrics refreshMetrics) {
@@ -179,9 +182,9 @@ public abstract class AbstractRefreshMetricsListener extends AbstractRefreshList
 
     @Override
     public void refreshFailed(long beforeVersion, long afterVersion, long requestedVersion, Throwable failureCause) {
-        long  refreshEndTimeNano = System.nanoTime();
+        long refreshEndTimeNano = System.nanoTime();
         long durationMillis = TimeUnit.NANOSECONDS.toMillis(refreshEndTimeNano - refreshStartTimeNano);
-        consecutiveFailures ++;
+        consecutiveFailures++;
 
         refreshMetricsBuilder.setDurationMillis(durationMillis)
                 .setIsRefreshSuccess(false)

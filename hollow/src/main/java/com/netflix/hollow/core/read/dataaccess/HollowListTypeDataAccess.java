@@ -22,7 +22,7 @@ import com.netflix.hollow.core.schema.HollowListSchema;
 /**
  * A handle for all of the records of a specific LIST type in a Hollow dataset.  The most common type of {@link HollowListTypeDataAccess}
  * is a {@link HollowListTypeReadState}.
- * 
+ *
  * @see HollowListSchema
  */
 public interface HollowListTypeDataAccess extends HollowCollectionTypeDataAccess {
@@ -30,9 +30,9 @@ public interface HollowListTypeDataAccess extends HollowCollectionTypeDataAccess
     HollowListSchema getSchema();
 
     /**
-     * @param ordinal the oridinal
+     * @param ordinal   the oridinal
      * @param listIndex the list index
-     * @return the element at the specified listIndex from the list record at the specified ordinal  
+     * @return the element at the specified listIndex from the list record at the specified ordinal
      */
     int getElementOrdinal(int ordinal, int listIndex);
 

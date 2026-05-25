@@ -40,11 +40,12 @@ import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.tools.checksum.HollowChecksum;
+
 import java.io.IOException;
 import java.util.BitSet;
 
 /**
- * A {@link HollowTypeReadState} for OBJECT type records. 
+ * A {@link HollowTypeReadState} for OBJECT type records.
  */
 public class HollowObjectTypeReadState extends HollowTypeReadState implements HollowObjectTypeDataAccess {
     private final HollowObjectSchema unfilteredSchema;
@@ -87,13 +88,13 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
         this.unfilteredSchema = schema;
 
         HollowObjectTypeReadStateShard newShard = new HollowObjectTypeReadStateShard(schema, dataElements, 0);
-        this.shardsVolatile = new HollowObjectTypeShardsHolder(new HollowObjectTypeReadStateShard[] {newShard});
+        this.shardsVolatile = new HollowObjectTypeShardsHolder(new HollowObjectTypeReadStateShard[]{newShard});
         this.maxOrdinal = dataElements.maxOrdinal;
     }
 
     @Override
     public HollowObjectSchema getSchema() {
-        return (HollowObjectSchema)schema;
+        return (HollowObjectSchema) schema;
     }
 
     @Override
@@ -103,19 +104,19 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
 
     @Override
     public void readSnapshot(HollowBlobInput in, ArraySegmentRecycler memoryRecycler, int numShards) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             maxOrdinal = VarInt.readVInt(in);
 
         HollowObjectTypeReadStateShard[] newShards = new HollowObjectTypeReadStateShard[numShards];
         int shardOrdinalShift = 31 - Integer.numberOfLeadingZeros(numShards);
-        for(int i=0; i<numShards; i++) {
+        for (int i = 0; i < numShards; i++) {
             HollowObjectTypeDataElements shardDataElements = new HollowObjectTypeDataElements(getSchema(), memoryMode, memoryRecycler);
             shardDataElements.readSnapshot(in, unfilteredSchema);
             newShards[i] = new HollowObjectTypeReadStateShard(getSchema(), shardDataElements, shardOrdinalShift);
         }
         shardsVolatile = new HollowObjectTypeShardsHolder(newShards);
 
-        if(shardsVolatile.shards.length == 1)
+        if (shardsVolatile.shards.length == 1)
             maxOrdinal = shardsVolatile.shards[0].dataElements.maxOrdinal;
 
         SnapshotPopulatedOrdinalsReader.readOrdinals(in, stateListeners);
@@ -123,24 +124,24 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
 
     @Override
     public void applyDelta(HollowBlobInput in, HollowSchema deltaSchema, ArraySegmentRecycler memoryRecycler, int deltaNumShards) throws IOException {
-        if(shardsVolatile.shards.length > 1)
+        if (shardsVolatile.shards.length > 1)
             maxOrdinal = VarInt.readVInt(in);
 
-        for(int i=0; i<shardsVolatile.shards.length; i++) {
-            HollowObjectTypeDataElements deltaData = new HollowObjectTypeDataElements((HollowObjectSchema)deltaSchema, memoryMode, memoryRecycler);
+        for (int i = 0; i < shardsVolatile.shards.length; i++) {
+            HollowObjectTypeDataElements deltaData = new HollowObjectTypeDataElements((HollowObjectSchema) deltaSchema, memoryMode, memoryRecycler);
             deltaData.readDelta(in);
-            if(stateEngine.isSkipTypeShardUpdateWithNoAdditions() && deltaData.encodedAdditions.isEmpty()) {
+            if (stateEngine.isSkipTypeShardUpdateWithNoAdditions() && deltaData.encodedAdditions.isEmpty()) {
 
-                if(!deltaData.encodedRemovals.isEmpty())
+                if (!deltaData.encodedRemovals.isEmpty())
                     notifyListenerAboutDeltaChanges(deltaData.encodedRemovals, deltaData.encodedAdditions, i, shardsVolatile.shards.length);
 
                 HollowObjectTypeDataElements currentData = shardsVolatile.shards[i].dataElements;
                 GapEncodedVariableLengthIntegerReader oldRemovals = currentData.encodedRemovals == null ? GapEncodedVariableLengthIntegerReader.EMPTY_READER : currentData.encodedRemovals;
-                if(oldRemovals.isEmpty()) {
+                if (oldRemovals.isEmpty()) {
                     currentData.encodedRemovals = deltaData.encodedRemovals;
                     oldRemovals.destroy();
                 } else {
-                    if(!deltaData.encodedRemovals.isEmpty()) {
+                    if (!deltaData.encodedRemovals.isEmpty()) {
                         currentData.encodedRemovals = GapEncodedVariableLengthIntegerReader.combine(oldRemovals, deltaData.encodedRemovals, memoryRecycler);
                         oldRemovals.destroy();
                     }
@@ -164,7 +165,7 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             stateEngine.getMemoryRecycler().swap();
         }
 
-        if(shardsVolatile.shards.length == 1)
+        if (shardsVolatile.shards.length == 1)
             maxOrdinal = shardsVolatile.shards[0].dataElements.maxOrdinal;
     }
 
@@ -178,7 +179,7 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
 
     public static void discardType(HollowBlobInput in, HollowObjectSchema schema, int numShards, boolean delta) throws IOException {
         HollowObjectTypeDataElements.discardFromInput(in, schema, numShards, delta);
-        if(!delta)
+        if (!delta)
             SnapshotPopulatedOrdinalsReader.discardOrdinals(in);
     }
 
@@ -194,15 +195,15 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             fixedLengthValue = shard.readValue(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        switch(((HollowObjectSchema) schema).getFieldType(fieldIndex)) {
+        switch (((HollowObjectSchema) schema).getFieldType(fieldIndex)) {
             case BYTES:
             case STRING:
                 int numBits = shard.dataElements.bitsPerField[fieldIndex];
                 return (fixedLengthValue & (1L << (numBits - 1))) != 0;
             case FLOAT:
-                return (int)fixedLengthValue == HollowObjectWriteRecord.NULL_FLOAT_BITS;
+                return (int) fixedLengthValue == HollowObjectWriteRecord.NULL_FLOAT_BITS;
             case DOUBLE:
                 return fixedLengthValue == HollowObjectWriteRecord.NULL_DOUBLE_BITS;
             default:
@@ -222,11 +223,11 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             refOrdinal = shard.readOrdinal(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(refOrdinal == shard.dataElements.nullValueForField[fieldIndex])
+        if (refOrdinal == shard.dataElements.nullValueForField[fieldIndex])
             return ORDINAL_NONE;
-        return (int)refOrdinal;
+        return (int) refOrdinal;
     }
 
     @Override
@@ -241,11 +242,11 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             value = shard.readInt(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(value == shard.dataElements.nullValueForField[fieldIndex])
+        if (value == shard.dataElements.nullValueForField[fieldIndex])
             return Integer.MIN_VALUE;
-        return ZigZag.decodeInt((int)value);
+        return ZigZag.decodeInt((int) value);
     }
 
     @Override
@@ -260,9 +261,9 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             value = shard.readFloat(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(value == HollowObjectWriteRecord.NULL_FLOAT_BITS)
+        if (value == HollowObjectWriteRecord.NULL_FLOAT_BITS)
             return Float.NaN;
         return Float.intBitsToFloat(value);
     }
@@ -279,9 +280,9 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             value = shard.readDouble(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(value == HollowObjectWriteRecord.NULL_DOUBLE_BITS)
+        if (value == HollowObjectWriteRecord.NULL_DOUBLE_BITS)
             return Double.NaN;
         return Double.longBitsToDouble(value);
     }
@@ -298,9 +299,9 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             value = shard.readLong(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(value == shard.dataElements.nullValueForField[fieldIndex])
+        if (value == shard.dataElements.nullValueForField[fieldIndex])
             return Long.MIN_VALUE;
         return ZigZag.decodeLong(value);
     }
@@ -317,9 +318,9 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
             shardsHolder = this.shardsVolatile;
             shard = shardsHolder.shards[ordinal & shardsHolder.shardNumberMask];
             value = shard.readBoolean(ordinal >> shard.shardOrdinalShift, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
-        if(value == shard.dataElements.nullValueForField[fieldIndex])
+        if (value == shard.dataElements.nullValueForField[fieldIndex])
             return null;
         return value == 1 ? Boolean.TRUE : Boolean.FALSE;
     }
@@ -378,10 +379,10 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
                 currentBitOffset = shard.fieldOffset(shardOrdinal, fieldIndex);
                 endByte = shard.dataElements.fixedLengthData.getElementValue(currentBitOffset, numBitsForField);
                 startByte = shardOrdinal != 0 ? shard.dataElements.fixedLengthData.getElementValue(currentBitOffset - shard.dataElements.bitsPerRecord, numBitsForField) : 0;
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             result = shard.readString(startByte, endByte, numBitsForField, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return result;
     }
@@ -409,10 +410,10 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
                 currentBitOffset = shard.fieldOffset(shardOrdinal, fieldIndex);
                 endByte = shard.dataElements.fixedLengthData.getElementValue(currentBitOffset, numBitsForField);
                 startByte = shardOrdinal != 0 ? shard.dataElements.fixedLengthData.getElementValue(currentBitOffset - shard.dataElements.bitsPerRecord, numBitsForField) : 0;
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             result = shard.isStringFieldEqual(startByte, endByte, numBitsForField, fieldIndex, testValue);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return result;
     }
@@ -440,10 +441,10 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
                 currentBitOffset = shard.fieldOffset(shardOrdinal, fieldIndex);
                 endByte = shard.dataElements.fixedLengthData.getElementValue(currentBitOffset, numBitsForField);
                 startByte = shardOrdinal != 0 ? shard.dataElements.fixedLengthData.getElementValue(currentBitOffset - shard.dataElements.bitsPerRecord, numBitsForField) : 0;
-            } while(readWasUnsafe(shardsHolder, ordinal, shard));
+            } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
             hashCode = shard.findVarLengthFieldHashCode(startByte, endByte, numBitsForField, fieldIndex);
-        } while(readWasUnsafe(shardsHolder, ordinal, shard));
+        } while (readWasUnsafe(shardsHolder, ordinal, shard));
 
         return hashCode;
     }
@@ -483,27 +484,28 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
         // worst-case scenario could lead to read invalidation (numShards+2) times: once for shards expansion/truncation, o
         // nce for split/join on any shard, and then once when delta is applied.
         return shardsHolder != currShardsHolder
-            && (shard != currShardsHolder.shards[ordinal & currShardsHolder.shardNumberMask]);
+                && (shard != currShardsHolder.shards[ordinal & currShardsHolder.shardNumberMask]);
     }
 
     /**
      * Warning:  Not thread-safe.  Should only be called within the update thread.
+     *
      * @param fieldName the field name
      * @return the number of bits required for the field
      */
     public int bitsRequiredForField(String fieldName) {
         final HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
         int maxBitsRequiredForField = shards[0].bitsRequiredForField(fieldName);
-        
-        for(int i=1;i<shards.length;i++) {
+
+        for (int i = 1; i < shards.length; i++) {
             int shardRequiredBits = shards[i].bitsRequiredForField(fieldName);
-            if(shardRequiredBits > maxBitsRequiredForField)
+            if (shardRequiredBits > maxBitsRequiredForField)
                 maxBitsRequiredForField = shardRequiredBits;
         }
-        
+
         return maxBitsRequiredForField;
     }
-    
+
     @Override
     public HollowSampler getSampler() {
         return sampler;
@@ -515,7 +517,7 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
         HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
         int numShards = shards.length;
         HollowObjectTypeReadStateShard[] newShards = new HollowObjectTypeReadStateShard[numShards];
-        for (int i=0;i<numShards;i++) {
+        for (int i = 0; i < numShards; i++) {
             newShards[i] = new HollowObjectTypeReadStateShard(getSchema(), null, shards[i].shardOrdinalShift);
         }
         this.shardsVolatile = new HollowObjectTypeShardsHolder(newShards);
@@ -539,7 +541,7 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
     HollowObjectTypeDataElements[] currentDataElements() {
         final HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
         HollowObjectTypeDataElements[] elements = new HollowObjectTypeDataElements[shards.length];
-        for (int i=0;i<shards.length;i++) {
+        for (int i = 0; i < shards.length; i++) {
             elements[i] = shards[i].dataElements;
         }
         return elements;
@@ -550,7 +552,7 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
         final HollowObjectTypeShardsHolder shardsHolder = this.shardsVolatile;
         final HollowObjectTypeReadStateShard[] shards = shardsHolder.shards;
         int shardNumberMask = shardsHolder.shardNumberMask;
-        if(!(withSchema instanceof HollowObjectSchema))
+        if (!(withSchema instanceof HollowObjectSchema))
             throw new IllegalArgumentException("HollowObjectTypeReadState can only calculate checksum with a HollowObjectSchema: " + getSchema().getName());
 
         BitSet populatedOrdinals = getPopulatedOrdinals();
@@ -559,33 +561,33 @@ public class HollowObjectTypeReadState extends HollowTypeReadState implements Ho
         }
     }
 
-	@Override
-	public long getApproximateHeapFootprintInBytes() {
+    @Override
+    public long getApproximateHeapFootprintInBytes() {
         final HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
-	    long totalApproximateHeapFootprintInBytes = 0;
-	    
-	    for(int i=0;i<shards.length;i++)
-            totalApproximateHeapFootprintInBytes += shards[i].getApproximateHeapFootprintInBytes();
-	    
-	    return totalApproximateHeapFootprintInBytes;
-	}
-	
-	@Override
-	public long getApproximateHoleCostInBytes() {
-        final HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
-	    long totalApproximateHoleCostInBytes = 0;
-	    
-	    BitSet populatedOrdinals = getPopulatedOrdinals();
+        long totalApproximateHeapFootprintInBytes = 0;
 
-	    for(int i=0;i<shards.length;i++)
-	        totalApproximateHoleCostInBytes += shards[i].getApproximateHoleCostInBytes(populatedOrdinals, i, shards.length);
-        
-	    return totalApproximateHoleCostInBytes;
-	}
+        for (int i = 0; i < shards.length; i++)
+            totalApproximateHeapFootprintInBytes += shards[i].getApproximateHeapFootprintInBytes();
+
+        return totalApproximateHeapFootprintInBytes;
+    }
+
+    @Override
+    public long getApproximateHoleCostInBytes() {
+        final HollowObjectTypeReadStateShard[] shards = this.shardsVolatile.shards;
+        long totalApproximateHoleCostInBytes = 0;
+
+        BitSet populatedOrdinals = getPopulatedOrdinals();
+
+        for (int i = 0; i < shards.length; i++)
+            totalApproximateHoleCostInBytes += shards[i].getApproximateHoleCostInBytes(populatedOrdinals, i, shards.length);
+
+        return totalApproximateHoleCostInBytes;
+    }
 
     @Override
     public int numShards() {
         return this.shardsVolatile.shards.length;
     }
-	
+
 }

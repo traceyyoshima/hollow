@@ -27,6 +27,7 @@ import com.netflix.hollow.core.write.HollowWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.copy.HollowRecordCopier;
 import com.netflix.hollow.tools.combine.OrdinalRemapper;
+
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,10 +54,10 @@ public class HollowSplitterShardCopier {
     }
 
     public void copy() {
-        for(String topLevelType : director.getTopLevelTypes()) {
+        for (String topLevelType : director.getTopLevelTypes()) {
             HollowTypeReadState inputTypeState = input.getTypeState(topLevelType);
 
-            if(inputTypeState == null) {
+            if (inputTypeState == null) {
                 log.warning("Could not find input type state for " + topLevelType);
                 continue;
             }
@@ -65,9 +66,9 @@ public class HollowSplitterShardCopier {
             BitSet ordinals = listener.getPopulatedOrdinals();
 
             int ordinal = ordinals.nextSetBit(0);
-            while(ordinal != -1) {
+            while (ordinal != -1) {
                 int directedShard = director.getShard(inputTypeState, ordinal);
-                if(directedShard == shardNumber || directedShard < 0) {
+                if (directedShard == shardNumber || directedShard < 0) {
                     copyRecord(topLevelType, ordinal);
                 }
 
@@ -79,7 +80,7 @@ public class HollowSplitterShardCopier {
     int copyRecord(String typeName, int ordinal) {
         HollowTypeReadState typeState = input.getTypeState(typeName);
         HollowRecordCopier copier = copiersPerType.get(typeName);
-        if(copier == null) {
+        if (copier == null) {
             copier = HollowRecordCopier.createCopier(typeState, ordinalRemapper, isDefinedHashCode(typeState));
             copiersPerType.put(typeName, copier);
         }
@@ -89,10 +90,10 @@ public class HollowSplitterShardCopier {
     }
 
     private boolean isDefinedHashCode(HollowTypeReadState typeState) {
-        if(typeState instanceof HollowSetTypeReadState)
-            return input.getTypesWithDefinedHashCodes().contains(((HollowSetSchema)typeState.getSchema()).getElementType());
-        if(typeState instanceof HollowMapTypeReadState)
-            return input.getTypesWithDefinedHashCodes().contains(((HollowMapSchema)typeState.getSchema()).getKeyType());
+        if (typeState instanceof HollowSetTypeReadState)
+            return input.getTypesWithDefinedHashCodes().contains(((HollowSetSchema) typeState.getSchema()).getElementType());
+        if (typeState instanceof HollowMapTypeReadState)
+            return input.getTypesWithDefinedHashCodes().contains(((HollowMapSchema) typeState.getSchema()).getKeyType());
         return false;
     }
 

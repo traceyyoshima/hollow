@@ -24,6 +24,7 @@ import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.WastefulRecycler;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
@@ -62,12 +63,12 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
 
     @Override
     public HollowObjectSchema getSchema() {
-        return (HollowObjectSchema)schema;
+        return (HollowObjectSchema) schema;
     }
 
     /**
      * Called to perform a state transition.<p>
-     *
+     * <p>
      * Precondition: We are adding objects to this state engine.<br>
      * Postcondition: We are writing the previously added objects to a FastBlob.
      *
@@ -82,7 +83,7 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
 
     private void gatherFieldStats() {
         fieldStats = new FieldStatistics(getSchema());
-        for(int i=0;i<=maxOrdinal;i++) {
+        for (int i = 0; i <= maxOrdinal; i++) {
             discoverObjectFieldStatisticsForRecord(fieldStats, i);
         }
         fieldStats.completeCalculations();
@@ -90,21 +91,21 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
 
     @Override
     protected int typeStateNumShards(int maxOrdinal) {
-        long projectedSizeOfType = ((long)fieldStats.getNumBitsPerRecord() * (maxOrdinal + 1)) / 8;
+        long projectedSizeOfType = ((long) fieldStats.getNumBitsPerRecord() * (maxOrdinal + 1)) / 8;
         projectedSizeOfType += fieldStats.getTotalSizeOfAllVarLengthData();
 
         int targetNumShards = 1;
-        while(stateEngine.getTargetMaxTypeShardSize() * targetNumShards < projectedSizeOfType)
+        while (stateEngine.getTargetMaxTypeShardSize() * targetNumShards < projectedSizeOfType)
             targetNumShards *= 2;
 
         return targetNumShards;
     }
 
     private void discoverObjectFieldStatisticsForRecord(FieldStatistics fieldStats, int ordinal) {
-        if(currentCyclePopulated.get(ordinal) || previousCyclePopulated.get(ordinal)) {
+        if (currentCyclePopulated.get(ordinal) || previousCyclePopulated.get(ordinal)) {
             long pointer = getPointerForData(ordinal);
 
-            for(int fieldIndex=0; fieldIndex<((HollowObjectSchema)schema).numFields(); fieldIndex++) {
+            for (int fieldIndex = 0; fieldIndex < ((HollowObjectSchema) schema).numFields(); fieldIndex++) {
                 pointer = discoverObjectFieldStatisticsForField(fieldStats, pointer, fieldIndex, ordinal);
             }
         }
@@ -113,43 +114,43 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
     private long discoverObjectFieldStatisticsForField(FieldStatistics fieldStats, long pointer, int fieldIndex, int ordinal) {
         ByteData data = getByteDataForOrdinal(ordinal);
 
-        switch(getSchema().getFieldType(fieldIndex)) {
-        case BOOLEAN:
-            addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 2);
-            pointer += 1;
-            break;
-        case FLOAT:
-            addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 32);
-            pointer += 4;
-            break;
-        case DOUBLE:
-            addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 64);
-            pointer += 8;
-            break;
-        case LONG:
-        case INT:
-        case REFERENCE:
-            if(VarInt.readVNull(data, pointer)) {
-               addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 1);
-               pointer += 1;
-            } else {
-                long vLong = VarInt.readVLong(data, pointer);
-                int requiredBitsForFieldValue = 64 - Long.numberOfLeadingZeros(vLong + 1);
-                addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, requiredBitsForFieldValue);
-                pointer += VarInt.sizeOfVLong(vLong);
-            }
-            break;
-        case BYTES:
-        case STRING:
-            if(VarInt.readVNull(data, pointer)) {
-                addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 1);
+        switch (getSchema().getFieldType(fieldIndex)) {
+            case BOOLEAN:
+                addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 2);
                 pointer += 1;
-            } else {
-                int length = VarInt.readVInt(data, pointer);
-                addVarLengthFieldSizeInBytes(fieldStats, fieldIndex, length);
-                pointer += length + VarInt.sizeOfVInt(length);
-            }
-            break;
+                break;
+            case FLOAT:
+                addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 32);
+                pointer += 4;
+                break;
+            case DOUBLE:
+                addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 64);
+                pointer += 8;
+                break;
+            case LONG:
+            case INT:
+            case REFERENCE:
+                if (VarInt.readVNull(data, pointer)) {
+                    addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 1);
+                    pointer += 1;
+                } else {
+                    long vLong = VarInt.readVLong(data, pointer);
+                    int requiredBitsForFieldValue = 64 - Long.numberOfLeadingZeros(vLong + 1);
+                    addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, requiredBitsForFieldValue);
+                    pointer += VarInt.sizeOfVLong(vLong);
+                }
+                break;
+            case BYTES:
+            case STRING:
+                if (VarInt.readVNull(data, pointer)) {
+                    addFixedLengthFieldRequiredBits(fieldStats, fieldIndex, 1);
+                    pointer += 1;
+                } else {
+                    int length = VarInt.readVInt(data, pointer);
+                    addVarLengthFieldSizeInBytes(fieldStats, fieldIndex, length);
+                    pointer += length + VarInt.sizeOfVInt(length);
+                }
+                break;
         }
         return pointer;
     }
@@ -176,17 +177,17 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         fixedLengthLongArray = new FixedLengthElementArray[numShards];
         varLengthByteArrays = new ByteDataArray[numShards][];
         recordBitOffset = new long[numShards];
-        
-        for(int i=0;i<numShards;i++) {
-            fixedLengthLongArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long)numBitsPerRecord * (maxShardOrdinal[i] + 1));
+
+        for (int i = 0; i < numShards; i++) {
+            fixedLengthLongArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long) numBitsPerRecord * (maxShardOrdinal[i] + 1));
             varLengthByteArrays[i] = new ByteDataArray[getSchema().numFields()];
         }
-        
+
         int shardMask = numShards - 1;
-    
-        for(int i=0;i<=maxOrdinal;i++) {
+
+        for (int i = 0; i <= maxOrdinal; i++) {
             int shardNumber = i & shardMask;
-            if(currentCyclePopulated.get(i)) {
+            if (currentCyclePopulated.get(i)) {
                 addRecord(i, recordBitOffset[shardNumber], fixedLengthLongArray[shardNumber], varLengthByteArrays[shardNumber]);
             } else {
                 addNullRecord(i, recordBitOffset[shardNumber], fixedLengthLongArray[shardNumber], varLengthByteArrays[shardNumber]);
@@ -198,12 +199,12 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
     public void writeSnapshot(DataOutputStream os) throws IOException {
         LOG.log(Level.FINE, String.format("Writing snapshot with num shards = %s, revNumShards = %s, max shard ordinals = %s", numShards, revNumShards, Arrays.toString(maxShardOrdinal)));
         /// for unsharded blobs, support pre v2.1.0 clients
-        if(numShards == 1) {
+        if (numShards == 1) {
             writeSnapshotShard(os, 0);
         } else {
             /// overall max ordinal
             VarInt.writeVInt(os, maxOrdinal);
-            for(int i=0;i<numShards;i++) {
+            for (int i = 0; i < numShards; i++) {
                 writeSnapshotShard(os, i);
             }
         }
@@ -220,7 +221,7 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         VarInt.writeVInt(os, maxShardOrdinal[shardNumber]);
 
         /// 2) FixedLength field sizes
-        for(int i=0;i<getSchema().numFields();i++) {
+        for (int i = 0; i < getSchema().numFields(); i++) {
             VarInt.writeVInt(os, fieldStats.getMaxBitsForField(i));
         }
 
@@ -230,8 +231,8 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         fixedLengthLongArray[shardNumber].writeTo(os, numLongsRequired);
 
         /// 4) VarLength data
-        for(int i=0;i<varLengthByteArrays[shardNumber].length;i++) {
-            if(varLengthByteArrays[shardNumber][i] == null) {
+        for (int i = 0; i < varLengthByteArrays[shardNumber].length; i++) {
+            if (varLengthByteArrays[shardNumber][i] == null) {
                 VarInt.writeVLong(os, 0);
             } else {
                 VarInt.writeVLong(os, varLengthByteArrays[shardNumber][i].length());
@@ -261,13 +262,13 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         int shardMask = numShards - 1;
 
         int addedOrdinal = deltaAdditions.nextSetBit(0);
-        while(addedOrdinal != -1) {
+        while (addedOrdinal != -1) {
             numAddedRecordsInShard[addedOrdinal & shardMask]++;
             addedOrdinal = deltaAdditions.nextSetBit(addedOrdinal + 1);
         }
 
-        for(int i=0;i<numShards;i++) {
-            fixedLengthLongArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long)numAddedRecordsInShard[i] * numBitsPerRecord);
+        for (int i = 0; i < numShards; i++) {
+            fixedLengthLongArray[i] = new FixedLengthElementArray(WastefulRecycler.DEFAULT_INSTANCE, (long) numAddedRecordsInShard[i] * numBitsPerRecord);
             deltaAddedOrdinals[i] = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
             deltaRemovedOrdinals[i] = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
             varLengthByteArrays[i] = new ByteDataArray[getSchema().numFields()];
@@ -276,15 +277,15 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         int previousRemovedOrdinal[] = new int[numShards];
         int previousAddedOrdinal[] = new int[numShards];
 
-        for(int i=0;i<=maxOrdinal;i++) {
+        for (int i = 0; i <= maxOrdinal; i++) {
             int shardNumber = i & shardMask;
-            if(deltaAdditions.get(i)) {
+            if (deltaAdditions.get(i)) {
                 addRecord(i, recordBitOffset[shardNumber], fixedLengthLongArray[shardNumber], varLengthByteArrays[shardNumber]);
                 recordBitOffset[shardNumber] += numBitsPerRecord;
                 int shardOrdinal = i / numShards;
                 VarInt.writeVInt(deltaAddedOrdinals[shardNumber], shardOrdinal - previousAddedOrdinal[shardNumber]);
                 previousAddedOrdinal[shardNumber] = shardOrdinal;
-            } else if(fromCyclePopulated.get(i) && !toCyclePopulated.get(i)) {
+            } else if (fromCyclePopulated.get(i) && !toCyclePopulated.get(i)) {
                 int shardOrdinal = i / numShards;
                 VarInt.writeVInt(deltaRemovedOrdinals[shardNumber], shardOrdinal - previousRemovedOrdinal[shardNumber]);
                 previousRemovedOrdinal[shardNumber] = shardOrdinal;
@@ -300,13 +301,13 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         }
 
         /// for unsharded blobs, support pre v2.1.0 clients
-        if(numShards == 1) {
+        if (numShards == 1) {
             writeCalculatedDeltaShard(os, 0, maxShardOrdinal);
         } else {
             /// overall max ordinal
             VarInt.writeVInt(os, maxOrdinal);
 
-            for(int i=0;i<numShards;i++) {
+            for (int i = 0; i < numShards; i++) {
                 writeCalculatedDeltaShard(os, i, maxShardOrdinal);
             }
         }
@@ -330,7 +331,7 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         deltaAddedOrdinals[shardNumber].getUnderlyingArray().writeTo(os, 0, deltaAddedOrdinals[shardNumber].length());
 
         /// 3) FixedLength field sizes
-        for(int i=0;i<getSchema().numFields();i++) {
+        for (int i = 0; i < getSchema().numFields(); i++) {
             VarInt.writeVInt(os, fieldStats.getMaxBitsForField(i));
         }
 
@@ -340,8 +341,8 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         fixedLengthLongArray[shardNumber].writeTo(os, numLongsRequired);
 
         /// 5) VarLength data
-        for(int i=0;i<varLengthByteArrays[shardNumber].length;i++) {
-            if(varLengthByteArrays[shardNumber][i] == null) {
+        for (int i = 0; i < varLengthByteArrays[shardNumber].length; i++) {
+            if (varLengthByteArrays[shardNumber][i] == null) {
                 VarInt.writeVLong(os, 0);
             } else {
                 VarInt.writeVLong(os, varLengthByteArrays[shardNumber][i].length());
@@ -352,8 +353,8 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
 
     /// here we need to add the offsets for the variable-length field endings, as they will be read as the start position for the following record.
     private void addNullRecord(int ordinal, long recordBitOffset, FixedLengthElementArray fixedLengthLongArray, ByteDataArray varLengthByteArrays[]) {
-        for(int fieldIndex=0; fieldIndex < getSchema().numFields(); fieldIndex++) {
-            if(getSchema().getFieldType(fieldIndex) == FieldType.STRING || getSchema().getFieldType(fieldIndex) == FieldType.BYTES) {
+        for (int fieldIndex = 0; fieldIndex < getSchema().numFields(); fieldIndex++) {
+            if (getSchema().getFieldType(fieldIndex) == FieldType.STRING || getSchema().getFieldType(fieldIndex) == FieldType.BYTES) {
                 long fieldBitOffset = recordBitOffset + fieldStats.getFieldBitOffset(fieldIndex);
                 int bitsPerElement = fieldStats.getMaxBitsForField(fieldIndex);
                 long currentPointer = varLengthByteArrays[fieldIndex] == null ? 0 : varLengthByteArrays[fieldIndex].length();
@@ -365,7 +366,7 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
     private void addRecord(int ordinal, long recordBitOffset, FixedLengthElementArray fixedLengthLongArray, ByteDataArray varLengthByteArrays[]) {
         long pointer = getPointerForData(ordinal);
 
-        for(int fieldIndex=0; fieldIndex < getSchema().numFields(); fieldIndex++) {
+        for (int fieldIndex = 0; fieldIndex < getSchema().numFields(); fieldIndex++) {
             pointer = addRecordField(pointer, recordBitOffset, fieldIndex, fixedLengthLongArray, varLengthByteArrays, ordinal);
         }
     }
@@ -376,63 +377,63 @@ public class HollowObjectTypeWriteState extends HollowTypeWriteState {
         int bitsPerElement = fieldStats.getMaxBitsForField(fieldIndex);
         ByteData data = getByteDataForOrdinal(ordinal);
 
-        switch(fieldType) {
-        case BOOLEAN:
-            if(VarInt.readVNull(data, readPointer)) {
-                fixedLengthLongArray.setElementValue(fieldBitOffset, 2, 3);
-            } else {
-                fixedLengthLongArray.setElementValue(fieldBitOffset, 2, data.get(readPointer));
-            }
-            readPointer += 1;
-            break;
-        case FLOAT:
-            long intValue = data.readIntBits(readPointer) & 0xFFFFFFFFL;
-            fixedLengthLongArray.setElementValue(fieldBitOffset, 32, intValue);
-            readPointer += 4;
-            break;
-        case DOUBLE:
-            long longValue = data.readLongBits(readPointer);
-            fixedLengthLongArray.setElementValue(fieldBitOffset, 64, longValue);
-            readPointer += 8;
-            break;
-        case LONG:
-        case INT:
-        case REFERENCE:
-            if(VarInt.readVNull(data, readPointer)) {
-               fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, fieldStats.getNullValueForField(fieldIndex));
-               readPointer += 1;
-            } else {
-                long vLong = VarInt.readVLong(data, readPointer);
-                fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, vLong);
-                readPointer += VarInt.sizeOfVLong(vLong);
-            }
-            break;
-        case BYTES:
-        case STRING:
-            ByteDataArray varLengthBuf = getByteArray(varLengthByteArrays, fieldIndex);
-
-            if(VarInt.readVNull(data, readPointer)) {
-                long offset = varLengthBuf.length();
-
-                fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, offset | (1L << (bitsPerElement - 1))); // write offset with set null bit
+        switch (fieldType) {
+            case BOOLEAN:
+                if (VarInt.readVNull(data, readPointer)) {
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, 2, 3);
+                } else {
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, 2, data.get(readPointer));
+                }
                 readPointer += 1;
-            } else {
-                int length = VarInt.readVInt(data, readPointer);
-                readPointer += VarInt.sizeOfVInt(length);
-                varLengthBuf.copyFrom(data, readPointer, length);
+                break;
+            case FLOAT:
+                long intValue = data.readIntBits(readPointer) & 0xFFFFFFFFL;
+                fixedLengthLongArray.setElementValue(fieldBitOffset, 32, intValue);
+                readPointer += 4;
+                break;
+            case DOUBLE:
+                long longValue = data.readLongBits(readPointer);
+                fixedLengthLongArray.setElementValue(fieldBitOffset, 64, longValue);
+                readPointer += 8;
+                break;
+            case LONG:
+            case INT:
+            case REFERENCE:
+                if (VarInt.readVNull(data, readPointer)) {
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, fieldStats.getNullValueForField(fieldIndex));
+                    readPointer += 1;
+                } else {
+                    long vLong = VarInt.readVLong(data, readPointer);
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, vLong);
+                    readPointer += VarInt.sizeOfVLong(vLong);
+                }
+                break;
+            case BYTES:
+            case STRING:
+                ByteDataArray varLengthBuf = getByteArray(varLengthByteArrays, fieldIndex);
 
-                long offset = varLengthBuf.length();
+                if (VarInt.readVNull(data, readPointer)) {
+                    long offset = varLengthBuf.length();
 
-                fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, offset);
-                readPointer += length;
-            }
-            break;
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, offset | (1L << (bitsPerElement - 1))); // write offset with set null bit
+                    readPointer += 1;
+                } else {
+                    int length = VarInt.readVInt(data, readPointer);
+                    readPointer += VarInt.sizeOfVInt(length);
+                    varLengthBuf.copyFrom(data, readPointer, length);
+
+                    long offset = varLengthBuf.length();
+
+                    fixedLengthLongArray.setElementValue(fieldBitOffset, bitsPerElement, offset);
+                    readPointer += length;
+                }
+                break;
         }
         return readPointer;
     }
 
     private ByteDataArray getByteArray(ByteDataArray buffers[], int index) {
-        if(buffers[index] == null) {
+        if (buffers[index] == null) {
             buffers[index] = new ByteDataArray(WastefulRecycler.DEFAULT_INSTANCE);
         }
         return buffers[index];

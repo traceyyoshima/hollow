@@ -24,13 +24,14 @@ import com.netflix.hollow.core.memory.encoding.VarInt;
 import com.netflix.hollow.core.memory.pool.ArraySegmentRecycler;
 import com.netflix.hollow.core.read.HollowBlobInput;
 import com.netflix.hollow.core.read.engine.HollowTypeDataElements;
+
 import java.io.IOException;
 
 /**
  * This class holds the data for a {@link HollowMapTypeReadState}.
- * 
+ * <p>
  * During a delta, the HollowMapTypeReadState will create a new HollowMapTypeDataElements and atomically swap
- * with the existing one to make sure a consistent view of the data is always available. 
+ * with the existing one to make sure a consistent view of the data is always available.
  */
 public class HollowMapTypeDataElements extends HollowTypeDataElements {
 
@@ -59,13 +60,13 @@ public class HollowMapTypeDataElements extends HollowTypeDataElements {
     }
 
     void readDelta(HollowBlobInput in) throws IOException {
-        readFromInput(in,true);
+        readFromInput(in, true);
     }
 
     private void readFromInput(HollowBlobInput in, boolean isDelta) throws IOException {
         maxOrdinal = VarInt.readVInt(in);
 
-        if(isDelta) {
+        if (isDelta) {
             encodedRemovals = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
             encodedAdditions = GapEncodedVariableLengthIntegerReader.readEncodedDeltaOrdinals(in, memoryRecycler);
         }
@@ -84,25 +85,25 @@ public class HollowMapTypeDataElements extends HollowTypeDataElements {
     }
 
     static void discardFromInput(HollowBlobInput in, int numShards, boolean isDelta) throws IOException {
-        if(numShards > 1)
+        if (numShards > 1)
             VarInt.readVInt(in); /// max ordinal
 
-        for(int i=0; i<numShards; i++) {
+        for (int i = 0; i < numShards; i++) {
             VarInt.readVInt(in); /// max ordinal
 
-            if(isDelta) {
+            if (isDelta) {
                 /// addition/removal ordinals
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
                 GapEncodedVariableLengthIntegerReader.discardEncodedDeltaOrdinals(in);
             }
-    
+
             /// statistics
             VarInt.readVInt(in);
             VarInt.readVInt(in);
             VarInt.readVInt(in);
             VarInt.readVInt(in);
             VarInt.readVLong(in);
-    
+
             /// fixed length data
             FixedLengthData.discardFrom(in);
             FixedLengthData.discardFrom(in);
@@ -120,19 +121,19 @@ public class HollowMapTypeDataElements extends HollowTypeDataElements {
     }
 
     long getStartBucket(int ordinal) {
-        return ordinal == 0 ? 0 : mapPointerAndSizeData.getElementValue((long)(ordinal - 1) * bitsPerFixedLengthMapPortion, bitsPerMapPointer);
+        return ordinal == 0 ? 0 : mapPointerAndSizeData.getElementValue((long) (ordinal - 1) * bitsPerFixedLengthMapPortion, bitsPerMapPointer);
     }
 
     long getEndBucket(int ordinal) {
-        return mapPointerAndSizeData.getElementValue((long)ordinal * bitsPerFixedLengthMapPortion, bitsPerMapPointer);
+        return mapPointerAndSizeData.getElementValue((long) ordinal * bitsPerFixedLengthMapPortion, bitsPerMapPointer);
     }
 
     int getBucketKeyByAbsoluteIndex(long absoluteBucketIndex) {
-        return (int)entryData.getElementValue(absoluteBucketIndex * bitsPerMapEntry, bitsPerKeyElement);
+        return (int) entryData.getElementValue(absoluteBucketIndex * bitsPerMapEntry, bitsPerKeyElement);
     }
 
     int getBucketValueByAbsoluteIndex(long absoluteBucketIndex) {
-        return (int)entryData.getElementValue((absoluteBucketIndex * bitsPerMapEntry) + bitsPerKeyElement, bitsPerValueElement);
+        return (int) entryData.getElementValue((absoluteBucketIndex * bitsPerMapEntry) + bitsPerKeyElement, bitsPerValueElement);
     }
 
     void copyBucketsFrom(long startBucket, HollowMapTypeDataElements src, long srcStartBucket, long srcEndBucket) {
@@ -141,10 +142,10 @@ public class HollowMapTypeDataElements extends HollowTypeDataElements {
             long numBuckets = srcEndBucket - srcStartBucket;
             entryData.copyBits(src.entryData, srcStartBucket * bitsPerMapEntry, startBucket * bitsPerMapEntry, numBuckets * bitsPerMapEntry);
         } else {
-            for (long bucket=srcStartBucket;bucket<srcEndBucket;bucket++) {
+            for (long bucket = srcStartBucket; bucket < srcEndBucket; bucket++) {
                 long bucketKey = src.entryData.getElementValue(bucket * src.bitsPerMapEntry, src.bitsPerKeyElement);
                 long bucketValue = src.entryData.getElementValue(bucket * src.bitsPerMapEntry + src.bitsPerKeyElement, src.bitsPerValueElement);
-                if(bucketKey == src.emptyBucketKeyValue)
+                if (bucketKey == src.emptyBucketKeyValue)
                     bucketKey = emptyBucketKeyValue;
                 long targetBucketOffset = startBucket * bitsPerMapEntry;
                 entryData.setElementValue(targetBucketOffset, bitsPerKeyElement, bucketKey);

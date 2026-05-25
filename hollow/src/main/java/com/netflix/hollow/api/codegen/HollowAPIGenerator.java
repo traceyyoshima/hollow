@@ -45,6 +45,7 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 import com.netflix.hollow.core.util.HollowWriteStateCreator;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -58,10 +59,10 @@ import static com.netflix.hollow.api.codegen.HollowCodeGenerationUtils.includeTy
 
 /**
  * This class is used to generate java code which defines an implementation of a {@link HollowAPI}.
- *
+ * <p>
  * The generated java code is based on a data model (defined by a set of {@link HollowSchema}), and will
  * contain convenience methods for traversing a dataset, based on the specific fields in the data model.
- *
+ * <p>
  * You may also run the main() method directly.
  */
 public class HollowAPIGenerator {
@@ -126,9 +127,8 @@ public class HollowAPIGenerator {
 
     /**
      * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
-     *
+     * @param packageName  the package name under which all generated classes will be placed
+     * @param dataset      a HollowStateEngine containing the schemas which define the data model.
      * @deprecated use {@link #HollowAPIGenerator(String, String, HollowDataset, Path)} and use {@link #generateSourceFiles()}
      */
     public HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset) {
@@ -136,9 +136,9 @@ public class HollowAPIGenerator {
     }
 
     /**
-     * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
+     * @param apiClassname    the class name of the generated implementation of {@link HollowAPI}
+     * @param packageName     the package name under which all generated classes will be placed
+     * @param dataset         a HollowStateEngine containing the schemas which define the data model.
      * @param destinationPath the directory under which the source files will be generated
      */
     public HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset, Path destinationPath) {
@@ -146,12 +146,11 @@ public class HollowAPIGenerator {
     }
 
     /**
-     * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
+     * @param apiClassname              the class name of the generated implementation of {@link HollowAPI}
+     * @param packageName               the package name under which all generated classes will be placed
+     * @param dataset                   a HollowStateEngine containing the schemas which define the data model.
      * @param parameterizeAllClassNames if true, all methods which return a Hollow Object will be parameterized.  This is useful when
-     *                               alternate implementations are desired for some types.
-     *
+     *                                  alternate implementations are desired for some types.
      * @deprecated use {@link #HollowAPIGenerator(String, String, HollowDataset, boolean, Path)} and use {@link #generateSourceFiles()}
      */
     public HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset, boolean parameterizeAllClassNames) {
@@ -159,24 +158,23 @@ public class HollowAPIGenerator {
     }
 
     /**
-     * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
+     * @param apiClassname              the class name of the generated implementation of {@link HollowAPI}
+     * @param packageName               the package name under which all generated classes will be placed
+     * @param dataset                   a HollowStateEngine containing the schemas which define the data model.
      * @param parameterizeAllClassNames if true, all methods which return a Hollow Object will be parameterized.  This is useful when
-     *                               alternate implementations are desired for some types.
-     * @param destinationPath the directory under which the source files will be generated
+     *                                  alternate implementations are desired for some types.
+     * @param destinationPath           the directory under which the source files will be generated
      */
     public HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset, boolean parameterizeAllClassNames, Path destinationPath) {
         this(apiClassname, packageName, dataset, Collections.<String>emptySet(), parameterizeAllClassNames, false, destinationPath);
     }
 
     /**
-     * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
+     * @param apiClassname                  the class name of the generated implementation of {@link HollowAPI}
+     * @param packageName                   the package name under which all generated classes will be placed
+     * @param dataset                       a HollowStateEngine containing the schemas which define the data model.
      * @param parameterizeSpecificTypeNames methods with matching names which return a Hollow Object will be parameterized.  This is useful when
-     *                               alternate implementations are desired for some types.
-     *
+     *                                      alternate implementations are desired for some types.
      * @deprecated use {@link #HollowAPIGenerator(String, String, HollowDataset, Set, Path)} and use {@link #generateSourceFiles()}
      */
     public HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset, Set<String> parameterizeSpecificTypeNames) {
@@ -184,11 +182,11 @@ public class HollowAPIGenerator {
     }
 
     /**
-     * @param apiClassname the class name of the generated implementation of {@link HollowAPI}
-     * @param packageName the package name under which all generated classes will be placed
-     * @param dataset a HollowStateEngine containing the schemas which define the data model.
+     * @param apiClassname       the class name of the generated implementation of {@link HollowAPI}
+     * @param packageName        the package name under which all generated classes will be placed
+     * @param dataset            a HollowStateEngine containing the schemas which define the data model.
      * @param parameterizedTypes the parameterized types
-     * @param destinationPath the directory under which the source files will be generated
+     * @param destinationPath    the directory under which the source files will be generated
      */
     public HollowAPIGenerator(String apiClassname,
                               String packageName,
@@ -199,12 +197,12 @@ public class HollowAPIGenerator {
     }
 
     /**
-     * @param apiClassname the api class name
-     * @param packageName the api package name
-     * @param dataset the data set
-     * @param parameterizedTypes the set of parameterized types
+     * @param apiClassname              the api class name
+     * @param packageName               the api package name
+     * @param dataset                   the data set
+     * @param parameterizedTypes        the set of parameterized types
      * @param parameterizeAllClassNames true if class names should be parameterized
-     * @param useErgonomicShortcuts true if ergonomic shortcuts should be used
+     * @param useErgonomicShortcuts     true if ergonomic shortcuts should be used
      * @deprecated construct with a {@code destinationPath} and use {@link #generateSourceFiles()}
      */
     protected HollowAPIGenerator(String apiClassname, String packageName, HollowDataset dataset, Set<String> parameterizedTypes, boolean parameterizeAllClassNames, boolean useErgonomicShortcuts) {
@@ -238,8 +236,9 @@ public class HollowAPIGenerator {
     /**
      * Usage: java HollowAPIGenerator --argName1=argValue1 --argName2==argValue2. See {@link GeneratorArguments} for
      * available arguments.
+     *
      * @param args the arguments
-     * @throws IOException if a schema could not be read or the data model written
+     * @throws IOException            if a schema could not be read or the data model written
      * @throws ClassNotFoundException if a class of a data model cannot be loaded
      */
     public static void main(String[] args) throws IOException, ClassNotFoundException {
@@ -288,11 +287,12 @@ public class HollowAPIGenerator {
 
     /**
      * Determines whether DataSet contains any collections schema
+     *
      * @param dataset the data set
      * @return {@code true} if the data set contains any collections schema
      */
     protected static boolean hasCollectionsInDataSet(HollowDataset dataset) {
-        for(HollowSchema schema : dataset.getSchemas()) {
+        for (HollowSchema schema : dataset.getSchemas()) {
             if ((schema instanceof HollowListSchema) ||
                     (schema instanceof HollowSetSchema) ||
                     (schema instanceof HollowMapSchema)) {
@@ -304,6 +304,7 @@ public class HollowAPIGenerator {
 
     /**
      * Set the CodeGeneratorConfig
+     *
      * @param config the configuration
      */
     protected void setCodeGeneratorConfig(CodeGeneratorConfig config) {
@@ -312,6 +313,7 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to override the default postfix "Hollow" for all generated Hollow object classes.
+     *
      * @param classPostfix the postfix for all generated Hollow object classes
      */
     public void setClassPostfix(String classPostfix) {
@@ -320,6 +322,7 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to override the default prefix "_" for all getters on all generated Hollow object classes.
+     *
      * @param getterPrefix the prefix for all generated getters
      */
     public void setGetterPrefix(String getterPrefix) {
@@ -328,7 +331,7 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to override generated classnames for type names corresponding to any class in the java.lang package.
-     *
+     * <p>
      * Defaults to false, which overrides only type names corresponding to a few select classes in java.lang.
      *
      * @param useAggressiveSubstitutions true if applied.
@@ -339,7 +342,7 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to specify to use new boolean field ergonomics for generated API
-     *
+     * <p>
      * Defaults to false to be backwards compatible
      *
      * @param useBooleanFieldErgonomics true if applied.
@@ -350,18 +353,18 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to specify to use sub packages in generated code instead of single package
-     *
+     * <p>
      * Defaults to false to be backwards compatible
      *
      * @param usePackageGrouping true if applied.
      */
     public void setUsePackageGrouping(boolean usePackageGrouping) {
-        config.setUsePackageGrouping(usePackageGrouping );
+        config.setUsePackageGrouping(usePackageGrouping);
     }
 
     /**
      * Use this method to specify to only generate PrimaryKeyIndex for Types that has PrimaryKey defined
-     *
+     * <p>
      * Defaults to false to be backwards compatible
      *
      * @param reservePrimaryKeyIndexForTypeWithPrimaryKey true if applied.
@@ -372,7 +375,7 @@ public class HollowAPIGenerator {
 
     /**
      * Use this method to specify to use Hollow Primitive Types instead of generating them per project
-     *
+     * <p>
      * Defaults to false to be backwards compatible
      *
      * @param useHollowPrimitiveTypes true if applied.
@@ -383,7 +386,7 @@ public class HollowAPIGenerator {
 
     /**
      * If setRestrictApiToFieldType is true, api code only generates {@code get<FieldName>} with return type as per schema
-     *
+     * <p>
      * Defaults to false to be backwards compatible
      *
      * @param restrictApiToFieldType true if applied.
@@ -463,10 +466,10 @@ public class HollowAPIGenerator {
      * @deprecated construct {@code HollowAPIGenerator} with a {@code destinationPath} then call {@link #generateSourceFilesForHollowSchemas()}
      */
     protected void generateFilesForHollowSchemas(File directory) throws IOException {
-        for(HollowSchema schema : dataset.getSchemas()) {
+        for (HollowSchema schema : dataset.getSchemas()) {
             String type = schema.getName();
             if ((config.isUseHollowPrimitiveTypes() && HollowCodeGenerationUtils.isPrimitiveType(type))
-                || !includeType(schema, dataset)) {
+                    || !includeType(schema, dataset)) {
                 continue;
             }
 
@@ -474,8 +477,8 @@ public class HollowAPIGenerator {
             generateFile(directory, getHollowObjectGenerator(schema));
             generateFile(directory, getHollowFactoryGenerator(schema));
 
-            if(schema.getSchemaType() == SchemaType.OBJECT) {
-                HollowObjectSchema objSchema = (HollowObjectSchema)schema;
+            if (schema.getSchemaType() == SchemaType.OBJECT) {
+                HollowObjectSchema objSchema = (HollowObjectSchema) schema;
                 generateFile(directory, new HollowObjectDelegateInterfaceGenerator(packageName, objSchema,
                         ergonomicShortcuts, dataset, config));
                 generateFile(directory, new HollowObjectDelegateCachedImplGenerator(packageName, objSchema,
@@ -510,8 +513,8 @@ public class HollowAPIGenerator {
      */
     protected void generateFile(File directory, HollowJavaFileGenerator generator) throws IOException {
         // create sub folder if not using default package and sub packages are enabled
-        if ((packageName!=null && !packageName.trim().isEmpty()) && config.isUsePackageGrouping() && (generator instanceof HollowConsumerJavaFileGenerator)) {
-            HollowConsumerJavaFileGenerator consumerCodeGenerator = (HollowConsumerJavaFileGenerator)generator;
+        if ((packageName != null && !packageName.trim().isEmpty()) && config.isUsePackageGrouping() && (generator instanceof HollowConsumerJavaFileGenerator)) {
+            HollowConsumerJavaFileGenerator consumerCodeGenerator = (HollowConsumerJavaFileGenerator) generator;
             if (hasCollectionsInDataSet) consumerCodeGenerator.useCollectionsImport();
             directory = new File(directory, consumerCodeGenerator.getSubPackageName());
         }
@@ -523,7 +526,7 @@ public class HollowAPIGenerator {
     }
 
     private void generateMetaInfo(String apiClassname) throws IOException {
-        if (config.getMetaInfoPath() == null)  {
+        if (config.getMetaInfoPath() == null) {
             throw new IllegalStateException("Meta info generation is enabled but path for generating meta info not set");
         }
 
@@ -536,7 +539,7 @@ public class HollowAPIGenerator {
 
         // line-separated {@code HollowSchema}s for readability
         StringBuilder builder = new StringBuilder();
-        for(HollowSchema schema : schemas) {
+        for (HollowSchema schema : schemas) {
             builder.append(schema.toString()).append("\n");
         }
         String schemaDoc = builder.toString();
@@ -549,14 +552,14 @@ public class HollowAPIGenerator {
     // invoked from HollowAPIGenerator.generateFilesForHollowSchemas, the input schema has been validated via
     // {@code HollowCodeGenerationUtils.includeType}
     protected HollowJavaFileGenerator getStaticAPIGenerator(HollowSchema schema) {
-        if(schema instanceof HollowObjectSchema) {
+        if (schema instanceof HollowObjectSchema) {
             return new TypeAPIObjectJavaGenerator(apiClassname, packageName, (HollowObjectSchema) schema, dataset, config);
-        } else if(schema instanceof HollowListSchema) {
-            return new TypeAPIListJavaGenerator(apiClassname, packageName, (HollowListSchema)schema, dataset, config);
-        } else if(schema instanceof HollowSetSchema) {
-            return new TypeAPISetJavaGenerator(apiClassname, packageName, (HollowSetSchema)schema, dataset, config);
-        } else if(schema instanceof HollowMapSchema) {
-            return new TypeAPIMapJavaGenerator(apiClassname, packageName, (HollowMapSchema)schema, dataset, config);
+        } else if (schema instanceof HollowListSchema) {
+            return new TypeAPIListJavaGenerator(apiClassname, packageName, (HollowListSchema) schema, dataset, config);
+        } else if (schema instanceof HollowSetSchema) {
+            return new TypeAPISetJavaGenerator(apiClassname, packageName, (HollowSetSchema) schema, dataset, config);
+        } else if (schema instanceof HollowMapSchema) {
+            return new TypeAPIMapJavaGenerator(apiClassname, packageName, (HollowMapSchema) schema, dataset, config);
         }
 
         throw new UnsupportedOperationException("What kind of schema is a " + schema.getClass().getName() + "?");
@@ -565,16 +568,16 @@ public class HollowAPIGenerator {
     // invoked from HollowAPIGenerator.generateFilesForHollowSchemas, the input schema has been validated via
     // {@code HollowCodeGenerationUtils.includeType}
     protected HollowJavaFileGenerator getHollowObjectGenerator(HollowSchema schema) {
-        if(schema instanceof HollowObjectSchema) {
+        if (schema instanceof HollowObjectSchema) {
             return new HollowObjectJavaGenerator(packageName, apiClassname, (HollowObjectSchema) schema,
                     parameterizedTypes, parameterizeClassNames, ergonomicShortcuts, dataset, config);
-        } else if(schema instanceof HollowListSchema) {
+        } else if (schema instanceof HollowListSchema) {
             return new HollowListJavaGenerator(packageName, apiClassname, (HollowListSchema) schema,
                     parameterizedTypes, parameterizeClassNames, dataset, config);
-        } else if(schema instanceof HollowSetSchema) {
+        } else if (schema instanceof HollowSetSchema) {
             return new HollowSetJavaGenerator(packageName, apiClassname, (HollowSetSchema) schema,
                     parameterizedTypes, parameterizeClassNames, dataset, config);
-        } else if(schema instanceof HollowMapSchema) {
+        } else if (schema instanceof HollowMapSchema) {
             return new HollowMapJavaGenerator(packageName, apiClassname, (HollowMapSchema) schema, dataset, parameterizedTypes, parameterizeClassNames, config);
         }
 

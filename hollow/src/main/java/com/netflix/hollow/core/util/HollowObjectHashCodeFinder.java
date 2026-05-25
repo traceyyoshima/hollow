@@ -17,6 +17,7 @@
 package com.netflix.hollow.core.util;
 
 import com.netflix.hollow.api.objects.HollowRecord;
+
 import java.util.Set;
 
 /**
@@ -24,8 +25,9 @@ import java.util.Set;
  * <p>
  * With this interface, in conjunction with a cooperating data ingestion mechanism, it is possible to use custom hash codes
  * in Hollow sets and maps.
- * @deprecated Use hash key the <i>hash key</i> functionality available sets and maps
+ *
  * @see com.netflix.hollow.core.write.objectmapper.HollowHashKey
+ * @deprecated Use hash key the <i>hash key</i> functionality available sets and maps
  */
 @Deprecated
 public interface HollowObjectHashCodeFinder {
@@ -44,7 +46,7 @@ public interface HollowObjectHashCodeFinder {
      * @return the hash code
      */
     int hashCode(Object objectToHash);
-    
+
     /**
      * For serialization.
      * <p>
@@ -53,18 +55,18 @@ public interface HollowObjectHashCodeFinder {
      * <p>
      * If using simple ordinal-based hashing, the ordinal will be returned.  Otherwise, the return value will be calculated based on the objectToHash.
      *
-     * @param typeName the type name
-     * @param ordinal the ordinal
+     * @param typeName     the type name
+     * @param ordinal      the ordinal
      * @param objectToHash the object to hash
      * @return the hash code
      */
     int hashCode(String typeName, int ordinal, Object objectToHash);
-    
+
     /**
      * @return the set of types which have hash codes defined (i.e. hash codes which are not simply each record's ordinal)
      */
     Set<String> getTypesWithDefinedHashCodes();
-    
+
 
     @Deprecated
     int hashCode(int ordinal, Object objectToHash);

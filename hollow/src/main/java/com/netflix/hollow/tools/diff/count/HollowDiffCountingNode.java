@@ -26,13 +26,14 @@ import com.netflix.hollow.tools.diff.HollowDiff;
 import com.netflix.hollow.tools.diff.HollowDiffNodeIdentifier;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.tools.diff.exact.DiffEqualityMapping;
+
 import java.util.List;
 
 /**
  * Counting nodes are used by the HollowDiff to count and aggregate changes for specific record types in a data model.
- * 
+ * <p>
  * Not intended for external consumption.
- * 
+ *
  */
 public abstract class HollowDiffCountingNode {
 
@@ -54,29 +55,30 @@ public abstract class HollowDiffCountingNode {
     public abstract void prepare(int topLevelFromOrdinal, int topLevelToOrdinal);
 
     public abstract int traverseDiffs(IntList fromOrdinals, IntList toOrdinals);
+
     public abstract int traverseMissingFields(IntList fromOrdinals, IntList toOrdinals);
 
     public abstract List<HollowFieldDiff> getFieldDiffs();
 
     protected HollowDiffCountingNode getHollowDiffCountingNode(HollowTypeReadState refFromState, HollowTypeReadState refToState, String viaFieldName) {
-        if(refFromState == null && refToState == null)
+        if (refFromState == null && refToState == null)
             return HollowDiffMissingCountingNode.INSTANCE;
 
         HollowSchema elementSchema = refFromState == null ? refToState.getSchema() : refFromState.getSchema();
 
         HollowDiffNodeIdentifier childNodeId = new HollowDiffNodeIdentifier(this.nodeId, viaFieldName, elementSchema.getName());
 
-        if(topLevelTypeDiff.isShortcutType(elementSchema.getName()))
+        if (topLevelTypeDiff.isShortcutType(elementSchema.getName()))
             return new HollowDiffShortcutTypeCountingNode(diff, topLevelTypeDiff, childNodeId);
-        
-        switch(elementSchema.getSchemaType()) {
-        case OBJECT:
-            return new HollowDiffObjectCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowObjectTypeReadState)refFromState, (HollowObjectTypeReadState)refToState);
-        case LIST:
-        case SET:
-            return new HollowDiffCollectionCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowCollectionTypeReadState)refFromState, (HollowCollectionTypeReadState)refToState);
-        case MAP:
-            return new HollowDiffMapCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowMapTypeReadState)refFromState, (HollowMapTypeReadState)refToState);
+
+        switch (elementSchema.getSchemaType()) {
+            case OBJECT:
+                return new HollowDiffObjectCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowObjectTypeReadState) refFromState, (HollowObjectTypeReadState) refToState);
+            case LIST:
+            case SET:
+                return new HollowDiffCollectionCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowCollectionTypeReadState) refFromState, (HollowCollectionTypeReadState) refToState);
+            case MAP:
+                return new HollowDiffMapCountingNode(diff, topLevelTypeDiff, childNodeId, (HollowMapTypeReadState) refFromState, (HollowMapTypeReadState) refToState);
         }
 
         throw new IllegalArgumentException("I don't know how to create a HollowDiffCountingNode for a " + elementSchema.getSchemaType());

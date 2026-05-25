@@ -28,7 +28,7 @@ import com.netflix.hollow.core.util.RemovedOrdinalIterator;
 /**
  * This class contains the logic for extracting the removed records from an SET type state
  * to produce a historical type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 public class HollowSetDeltaHistoricalStateCreator {
@@ -57,13 +57,13 @@ public class HollowSetDeltaHistoricalStateCreator {
     public void populateHistory() {
         populateStats();
 
-        historicalDataElements.setPointerAndSizeData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, ((long)historicalDataElements.maxOrdinal + 1) * historicalDataElements.bitsPerFixedLengthSetPortion);
+        historicalDataElements.setPointerAndSizeData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, ((long) historicalDataElements.maxOrdinal + 1) * historicalDataElements.bitsPerFixedLengthSetPortion);
         historicalDataElements.elementData = new FixedLengthElementArray(historicalDataElements.memoryRecycler, historicalDataElements.totalNumberOfBuckets * historicalDataElements.bitsPerElement);
 
         iter.reset();
 
         int ordinal = iter.next();
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             ordinalMapping.put(ordinal, nextOrdinal);
             copyRecord(ordinal);
 
@@ -93,10 +93,10 @@ public class HollowSetDeltaHistoricalStateCreator {
         long totalBucketCount = 0;
         int ordinal = iter.next();
 
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             removedEntryCount++;
             int size = typeState.size(ordinal);
-            if(size > maxSize)
+            if (size > maxSize)
                 maxSize = size;
             totalBucketCount += HashCodes.hashTableSize(size);
             ordinal = iter.next();
@@ -106,7 +106,7 @@ public class HollowSetDeltaHistoricalStateCreator {
         historicalDataElements.bitsPerSetPointer = 64 - Long.numberOfLeadingZeros(totalBucketCount);
         historicalDataElements.bitsPerSetSizeValue = 64 - Long.numberOfLeadingZeros(maxSize);
         historicalDataElements.bitsPerFixedLengthSetPortion = historicalDataElements.bitsPerSetPointer + historicalDataElements.bitsPerSetSizeValue;
-        for (int i=0;i<stateEngineDataElements.length;i++) {
+        for (int i = 0; i < stateEngineDataElements.length; i++) {
             if (stateEngineDataElements[i].bitsPerElement > historicalDataElements.bitsPerElement) {
                 historicalDataElements.bitsPerElement = stateEngineDataElements[i].bitsPerElement;
                 historicalDataElements.emptyBucketValue = stateEngineDataElements[i].emptyBucketValue;
@@ -119,8 +119,8 @@ public class HollowSetDeltaHistoricalStateCreator {
 
     private void copyRecord(int ordinal) {
         int shard = ordinal & shardNumberMask;
-        int shardOrdinal = ordinal >> shardOrdinalShift; 
-        
+        int shardOrdinal = ordinal >> shardOrdinalShift;
+
         long bitsPerBucket = historicalDataElements.bitsPerElement;
         long size = typeState.size(ordinal);
 
@@ -128,8 +128,8 @@ public class HollowSetDeltaHistoricalStateCreator {
         long fromEndBucket = stateEngineDataElements[shard].getEndBucket(shardOrdinal);
         long numBuckets = fromEndBucket - fromStartBucket;
 
-        historicalDataElements.setPointerAndSizeData.setElementValue((long)nextOrdinal * historicalDataElements.bitsPerFixedLengthSetPortion, historicalDataElements.bitsPerSetPointer, nextStartBucket + numBuckets);
-        historicalDataElements.setPointerAndSizeData.setElementValue((long)(nextOrdinal * historicalDataElements.bitsPerFixedLengthSetPortion) + historicalDataElements.bitsPerSetPointer, historicalDataElements.bitsPerSetSizeValue, size);
+        historicalDataElements.setPointerAndSizeData.setElementValue((long) nextOrdinal * historicalDataElements.bitsPerFixedLengthSetPortion, historicalDataElements.bitsPerSetPointer, nextStartBucket + numBuckets);
+        historicalDataElements.setPointerAndSizeData.setElementValue((long) (nextOrdinal * historicalDataElements.bitsPerFixedLengthSetPortion) + historicalDataElements.bitsPerSetPointer, historicalDataElements.bitsPerSetSizeValue, size);
 
         historicalDataElements.elementData.copyBits(stateEngineDataElements[shard].elementData, fromStartBucket * bitsPerBucket, nextStartBucket * bitsPerBucket, numBuckets * bitsPerBucket);
 

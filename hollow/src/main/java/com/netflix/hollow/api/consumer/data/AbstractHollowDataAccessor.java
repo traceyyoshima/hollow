@@ -28,6 +28,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchema.SchemaType;
 import com.netflix.hollow.core.util.AllHollowRecordCollection;
 import com.netflix.hollow.core.util.HollowRecordCollection;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
@@ -83,7 +84,7 @@ public abstract class AbstractHollowDataAccessor<T> {
 
     /**
      * Indicate whether Data Accessor contains prior state
-     *
+     * <p>
      * NOTE: This is critical since loading a Snapshot will not contain any information about changes from prior state
      *
      * @return true indicate it contains prior state
@@ -188,9 +189,12 @@ public abstract class AbstractHollowDataAccessor<T> {
     public Collection<T> getAddedRecords() {
         if (!isDataChangeComputed) computeDataChange();
 
-        return new HollowRecordCollection<T>(addedOrdinals) { @Override protected T getForOrdinal(int ordinal) {
+        return new HollowRecordCollection<T>(addedOrdinals) {
+            @Override
+            protected T getForOrdinal(int ordinal) {
                 return getRecord(ordinal);
-            }};
+            }
+        };
     }
 
     /**
@@ -199,9 +203,12 @@ public abstract class AbstractHollowDataAccessor<T> {
      */
     public Collection<T> getRemovedRecords() {
         if (!isDataChangeComputed) computeDataChange();
-        return new HollowRecordCollection<T>(removedOrdinals) { @Override protected T getForOrdinal(int ordinal) {
-            return getRecord(ordinal);
-        }};
+        return new HollowRecordCollection<T>(removedOrdinals) {
+            @Override
+            protected T getForOrdinal(int ordinal) {
+                return getRecord(ordinal);
+            }
+        };
     }
 
     /**
@@ -213,7 +220,7 @@ public abstract class AbstractHollowDataAccessor<T> {
         return updatedRecords;
     }
 
-    private class UpdatedRecordOrdinal extends UpdatedRecord<T>{
+    private class UpdatedRecordOrdinal extends UpdatedRecord<T> {
         private final int before;
         private final int after;
 
@@ -227,7 +234,9 @@ public abstract class AbstractHollowDataAccessor<T> {
             return getRecord(before);
         }
 
-        public T getAfter() { return getRecord(after);}
+        public T getAfter() {
+            return getRecord(after);
+        }
 
         @Override
         public boolean equals(Object o) {

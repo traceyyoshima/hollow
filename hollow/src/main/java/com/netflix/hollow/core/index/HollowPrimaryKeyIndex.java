@@ -33,6 +33,7 @@ import com.netflix.hollow.core.read.engine.PopulatedOrdinalListener;
 import com.netflix.hollow.core.read.engine.object.HollowObjectTypeReadState;
 import com.netflix.hollow.core.schema.HollowObjectSchema;
 import com.netflix.hollow.core.schema.HollowObjectSchema.FieldType;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -51,7 +52,7 @@ import java.util.logging.Logger;
  * <b>This class is not safe to use with object longevity if the index is not being updated for each delta. The internal
  * implementation of this class uses the type state retrieved through the schema. That results in certain operations
  * always being performed against the current version. As such, this class is only valid for up to 2 updates.</b>
- *
+ * <p>
  * If you need an index that will survive 2 or more deltas (without being updated), then use {@link HollowUniqueKeyIndex}
  * or {@link HollowHashIndex}.
  */
@@ -90,9 +91,9 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
     /**
      * This initializer can be used to create a HollowPrimaryKeyIndex which will only index a subset of the records in the specified type.
      *
-     * @param stateEngine the read state engine
-     * @param primaryKey the primary key
-     * @param memoryRecycler the memory recycler
+     * @param stateEngine             the read state engine
+     * @param primaryKey              the primary key
+     * @param memoryRecycler          the memory recycler
      * @param specificOrdinalsToIndex the bit set
      */
     public HollowPrimaryKeyIndex(HollowReadStateEngine stateEngine, PrimaryKey primaryKey, ArraySegmentRecycler memoryRecycler, BitSet specificOrdinalsToIndex) {
@@ -115,9 +116,9 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             return;
         }
 
-        int i=0;
+        int i = 0;
         try {
-            for(i=0;i<primaryKey.numFields();i++) {
+            for (i = 0; i < primaryKey.numFields(); i++) {
                 fieldPathIndexes[i] = primaryKey.getFieldPathIndex(stateEngine, i);
                 fieldTypes[i] = primaryKey.getFieldType(stateEngine, i);
             }
@@ -151,7 +152,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         if (typeState == null) {
             return;
         }
-        if(specificOrdinalsToIndex != null)
+        if (specificOrdinalsToIndex != null)
             throw new IllegalStateException("Cannot listen for delta updates when indexing only specified ordinals!");
 
         typeState.addListener(this);
@@ -191,11 +192,11 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public int getMatchingOrdinal(Object key) {
         if (hashTableVolatile == null) {
-            throw new IllegalStateException("Index " + primaryKey.toString()  + " wasn't initialized");
+            throw new IllegalStateException("Index " + primaryKey.toString() + " wasn't initialized");
         }
 
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(fieldPathIndexes.length != 1 || hashTable.bitsPerElement == 0)
+        if (fieldPathIndexes.length != 1 || hashTable.bitsPerElement == 0)
             return -1;
 
         int hashCode = keyHashCode(key, 0);
@@ -206,15 +207,15 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             hashTable = this.hashTableVolatile;
             int bucket = hashCode & hashTable.hashMask;
             ordinal = readOrdinal(hashTable, bucket);
-            while(ordinal != -1) {
-                if(keyDeriver.keyMatches(key, ordinal, 0))
+            while (ordinal != -1) {
+                if (keyDeriver.keyMatches(key, ordinal, 0))
                     break;
 
                 bucket++;
                 bucket &= hashTable.hashMask;
                 ordinal = readOrdinal(hashTable, bucket);
             }
-        } while(hashTableVolatile != hashTable);
+        } while (hashTableVolatile != hashTable);
 
         return ordinal;
     }
@@ -230,11 +231,11 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public int getMatchingOrdinal(Object key1, Object key2) {
         if (hashTableVolatile == null) {
-            throw new IllegalStateException("Index " + primaryKey.toString()  + " wasn't initialized");
+            throw new IllegalStateException("Index " + primaryKey.toString() + " wasn't initialized");
         }
 
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(fieldPathIndexes.length != 2 || hashTable.bitsPerElement == 0)
+        if (fieldPathIndexes.length != 2 || hashTable.bitsPerElement == 0)
             return -1;
 
         int hashCode = keyHashCode(key1, 0);
@@ -246,15 +247,15 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             hashTable = this.hashTableVolatile;
             int bucket = hashCode & hashTable.hashMask;
             ordinal = readOrdinal(hashTable, bucket);
-            while(ordinal != -1) {
-                if(keyDeriver.keyMatches(key1, ordinal, 0) && keyDeriver.keyMatches(key2, ordinal, 1))
+            while (ordinal != -1) {
+                if (keyDeriver.keyMatches(key1, ordinal, 0) && keyDeriver.keyMatches(key2, ordinal, 1))
                     break;
 
                 bucket++;
                 bucket &= hashTable.hashMask;
                 ordinal = readOrdinal(hashTable, bucket);
             }
-        } while(hashTableVolatile != hashTable);
+        } while (hashTableVolatile != hashTable);
 
         return ordinal;
     }
@@ -271,11 +272,11 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public int getMatchingOrdinal(Object key1, Object key2, Object key3) {
         if (hashTableVolatile == null) {
-            throw new IllegalStateException("Index " + primaryKey.toString()  + " wasn't initialized");
+            throw new IllegalStateException("Index " + primaryKey.toString() + " wasn't initialized");
         }
 
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(fieldPathIndexes.length != 3 || hashTable.bitsPerElement == 0)
+        if (fieldPathIndexes.length != 3 || hashTable.bitsPerElement == 0)
             return -1;
 
         int hashCode = keyHashCode(key1, 0);
@@ -288,15 +289,15 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             hashTable = this.hashTableVolatile;
             int bucket = hashCode & hashTable.hashMask;
             ordinal = readOrdinal(hashTable, bucket);
-            while(ordinal != -1) {
-                if(keyDeriver.keyMatches(key1, ordinal, 0) && keyDeriver.keyMatches(key2, ordinal, 1) && keyDeriver.keyMatches(key3, ordinal, 2))
+            while (ordinal != -1) {
+                if (keyDeriver.keyMatches(key1, ordinal, 0) && keyDeriver.keyMatches(key2, ordinal, 1) && keyDeriver.keyMatches(key3, ordinal, 2))
                     break;
 
                 bucket++;
                 bucket &= hashTable.hashMask;
                 ordinal = readOrdinal(hashTable, bucket);
             }
-        } while(hashTableVolatile != hashTable);
+        } while (hashTableVolatile != hashTable);
 
         return ordinal;
     }
@@ -311,15 +312,15 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public int getMatchingOrdinal(Object... keys) {
         if (hashTableVolatile == null) {
-            throw new IllegalStateException("Index " + primaryKey.toString()  + " wasn't initialized");
+            throw new IllegalStateException("Index " + primaryKey.toString() + " wasn't initialized");
         }
 
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(fieldPathIndexes.length != keys.length || hashTable.bitsPerElement == 0)
+        if (fieldPathIndexes.length != keys.length || hashTable.bitsPerElement == 0)
             return -1;
 
         int hashCode = 0;
-        for(int i=0;i<keys.length;i++)
+        for (int i = 0; i < keys.length; i++)
             hashCode ^= keyHashCode(keys[i], i);
 
         int ordinal = -1;
@@ -328,41 +329,41 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             hashTable = this.hashTableVolatile;
             int bucket = hashCode & hashTable.hashMask;
             ordinal = readOrdinal(hashTable, bucket);
-            while(ordinal != -1) {
-                if(keyDeriver.keyMatches(ordinal, keys))
+            while (ordinal != -1) {
+                if (keyDeriver.keyMatches(ordinal, keys))
                     break;
 
                 bucket++;
                 bucket &= hashTable.hashMask;
                 ordinal = readOrdinal(hashTable, bucket);
             }
-        } while(hashTableVolatile != hashTable);
+        } while (hashTableVolatile != hashTable);
 
         return ordinal;
     }
 
     private int readOrdinal(PrimaryKeyIndexHashTable hashTable, int bucket) {
-        return (int)hashTable.hashTable.getElementValue((long)hashTable.bitsPerElement * (long)bucket, hashTable.bitsPerElement) - 1;
+        return (int) hashTable.hashTable.getElementValue((long) hashTable.bitsPerElement * (long) bucket, hashTable.bitsPerElement) - 1;
     }
 
     private int keyHashCode(Object key, int fieldIdx) {
-        switch(fieldTypes[fieldIdx]) {
+        switch (fieldTypes[fieldIdx]) {
             case BOOLEAN:
-                return HashCodes.hashInt(HollowReadFieldUtils.booleanHashCode((Boolean)key));
+                return HashCodes.hashInt(HollowReadFieldUtils.booleanHashCode((Boolean) key));
             case DOUBLE:
-                return HashCodes.hashInt(HollowReadFieldUtils.doubleHashCode(((Double)key).doubleValue()));
+                return HashCodes.hashInt(HollowReadFieldUtils.doubleHashCode(((Double) key).doubleValue()));
             case FLOAT:
-                return HashCodes.hashInt(HollowReadFieldUtils.floatHashCode(((Float)key).floatValue()));
+                return HashCodes.hashInt(HollowReadFieldUtils.floatHashCode(((Float) key).floatValue()));
             case INT:
-                return HashCodes.hashInt(HollowReadFieldUtils.intHashCode(((Integer)key).intValue()));
+                return HashCodes.hashInt(HollowReadFieldUtils.intHashCode(((Integer) key).intValue()));
             case LONG:
-                return HashCodes.hashInt(HollowReadFieldUtils.longHashCode(((Long)key).longValue()));
+                return HashCodes.hashInt(HollowReadFieldUtils.longHashCode(((Long) key).longValue()));
             case REFERENCE:
-                return HashCodes.hashInt(((Integer)key).intValue());
+                return HashCodes.hashInt(((Integer) key).intValue());
             case BYTES:
-                return HashCodes.hashCode((byte[])key);
+                return HashCodes.hashCode((byte[]) key);
             case STRING:
-                return HashCodes.hashCode((String)key);
+                return HashCodes.hashCode((String) key);
         }
 
         throw new IllegalArgumentException("I don't know how to hash a " + fieldTypes[fieldIdx]);
@@ -384,23 +385,23 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public synchronized Collection<Object[]> getDuplicateKeys() {
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(hashTable.bitsPerElement == 0)
+        if (hashTable.bitsPerElement == 0)
             return Collections.emptyList();
 
         List<Object[]> duplicateKeys = new ArrayList<Object[]>();
 
-        for(int i=0;i<hashTable.hashTableSize;i++) {
-            int ordinal = (int)hashTable.hashTable.getElementValue((long)i * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+        for (int i = 0; i < hashTable.hashTableSize; i++) {
+            int ordinal = (int) hashTable.hashTable.getElementValue((long) i * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
 
-            if(ordinal != -1) {
-                int compareBucket = (i+1) & hashTable.hashMask;
-                int compareOrdinal = (int)hashTable.hashTable.getElementValue((long)compareBucket * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
-                while(compareOrdinal != -1) {
-                    if(recordsHaveEqualKeys(ordinal, compareOrdinal))
+            if (ordinal != -1) {
+                int compareBucket = (i + 1) & hashTable.hashMask;
+                int compareOrdinal = (int) hashTable.hashTable.getElementValue((long) compareBucket * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+                while (compareOrdinal != -1) {
+                    if (recordsHaveEqualKeys(ordinal, compareOrdinal))
                         duplicateKeys.add(keyDeriver.getRecordKey(ordinal));
 
                     compareBucket = (compareBucket + 1) & hashTable.hashMask;
-                    compareOrdinal = (int)hashTable.hashTable.getElementValue((long)compareBucket * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+                    compareOrdinal = (int) hashTable.hashTable.getElementValue((long) compareBucket * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
                 }
             }
         }
@@ -414,29 +415,29 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
      */
     public synchronized Collection<DuplicateKeyInfo> getDuplicateKeys(int maxDuplicateKeys) {
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(hashTable.bitsPerElement == 0 || maxDuplicateKeys <= 0)
+        if (hashTable.bitsPerElement == 0 || maxDuplicateKeys <= 0)
             return Collections.emptyList();
 
         BitSet counted = new BitSet();
         List<DuplicateKeyInfo> duplicateKeys = new ArrayList<>();
 
-        for(int i=0;i<hashTable.hashTableSize && duplicateKeys.size() < maxDuplicateKeys;i++) {
-            int ordinal = (int)hashTable.hashTable.getElementValue((long)i * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+        for (int i = 0; i < hashTable.hashTableSize && duplicateKeys.size() < maxDuplicateKeys; i++) {
+            int ordinal = (int) hashTable.hashTable.getElementValue((long) i * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
 
-            if(ordinal != -1 && !counted.get(ordinal)) {
+            if (ordinal != -1 && !counted.get(ordinal)) {
                 long count = 1;
                 counted.set(ordinal);
 
-                int compareBucket = (i+1) & hashTable.hashMask;
-                int compareOrdinal = (int)hashTable.hashTable.getElementValue((long)compareBucket * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
-                while(compareOrdinal != -1) {
-                    if(recordsHaveEqualKeys(ordinal, compareOrdinal)) {
+                int compareBucket = (i + 1) & hashTable.hashMask;
+                int compareOrdinal = (int) hashTable.hashTable.getElementValue((long) compareBucket * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+                while (compareOrdinal != -1) {
+                    if (recordsHaveEqualKeys(ordinal, compareOrdinal)) {
                         count++;
                         counted.set(compareOrdinal);
                     }
 
                     compareBucket = (compareBucket + 1) & hashTable.hashMask;
-                    compareOrdinal = (int)hashTable.hashTable.getElementValue((long)compareBucket * (long)hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
+                    compareOrdinal = (int) hashTable.hashTable.getElementValue((long) compareBucket * (long) hashTable.bitsPerElement, hashTable.bitsPerElement) - 1;
                 }
 
                 if (count > 1) {
@@ -449,13 +450,16 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
     }
 
     @Override
-    public void beginUpdate() { }
+    public void beginUpdate() {
+    }
 
     @Override
-    public void addedOrdinal(int ordinal) { }
+    public void addedOrdinal(int ordinal) {
+    }
 
     @Override
-    public void removedOrdinal(int ordinal) { }
+    public void removedOrdinal(int ordinal) {
+    }
 
     private static final boolean ALLOW_DELTA_UPDATE =
             Boolean.getBoolean("com.netflix.hollow.core.index.HollowPrimaryKeyIndex.allowDeltaUpdate");
@@ -472,7 +476,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         int bitsPerElement = (32 - Integer.numberOfLeadingZeros(typeState.maxOrdinal() + 1));
 
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(ALLOW_DELTA_UPDATE
+        if (ALLOW_DELTA_UPDATE
                 && hashTableSize == hashTable.hashTableSize
                 && bitsPerElement == hashTable.bitsPerElement
                 && shouldPerformDeltaUpdate()) {
@@ -510,20 +514,20 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
 
     public void destroy() {
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
-        if(hashTable != null)
+        if (hashTable != null)
             hashTable.hashTable.destroy(memoryRecycler);
     }
 
     private synchronized void reindex() {
         PrimaryKeyIndexHashTable hashTable = hashTableVolatile;
         // Could be null on first reindex
-        if(hashTable != null) {
+        if (hashTable != null) {
             hashTable.hashTable.destroy(memoryRecycler);
         }
 
         BitSet ordinals = specificOrdinalsToIndex;
 
-        if(ordinals == null) {
+        if (ordinals == null) {
             PopulatedOrdinalListener listener = typeState.getListener(PopulatedOrdinalListener.class);
             ordinals = listener.getPopulatedOrdinals();
         }
@@ -531,19 +535,19 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         int hashTableSize = HashCodes.hashTableSize(ordinals.cardinality());
         int bitsPerElement = (32 - Integer.numberOfLeadingZeros(typeState.maxOrdinal() + 1));
 
-        FixedLengthElementArray hashedArray = new FixedLengthElementArray(memoryRecycler, (long)hashTableSize * (long)bitsPerElement);
+        FixedLengthElementArray hashedArray = new FixedLengthElementArray(memoryRecycler, (long) hashTableSize * (long) bitsPerElement);
 
         int hashMask = hashTableSize - 1;
 
         int ordinal = ordinals.nextSetBit(0);
-        while(ordinal != ORDINAL_NONE) {
+        while (ordinal != ORDINAL_NONE) {
             int hashCode = recordHash(ordinal);
             int bucket = hashCode & hashMask;
 
-            while(hashedArray.getElementValue((long)bucket * (long)bitsPerElement, bitsPerElement) != 0)
+            while (hashedArray.getElementValue((long) bucket * (long) bitsPerElement, bitsPerElement) != 0)
                 bucket = (bucket + 1) & hashMask;
 
-            hashedArray.setElementValue((long)bucket * (long)bitsPerElement, bitsPerElement, ordinal + 1);
+            hashedArray.setElementValue((long) bucket * (long) bitsPerElement, bitsPerElement, ordinal + 1);
 
             ordinal = ordinals.nextSetBit(ordinal + 1);
         }
@@ -562,37 +566,37 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         BitSet prevOrdinals = listener.getPreviousOrdinals();
         BitSet ordinals = listener.getPopulatedOrdinals();
 
-        long totalBitsInHashTable = (long)hashTableSize * (long)bitsPerElement;
+        long totalBitsInHashTable = (long) hashTableSize * (long) bitsPerElement;
         FixedLengthElementArray hashedArray = new FixedLengthElementArray(memoryRecycler, totalBitsInHashTable);
         hashedArray.copyBits(hashTable.hashTable, 0, 0, totalBitsInHashTable);
 
         int hashMask = hashTableSize - 1;
 
         int prevOrdinal = prevOrdinals.nextSetBit(0);
-        while(prevOrdinal != ORDINAL_NONE) {
-            if(!ordinals.get(prevOrdinal)) {
+        while (prevOrdinal != ORDINAL_NONE) {
+            if (!ordinals.get(prevOrdinal)) {
                 /// find and remove this ordinal
                 int hashCode = recordHash(prevOrdinal);
                 int bucket = findOrdinalBucket(bitsPerElement, hashedArray, hashCode, hashMask, prevOrdinal);
 
-                hashedArray.clearElementValue((long)bucket * (long)bitsPerElement, bitsPerElement);
+                hashedArray.clearElementValue((long) bucket * (long) bitsPerElement, bitsPerElement);
                 int emptyBucket = bucket;
                 bucket = (bucket + 1) & hashMask;
-                int moveOrdinal = (int)hashedArray.getElementValue((long)bucket * (long)bitsPerElement, bitsPerElement) - 1;
+                int moveOrdinal = (int) hashedArray.getElementValue((long) bucket * (long) bitsPerElement, bitsPerElement) - 1;
 
-                while(moveOrdinal != ORDINAL_NONE) {
+                while (moveOrdinal != ORDINAL_NONE) {
                     int naturalHash = recordHash(moveOrdinal);
                     int naturalBucket = naturalHash & hashMask;
 
-                    if(!bucketInRange(emptyBucket, bucket, naturalBucket)) {
-                        hashedArray.setElementValue((long)emptyBucket * (long)bitsPerElement, bitsPerElement, moveOrdinal + 1);
-                        hashedArray.clearElementValue((long)bucket * (long)bitsPerElement, bitsPerElement);
+                    if (!bucketInRange(emptyBucket, bucket, naturalBucket)) {
+                        hashedArray.setElementValue((long) emptyBucket * (long) bitsPerElement, bitsPerElement, moveOrdinal + 1);
+                        hashedArray.clearElementValue((long) bucket * (long) bitsPerElement, bitsPerElement);
                         emptyBucket = bucket;
                     }
 
 
                     bucket = (bucket + 1) & hashMask;
-                    moveOrdinal = (int)hashedArray.getElementValue((long)bucket * (long)bitsPerElement, bitsPerElement) - 1;
+                    moveOrdinal = (int) hashedArray.getElementValue((long) bucket * (long) bitsPerElement, bitsPerElement) - 1;
                 }
 
             }
@@ -602,16 +606,16 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
 
 
         int ordinal = ordinals.nextSetBit(0);
-        while(ordinal != ORDINAL_NONE) {
-            if(!prevOrdinals.get(ordinal)) {
+        while (ordinal != ORDINAL_NONE) {
+            if (!prevOrdinals.get(ordinal)) {
                 int hashCode = recordHash(ordinal);
                 int bucket = hashCode & hashMask;
 
-                while(hashedArray.getElementValue((long)bucket * (long)bitsPerElement, bitsPerElement) != 0) {
+                while (hashedArray.getElementValue((long) bucket * (long) bitsPerElement, bitsPerElement) != 0) {
                     bucket = (bucket + 1) & hashMask;
                 }
 
-                hashedArray.setElementValue((long)bucket * (long)bitsPerElement, bitsPerElement, ordinal + 1);
+                hashedArray.setElementValue((long) bucket * (long) bitsPerElement, bitsPerElement, ordinal + 1);
             }
 
             ordinal = ordinals.nextSetBit(ordinal + 1);
@@ -627,7 +631,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         int bucket = startBucket;
         long value;
         do {
-            value = hashedArray.getElementValue((long)bucket * (long)bitsPerElement, bitsPerElement);
+            value = hashedArray.getElementValue((long) bucket * (long) bitsPerElement, bitsPerElement);
             if (prevOrdinal + 1 == value) {
                 return bucket;
             }
@@ -644,7 +648,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
     }
 
     private boolean bucketInRange(int fromBucket, int toBucket, int testBucket) {
-        if(toBucket > fromBucket) {
+        if (toBucket > fromBucket) {
             return testBucket > fromBucket && testBucket <= toBucket;
         } else {
             return testBucket > fromBucket || testBucket <= toBucket;
@@ -653,7 +657,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
 
     private int recordHash(int ordinal) {
         int hashCode = 0;
-        for(int i=0;i<fieldPathIndexes.length;i++) {
+        for (int i = 0; i < fieldPathIndexes.length; i++) {
             hashCode ^= fieldHash(ordinal, i);
             // hashCode ^= HashCodes.hashInt(hashCode);
         }
@@ -667,7 +671,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
 
         int parentOrdinal = ordinal;
         int lastFieldPath = fieldPathIndexes[fieldIdx].length - 1;
-        for(int i=0;i<lastFieldPath;i++) {
+        for (int i = 0; i < lastFieldPath; i++) {
             int fieldPosition = fieldPathIndexes[fieldIdx][i];
             ordinal = typeState.readOrdinal(ordinal, fieldPosition);
             typeState = (HollowObjectTypeReadState) schema.getReferencedTypeState(fieldPosition); //This causes an incompatibility with object longevity.
@@ -675,7 +679,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         }
 
         if (ordinal == ORDINAL_NONE) {
-            HollowObjectSchema parentSchema =  this.typeState.getSchema();
+            HollowObjectSchema parentSchema = this.typeState.getSchema();
             throw new NullPointerException("Cannot hash null field " +
                     parentSchema.getFieldName(fieldIdx) + " in type " +
                     parentSchema.getName() + " at ordinal " + parentOrdinal);
@@ -683,7 +687,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
 
         int hashCode = HollowReadFieldUtils.fieldHashCode(typeState, ordinal, fieldPathIndexes[fieldIdx][lastFieldPath]);
 
-        switch(fieldTypes[fieldIdx]) {
+        switch (fieldTypes[fieldIdx]) {
             case STRING:
             case BYTES:
                 return hashCode;
@@ -705,8 +709,8 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
     }
 
     private boolean recordsHaveEqualKeys(int ordinal1, int ordinal2) {
-        for(int i=0;i<fieldPathIndexes.length;i++) {
-            if(!fieldsAreEqual(ordinal1, ordinal2, i))
+        for (int i = 0; i < fieldPathIndexes.length; i++) {
+            if (!fieldsAreEqual(ordinal1, ordinal2, i))
                 return false;
         }
         return true;
@@ -717,7 +721,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         HollowObjectSchema schema = typeState.getSchema();
 
         int lastFieldPath = fieldPathIndexes[fieldIdx].length - 1;
-        for(int i=0;i<lastFieldPath;i++) {
+        for (int i = 0; i < lastFieldPath; i++) {
             int fieldPosition = fieldPathIndexes[fieldIdx][i];
             ordinal1 = typeState.readOrdinal(ordinal1, fieldPosition);
             ordinal2 = typeState.readOrdinal(ordinal2, fieldPosition);
@@ -725,7 +729,7 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
             schema = typeState.getSchema();
         }
 
-        if(fieldTypes[fieldIdx] == FieldType.REFERENCE)
+        if (fieldTypes[fieldIdx] == FieldType.REFERENCE)
             return typeState.readOrdinal(ordinal1, fieldPathIndexes[fieldIdx][lastFieldPath]) == typeState.readOrdinal(ordinal2, fieldPathIndexes[fieldIdx][lastFieldPath]);
 
         return HollowReadFieldUtils.fieldsAreEqual(typeState, ordinal1, fieldPathIndexes[fieldIdx][lastFieldPath], typeState, ordinal2, fieldPathIndexes[fieldIdx][lastFieldPath]);
@@ -739,15 +743,15 @@ public class HollowPrimaryKeyIndex implements HollowTypeStateListener, TestableU
         int removedRecords = 0;
 
         int prevOrdinal = previousOrdinals.nextSetBit(0);
-        while(prevOrdinal != ORDINAL_NONE) {
+        while (prevOrdinal != ORDINAL_NONE) {
             prevCardinality++;
-            if(!ordinals.get(prevOrdinal))
+            if (!ordinals.get(prevOrdinal))
                 removedRecords++;
 
             prevOrdinal = previousOrdinals.nextSetBit(prevOrdinal + 1);
         }
 
-        if(removedRecords > prevCardinality * 0.1d)
+        if (removedRecords > prevCardinality * 0.1d)
             return false;
         return true;
     }

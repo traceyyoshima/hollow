@@ -28,9 +28,10 @@ import java.lang.annotation.Target;
 /**
  * This represents code that the hollow project considers internal code that MAY not be stable within
  * major releases.
- *
+ * <p>
  * In general unnecessary changes will be avoided but you should not depend on internal classes being stable
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(value={CONSTRUCTOR, METHOD, PACKAGE, TYPE})
-public @interface Internal {}
+@Target(value = {CONSTRUCTOR, METHOD, PACKAGE, TYPE})
+public @interface Internal {
+}

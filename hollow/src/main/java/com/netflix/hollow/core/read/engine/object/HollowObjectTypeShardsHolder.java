@@ -9,11 +9,12 @@ public class HollowObjectTypeShardsHolder implements ShardsHolder {
 
     /**
      * Thread safe construction of ShardHolder with given shards
+     *
      * @param fromShards shards to be used
      */
     public HollowObjectTypeShardsHolder(HollowTypeReadStateShard[] fromShards) {
         this.shards = new HollowObjectTypeReadStateShard[fromShards.length];
-        for (int i=0; i<fromShards.length; i++) {
+        for (int i = 0; i < fromShards.length; i++) {
             this.shards[i] = (HollowObjectTypeReadStateShard) fromShards[i];
         }
         this.shardNumberMask = fromShards.length - 1;
@@ -22,14 +23,15 @@ public class HollowObjectTypeShardsHolder implements ShardsHolder {
     /**
      * Thread safe construction of a ShardHolder which has all the shards from {@code oldShards} except
      * the shard at index {@code newShardIndex}, using the shard {@code newShard} at that index instead.
-     * @param oldShards original shards
-     * @param newShard a new shard
+     *
+     * @param oldShards     original shards
+     * @param newShard      a new shard
      * @param newShardIndex index at which to place the new shard
      */
     HollowObjectTypeShardsHolder(HollowObjectTypeReadStateShard[] oldShards, HollowObjectTypeReadStateShard newShard, int newShardIndex) {
         int numShards = oldShards.length;
         HollowObjectTypeReadStateShard[] shards = new HollowObjectTypeReadStateShard[numShards];
-        for (int i=0; i<numShards; i++) {
+        for (int i = 0; i < numShards; i++) {
             if (i == newShardIndex) {
                 shards[i] = newShard;
             } else {

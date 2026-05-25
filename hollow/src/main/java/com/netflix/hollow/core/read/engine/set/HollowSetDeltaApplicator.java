@@ -22,7 +22,7 @@ import com.netflix.hollow.core.memory.encoding.GapEncodedVariableLengthIntegerRe
 /**
  * This class contains the logic for applying a delta to a current SET type state
  * to produce the next SET type state.
- * 
+ * <p>
  * Not intended for external consumption.
  */
 class HollowSetDeltaApplicator {
@@ -66,13 +66,13 @@ class HollowSetDeltaApplicator {
         target.emptyBucketValue = delta.emptyBucketValue;
         target.totalNumberOfBuckets = delta.totalNumberOfBuckets;
 
-        target.setPointerAndSizeData = new FixedLengthElementArray(target.memoryRecycler, ((long)target.maxOrdinal + 1) * target.bitsPerFixedLengthSetPortion);
+        target.setPointerAndSizeData = new FixedLengthElementArray(target.memoryRecycler, ((long) target.maxOrdinal + 1) * target.bitsPerFixedLengthSetPortion);
         target.elementData = new FixedLengthElementArray(target.memoryRecycler, target.totalNumberOfBuckets * target.bitsPerElement);
 
-        if(target.bitsPerSetPointer == from.bitsPerSetPointer
+        if (target.bitsPerSetPointer == from.bitsPerSetPointer
                 && target.bitsPerSetSizeValue == from.bitsPerSetSizeValue
                 && target.bitsPerElement == from.bitsPerElement)
-                    fastDelta();
+            fastDelta();
         else
             slowDelta();
 
@@ -82,23 +82,23 @@ class HollowSetDeltaApplicator {
     }
 
     private void slowDelta() {
-        for(int i=0; i<=target.maxOrdinal; i++) {
+        for (int i = 0; i <= target.maxOrdinal; i++) {
             mergeOrdinal(i);
         }
     }
 
     private void fastDelta() {
-        int i=0;
+        int i = 0;
         int bulkCopyEndOrdinal = Math.min(from.maxOrdinal, target.maxOrdinal);
 
-        while(i <= target.maxOrdinal) {
+        while (i <= target.maxOrdinal) {
             int nextElementDiff = Math.min(additionsReader.nextElement(), removalsReader.nextElement());
 
-            if(nextElementDiff == i || i > bulkCopyEndOrdinal) {
+            if (nextElementDiff == i || i > bulkCopyEndOrdinal) {
                 mergeOrdinal(i++);
             } else {
                 int recordsToCopy = nextElementDiff - i;
-                if(nextElementDiff > bulkCopyEndOrdinal)
+                if (nextElementDiff > bulkCopyEndOrdinal)
                     recordsToCopy = bulkCopyEndOrdinal - i + 1;
 
                 fastCopyRecords(recordsToCopy);
@@ -109,7 +109,7 @@ class HollowSetDeltaApplicator {
     }
 
     private void fastCopyRecords(int recordsToCopy) {
-        long setPointerAndSizeBitsToCopy = (long)recordsToCopy * target.bitsPerFixedLengthSetPortion;
+        long setPointerAndSizeBitsToCopy = (long) recordsToCopy * target.bitsPerFixedLengthSetPortion;
         long eachSetPointerDifference = currentWriteStartBucket - currentFromStateStartBucket;
 
         target.setPointerAndSizeData.copyBits(from.setPointerAndSizeData, currentFromStateCopyStartBit, currentWriteStartBit, setPointerAndSizeBitsToCopy);
@@ -132,16 +132,16 @@ class HollowSetDeltaApplicator {
         boolean addFromDelta = additionsReader.nextElement() == i;
         boolean removeData = removalsReader.nextElement() == i;
 
-        if(addFromDelta) {
+        if (addFromDelta) {
             addFromDelta(additionsReader);
         }
 
-        if(i <= from.maxOrdinal) {
+        if (i <= from.maxOrdinal) {
             long fromDataEndBucket = from.setPointerAndSizeData.getElementValue(currentFromStateCopyStartBit, from.bitsPerSetPointer);
-            if(!removeData) {
-                for(long bucketIdx=currentFromStateStartBucket; bucketIdx<fromDataEndBucket; bucketIdx++) {
+            if (!removeData) {
+                for (long bucketIdx = currentFromStateStartBucket; bucketIdx < fromDataEndBucket; bucketIdx++) {
                     long bucketValue = from.elementData.getElementValue(bucketIdx * from.bitsPerElement, from.bitsPerElement);
-                    if(bucketValue == from.emptyBucketValue)
+                    if (bucketValue == from.emptyBucketValue)
                         bucketValue = target.emptyBucketValue;
                     target.elementData.setElementValue(currentWriteStartBucket * target.bitsPerElement, target.bitsPerElement, bucketValue);
                     currentWriteStartBucket++;
@@ -161,10 +161,9 @@ class HollowSetDeltaApplicator {
     }
 
 
-
     private void addFromDelta(GapEncodedVariableLengthIntegerReader additionsReader) {
         long deltaDataEndBucket = delta.setPointerAndSizeData.getElementValue(currentDeltaCopyStartBit, delta.bitsPerSetPointer);
-        for(long bucketIdx=currentDeltaStartBucket; bucketIdx<deltaDataEndBucket; bucketIdx++) {
+        for (long bucketIdx = currentDeltaStartBucket; bucketIdx < deltaDataEndBucket; bucketIdx++) {
             long bucketValue = delta.elementData.getElementValue(bucketIdx * delta.bitsPerElement, delta.bitsPerElement);
             target.elementData.setElementValue(currentWriteStartBucket * target.bitsPerElement, target.bitsPerElement, bucketValue);
             currentWriteStartBucket++;

@@ -21,7 +21,7 @@ import com.netflix.hollow.core.read.missing.MissingDataHandler;
 
 /**
  * Contains some basic convenience access methods for OBJECT record fields.
- * 
+ *
  * @see HollowRecordDelegate
  */
 public abstract class HollowObjectAbstractDelegate implements HollowObjectDelegate {
@@ -32,11 +32,11 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
             HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
             int fieldIndex = getSchema().getPosition(fieldName);
 
-            if(fieldIndex == -1)
+            if (fieldIndex == -1)
                 return missingDataHandler().handleIsNull(getSchema().getName(), ordinal, fieldName);
 
             return dataAccess.isNull(ordinal, fieldIndex);
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException(String.format("Unable to handle ordinal=%s, fieldName=%s", ordinal, fieldName), ex);
         }
     }
@@ -58,7 +58,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleReferencedOrdinal(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readOrdinal(ordinal, fieldIndex);
@@ -69,7 +69,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleInt(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readInt(ordinal, fieldIndex);
@@ -80,7 +80,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleLong(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readLong(ordinal, fieldIndex);
@@ -91,7 +91,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleFloat(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readFloat(ordinal, fieldIndex);
@@ -102,7 +102,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleDouble(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readDouble(ordinal, fieldIndex);
@@ -113,7 +113,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1)
+        if (fieldIndex == -1)
             return missingDataHandler().handleString(getSchema().getName(), ordinal, fieldName);
 
         return dataAccess.readString(ordinal, fieldIndex);
@@ -124,7 +124,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1) {
+        if (fieldIndex == -1) {
             return missingDataHandler().handleStringEquals(getSchema().getName(), ordinal, fieldName, testValue);
         }
 
@@ -136,7 +136,7 @@ public abstract class HollowObjectAbstractDelegate implements HollowObjectDelega
         HollowObjectTypeDataAccess dataAccess = getTypeDataAccess();
         int fieldIndex = getSchema().getPosition(fieldName);
 
-        if(fieldIndex == -1) {
+        if (fieldIndex == -1) {
             return missingDataHandler().handleBytes(getSchema().getName(), ordinal, fieldName);
         }
 

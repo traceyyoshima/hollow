@@ -21,13 +21,14 @@ import com.netflix.hollow.api.sampling.HollowSamplingDirector;
 import com.netflix.hollow.api.sampling.SampleResult;
 import com.netflix.hollow.core.read.dataaccess.HollowDataAccess;
 import com.netflix.hollow.core.read.filter.HollowFilterConfig;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * A HollowAPI wraps a HollowDataAccess.  This is the parent class of any Generated Hollow API.
- * 
+ * <p>
  * Generated Hollow APIs are created via the {@link HollowAPIGenerator}.
  */
 public class HollowAPI {
@@ -52,26 +53,26 @@ public class HollowAPI {
 
     public void setSamplingDirector(HollowSamplingDirector samplingDirector) {
         this.samplingDirector = samplingDirector;
-        for(HollowTypeAPI typeAPI : typeAPIs) {
+        for (HollowTypeAPI typeAPI : typeAPIs) {
             typeAPI.setSamplingDirector(samplingDirector);
         }
     }
-    
+
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
-        for(HollowTypeAPI typeAPI : typeAPIs) {
+        for (HollowTypeAPI typeAPI : typeAPIs) {
             typeAPI.setFieldSpecificSamplingDirector(fieldSpec, director);
         }
     }
-    
+
     public void ignoreUpdateThreadForSampling(Thread t) {
-        for(HollowTypeAPI typeAPI : typeAPIs) {
+        for (HollowTypeAPI typeAPI : typeAPIs) {
             typeAPI.ignoreUpdateThreadForSampling(t);
         }
     }
 
     public List<SampleResult> getAccessSampleResults() {
         List<SampleResult> sampleResults = new ArrayList<SampleResult>();
-        for(HollowTypeAPI typeAPI : typeAPIs) {
+        for (HollowTypeAPI typeAPI : typeAPIs) {
             sampleResults.addAll(typeAPI.getAccessSampleResults());
         }
 
@@ -82,9 +83,9 @@ public class HollowAPI {
 
     public List<SampleResult> getBoxedSampleResults() {
         List<SampleResult> sampleResults = new ArrayList<SampleResult>();
-        for(HollowTypeAPI typeAPI : typeAPIs) {
-            if(typeAPI instanceof HollowObjectTypeAPI) {
-                sampleResults.addAll(((HollowObjectTypeAPI)typeAPI).getBoxedFieldAccessSampler().getSampleResults());
+        for (HollowTypeAPI typeAPI : typeAPIs) {
+            if (typeAPI instanceof HollowObjectTypeAPI) {
+                sampleResults.addAll(((HollowObjectTypeAPI) typeAPI).getBoxedFieldAccessSampler().getSampleResults());
             }
         }
 
@@ -93,7 +94,8 @@ public class HollowAPI {
         return sampleResults;
     }
 
-    public void detachCaches() { }
+    public void detachCaches() {
+    }
 
     protected void addTypeAPI(HollowTypeAPI typeAPI) {
         this.typeAPIs.add(typeAPI);

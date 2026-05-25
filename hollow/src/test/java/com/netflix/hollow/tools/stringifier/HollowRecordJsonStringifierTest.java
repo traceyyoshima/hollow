@@ -27,6 +27,7 @@ import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
 import com.netflix.hollow.core.write.objectmapper.TypeE;
 import com.netflix.hollow.test.model.TestTypeA;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.ArrayList;

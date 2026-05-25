@@ -35,13 +35,13 @@ public class HollowHeaderEntry {
     }
 
     public String getBgColor() {
-        if(isSame())
+        if (isSame())
             return "";
         return "#FFCC99";
     }
 
     public boolean isSame() {
-        return fromValue==null ? toValue==null : fromValue.equals(toValue);
+        return fromValue == null ? toValue == null : fromValue.equals(toValue);
     }
 
     public String getKey() {

@@ -22,10 +22,12 @@ import com.netflix.hollow.diff.ui.model.HollowObjectPairDiffScore;
 import com.netflix.hollow.tools.diff.HollowTypeDiff;
 import com.netflix.hollow.tools.diff.count.HollowFieldDiff;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.velocity.VelocityContext;
 
 public class DiffFieldPage extends DiffPage {
@@ -53,9 +55,9 @@ public class DiffFieldPage extends DiffPage {
         ctx.put("fieldDiff", fieldDiff);
         ctx.put("fieldIdx", fieldIdx);
 
-        if(diffPairBeginIdx > 0)
+        if (diffPairBeginIdx > 0)
             ctx.put("previousDiffPairPageBeginIdx", diffPairBeginIdx - diffPairPageSize);
-        if((diffPairBeginIdx + diffPairPageSize) < fieldDiff.getNumDiffs())
+        if ((diffPairBeginIdx + diffPairPageSize) < fieldDiff.getNumDiffs())
             ctx.put("nextDiffPairPageBeginIdx", diffPairBeginIdx + diffPairPageSize);
 
         ctx.put("breadcrumbs", getBreadcrumbs(typeDiff, fieldDiff));
@@ -64,7 +66,7 @@ public class DiffFieldPage extends DiffPage {
     private List<HollowObjectPairDiffScore> getObjectDiffScores(HollowTypeDiff typeDiff, HollowFieldDiff fieldDiff, int beginRecord, int pageSize) {
         List<HollowObjectPairDiffScore> list = new ArrayList<HollowObjectPairDiffScore>();
 
-        for(int i=0;i<fieldDiff.getNumDiffs();i++) {
+        for (int i = 0; i < fieldDiff.getNumDiffs(); i++) {
             int fromOrdinal = fieldDiff.getFromOrdinal(i);
             int toOrdinal = fieldDiff.getToOrdinal(i);
             String displayKey = typeDiff.getMatcher().getKeyDisplayString(typeDiff.getFromTypeState(), fieldDiff.getFromOrdinal(i));

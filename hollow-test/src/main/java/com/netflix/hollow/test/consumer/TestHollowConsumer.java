@@ -33,6 +33,7 @@ import com.netflix.hollow.core.write.HollowBlobWriter;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.tools.combine.HollowCombiner;
 import com.netflix.hollow.tools.combine.HollowCombinerCopyDirector;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -43,24 +44,24 @@ import java.util.concurrent.Executor;
  * This class allows constructing HollowConsumer objects for use in unit and integration tests.
  * This uses an in-memory blob store, which means that all state is kept in memory, and so this is
  * not suited for use in normal application usage, just in tests.
- *
+ * <p>
  * Example usage:
- *
+ * <p>
  * // your data state will be represented by a state engine
  * HollowWriteStateEngine stateEngine = new HollowWriteStateEngineBuilder()
- *     .add("somedata")
- *     .add(new MyDataModelType("somestuff", 2))
- *     .build();
+ * .add("somedata")
+ * .add(new MyDataModelType("somestuff", 2))
+ * .build();
  * // we will add the snapshot with a version, and make the announcementWatcher see this version
  * long latestVersion = 1L;
  * TestHollowConsumer consumer = new TestHollowConsumer.Builder()
- *        .withAnnouncementWatcher(new TestAnnouncementWatcher().setLatestVersion(latestVersion))
- *        .withBlobRetriever(new TestBlobRetriever())
- *        .withGeneratedAPIClass(MyApiClass.class)
- *        .build();
+ * .withAnnouncementWatcher(new TestAnnouncementWatcher().setLatestVersion(latestVersion))
+ * .withBlobRetriever(new TestBlobRetriever())
+ * .withGeneratedAPIClass(MyApiClass.class)
+ * .build();
  * consumer.addSnapshot(latestVersion, stateEngine);
  * consumer.triggerRefresh();
- *
+ * <p>
  * If you wish to use triggerRefreshTo instead of triggerRefresh, do not provide an
  * AnnouncementWatcher.
  */
@@ -74,16 +75,16 @@ public class TestHollowConsumer extends HollowConsumer {
     @Internal
     @Deprecated
     protected TestHollowConsumer(BlobRetriever blobRetriever,
-            AnnouncementWatcher announcementWatcher,
-            List<RefreshListener> refreshListeners,
-            HollowAPIFactory apiFactory,
-            HollowFilterConfig dataFilter,
-            ObjectLongevityConfig objectLongevityConfig,
-            ObjectLongevityDetector objectLongevityDetector,
-            DoubleSnapshotConfig doubleSnapshotConfig,
-            HollowObjectHashCodeFinder hashCodeFinder,
-            Executor refreshExecutor,
-            HollowMetricsCollector<HollowConsumerMetrics> metricsCollector) {
+                                 AnnouncementWatcher announcementWatcher,
+                                 List<RefreshListener> refreshListeners,
+                                 HollowAPIFactory apiFactory,
+                                 HollowFilterConfig dataFilter,
+                                 ObjectLongevityConfig objectLongevityConfig,
+                                 ObjectLongevityDetector objectLongevityDetector,
+                                 DoubleSnapshotConfig doubleSnapshotConfig,
+                                 HollowObjectHashCodeFinder hashCodeFinder,
+                                 Executor refreshExecutor,
+                                 HollowMetricsCollector<HollowConsumerMetrics> metricsCollector) {
         super(blobRetriever, announcementWatcher, refreshListeners, apiFactory, dataFilter, objectLongevityConfig,
                 objectLongevityDetector, doubleSnapshotConfig, hashCodeFinder, refreshExecutor, MemoryMode.ON_HEAP,
                 metricsCollector);

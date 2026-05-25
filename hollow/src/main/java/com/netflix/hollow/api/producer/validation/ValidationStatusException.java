@@ -27,10 +27,10 @@ public final class ValidationStatusException extends RuntimeException {
     /**
      * Creates a validation status exception.
      *
-     * @param status the status
+     * @param status  the status
      * @param message the message
      * @throws IllegalArgumentException if {@code status} contains results that all passed
-     * @throws NullPointerException if {@code status} is {@code null}
+     * @throws NullPointerException     if {@code status} is {@code null}
      */
     public ValidationStatusException(ValidationStatus status, String message) {
         super(message);

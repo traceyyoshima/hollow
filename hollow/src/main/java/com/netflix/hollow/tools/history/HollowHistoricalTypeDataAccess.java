@@ -35,8 +35,8 @@ public abstract class HollowHistoricalTypeDataAccess implements HollowTypeDataAc
 
     public HollowHistoricalTypeDataAccess(HollowHistoricalStateDataAccess dataAccess, HollowTypeReadState removedRecords, HollowSampler sampler) {
         IntMap ordinalRemap = null;
-        if(dataAccess.getOrdinalMapping() instanceof IntMapOrdinalRemapper) {
-            ordinalRemap = ((IntMapOrdinalRemapper)dataAccess.getOrdinalMapping()).getOrdinalRemapping(removedRecords.getSchema().getName());
+        if (dataAccess.getOrdinalMapping() instanceof IntMapOrdinalRemapper) {
+            ordinalRemap = ((IntMapOrdinalRemapper) dataAccess.getOrdinalMapping()).getOrdinalRemapping(removedRecords.getSchema().getName());
         }
         this.dataAccess = dataAccess;
         this.ordinalRemap = ordinalRemap;
@@ -76,7 +76,7 @@ public abstract class HollowHistoricalTypeDataAccess implements HollowTypeDataAc
     public void setFieldSpecificSamplingDirector(HollowFilterConfig fieldSpec, HollowSamplingDirector director) {
         sampler.setFieldSpecificSamplingDirector(fieldSpec, director);
     }
-    
+
     @Override
     public void ignoreUpdateThreadForSampling(Thread t) {
         sampler.setUpdateThread(t);
@@ -89,7 +89,7 @@ public abstract class HollowHistoricalTypeDataAccess implements HollowTypeDataAc
 
     protected void recordStackTrace() {
         StackTraceRecorder recorder = dataAccess.getStackTraceRecorder();
-        if(recorder != null)
+        if (recorder != null)
             recorder.recordStackTrace(2);
     }
 

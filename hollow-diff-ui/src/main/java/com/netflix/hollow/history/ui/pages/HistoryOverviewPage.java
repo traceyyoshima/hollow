@@ -25,6 +25,7 @@ import com.netflix.hollow.history.ui.model.HistoryOverviewRow;
 import com.netflix.hollow.tools.history.HollowHistoricalState;
 import com.netflix.hollow.tools.history.keyindex.HollowHistoricalStateTypeKeyOrdinalMapping;
 import com.netflix.hollow.ui.HollowUISession;
+
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
 import org.apache.velocity.VelocityContext;
 
 public class HistoryOverviewPage extends HistoryPage {
@@ -44,34 +46,34 @@ public class HistoryOverviewPage extends HistoryPage {
     @Override
     protected void setUpContext(HttpServletRequest req, HollowUISession session, VelocityContext ctx) {
         List<HistoryOverviewRow> rows = getHistoryOverview();
-        
+
         ctx.put("overviewDisplayHeaders", ui.getOverviewDisplayHeaders());
         ctx.put("overviewRows", rows);
     }
-    
+
     public void sendJson(HttpServletRequest request, HttpServletResponse response) {
-    	List<HistoryOverviewRow> rows = getHistoryOverview();
-    	
-    	try {
-			PrintWriter out = response.getWriter();
-			Gson gson = new Gson();
-			String json = gson.toJson(rows);
-			out.println(json);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-    	
+        List<HistoryOverviewRow> rows = getHistoryOverview();
+
+        try {
+            PrintWriter out = response.getWriter();
+            Gson gson = new Gson();
+            String json = gson.toJson(rows);
+            out.println(json);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
     }
-    
+
     private List<HistoryOverviewRow> getHistoryOverview() {
-    	List<HistoryOverviewRow> rows = new ArrayList<HistoryOverviewRow>();
-    	
-        for(HollowHistoricalState state : ui.getHistory().getHistoricalStates()) {
+        List<HistoryOverviewRow> rows = new ArrayList<HistoryOverviewRow>();
+
+        for (HollowHistoricalState state : ui.getHistory().getHistoricalStates()) {
             ChangeBreakdown totalBreakdown = new ChangeBreakdown();
 
             Map<String, ChangeBreakdown> topLevelChangesByType = new HashMap<String, ChangeBreakdown>();
 
-            for(Map.Entry<String, HollowHistoricalStateTypeKeyOrdinalMapping> entry : state.getKeyOrdinalMapping().getTypeMappings().entrySet()) {
+            for (Map.Entry<String, HollowHistoricalStateTypeKeyOrdinalMapping> entry : state.getKeyOrdinalMapping().getTypeMappings().entrySet()) {
                 topLevelChangesByType.put(entry.getKey(), new ChangeBreakdown(entry.getValue()));
                 totalBreakdown.addTypeBreakown(entry.getValue());
             }
@@ -81,21 +83,21 @@ public class HistoryOverviewPage extends HistoryPage {
 
             rows.add(new HistoryOverviewRow(VersionTimestampConverter.getTimestamp(state.getVersion(), ui.getTimeZone()), state.getVersion(), totalBreakdown, topLevelChangesByType, overviewDisplayHeaderValues, reshardingInvocationHeader));
         }
-        
+
         return rows;
-    	
+
     }
-    
+
 
     private String[] getOverviewDisplayHeaderValues(HollowHistoricalState state, String[] overviewDisplayHeaders) {
         String values[] = new String[overviewDisplayHeaders.length];
-        
+
         Map<String, String> nextStateHeaders = getNextStateHeaderTags(state);
-        
-        for(int i=0;i<overviewDisplayHeaders.length;i++) {
+
+        for (int i = 0; i < overviewDisplayHeaders.length; i++) {
             values[i] = nextStateHeaders.get(overviewDisplayHeaders[i]);
         }
-        
+
         return values;
     }
 
@@ -103,10 +105,10 @@ public class HistoryOverviewPage extends HistoryPage {
         Map<String, String> nextStateHeaders = getNextStateHeaderTags(state);
         return nextStateHeaders.get(HEADER_TAG_TYPE_RESHARDING_INVOKED);
     }
-    
+
     private Map<String, String> getNextStateHeaderTags(HollowHistoricalState state) {
         Map<String, String> toTags = ui.getHistory().getLatestState().getHeaderTags();
-        if(state.getNextState() != null) {
+        if (state.getNextState() != null) {
             toTags = state.getNextState().getHeaderEntries();
         }
         return toTags;
@@ -117,7 +119,8 @@ public class HistoryOverviewPage extends HistoryPage {
         private int addedRecords;
         private int removedRecords;
 
-        public ChangeBreakdown() { }
+        public ChangeBreakdown() {
+        }
 
         public ChangeBreakdown(HollowHistoricalStateTypeKeyOrdinalMapping keyMapping) {
             addTypeBreakown(keyMapping);

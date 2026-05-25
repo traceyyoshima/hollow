@@ -27,8 +27,10 @@ import com.netflix.hollow.core.write.HollowBlobWriter;
 import com.netflix.hollow.core.write.HollowObjectTypeWriteState;
 import com.netflix.hollow.core.write.HollowObjectWriteRecord;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -99,9 +101,9 @@ public class HollowObjectReverseDeltaTest {
         PopulatedOrdinalListener listener = typeState.getListener(PopulatedOrdinalListener.class);
         Assert.assertEquals(expectedValuesInOrdinalPosition.length, listener.getPopulatedOrdinals().length());
 
-        for(int i=0;i<expectedValuesInOrdinalPosition.length;i++) {
-            if(expectedValuesInOrdinalPosition[i] != -1) {
-                if(expectedValuesInOrdinalPosition[i] < 0)
+        for (int i = 0; i < expectedValuesInOrdinalPosition.length; i++) {
+            if (expectedValuesInOrdinalPosition[i] != -1) {
+                if (expectedValuesInOrdinalPosition[i] < 0)
                     Assert.assertFalse(listener.getPopulatedOrdinals().get(i));
                 else
                     Assert.assertTrue(listener.getPopulatedOrdinals().get(i));
@@ -132,7 +134,6 @@ public class HollowObjectReverseDeltaTest {
         writer.writeSnapshot(baos);
         return baos.toByteArray();
     }
-
 
 
 }

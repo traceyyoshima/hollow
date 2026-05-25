@@ -19,12 +19,14 @@ package com.netflix.hollow.jsonadapter.util;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
+
 import java.io.PrintStream;
 
 public class JsonUtil {
     public static void print(JsonNode node) throws Exception {
         print(node.traverse());
     }
+
     public static void print(JsonParser parser) throws Exception {
         JsonToken token = parser.nextToken();
         print(parser, token, 0, System.out);

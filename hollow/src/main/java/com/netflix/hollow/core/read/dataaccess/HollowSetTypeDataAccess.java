@@ -23,7 +23,7 @@ import com.netflix.hollow.core.schema.HollowSetSchema;
 /**
  * A handle for all of the records of a specific SET type in a Hollow dataset.  The most common type of {@link HollowSetTypeDataAccess}
  * is a {@link HollowSetTypeReadState}.
- * 
+ *
  * @see HollowSetSchema
  */
 public interface HollowSetTypeDataAccess extends HollowCollectionTypeDataAccess {
@@ -36,7 +36,7 @@ public interface HollowSetTypeDataAccess extends HollowCollectionTypeDataAccess 
      * Generally, the method {@link #findElement(int, Object...)} may be more useful.
      *
      * @param ordinal the ordinal
-     * @param value the value
+     * @param value   the value
      * @return whether or not the <b>unhashed</b> set at the specified ordinal contains the specified element ordinal.
      */
     boolean contains(int ordinal, int value);
@@ -44,13 +44,13 @@ public interface HollowSetTypeDataAccess extends HollowCollectionTypeDataAccess 
     /**
      * Generally, the method {@link #findElement(int, Object...)} may be more useful.
      *
-     * @param ordinal the ordinal
-     * @param value the value
+     * @param ordinal  the ordinal
+     * @param value    the value
      * @param hashCode the hash code
      * @return whether or not the set at the specified ordinal contains the specified element ordinal with the specified hashCode.
      */
     boolean contains(int ordinal, int value, int hashCode);
-    
+
     /**
      * Returns The matching ordinal of the element from the set at the specified ordinal which matches the provided hash key.
      *
@@ -63,7 +63,7 @@ public interface HollowSetTypeDataAccess extends HollowCollectionTypeDataAccess 
     int relativeBucketValue(int ordinal, int bucketIndex);
 
     /**
-     * @param ordinal the ordinal
+     * @param ordinal  the ordinal
      * @param hashCode the hash code
      * @return a {@link HollowOrdinalIterator} over any elements from the set at the specified which potentially match the specified hashCode.
      */

@@ -16,9 +16,11 @@
 package com.netflix.hollow.api.codegen;
 
 import com.netflix.hollow.core.write.objectmapper.HollowPrimaryKey;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.Test;
 
 public class HollowPrimitiveTypesAPIGeneratorTest extends AbstractHollowAPIGeneratorTest {
@@ -33,7 +35,7 @@ public class HollowPrimitiveTypesAPIGeneratorTest extends AbstractHollowAPIGener
     }
 
     @SuppressWarnings("unused")
-    @HollowPrimaryKey(fields = { "id" })
+    @HollowPrimaryKey(fields = {"id"})
     static class Movie {
         int id;
 

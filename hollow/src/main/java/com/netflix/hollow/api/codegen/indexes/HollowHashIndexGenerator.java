@@ -29,6 +29,7 @@ import com.netflix.hollow.core.HollowDataset;
 import com.netflix.hollow.core.index.HollowHashIndexResult;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.schema.HollowSchemaSorter;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -75,14 +76,14 @@ public class HollowHashIndexGenerator extends HollowIndexGenerator {
         builder.append("public class " + className + " extends " + AbstractHollowHashIndex.class.getSimpleName() + "<" + apiClassname + "> {\n\n");
 
         builder.append("    public " + className + "(HollowConsumer consumer, String queryType, String selectFieldPath, String... matchFieldPaths) {\n");
-        builder.append("        super(consumer, " + isListenToDataRefreah +", queryType, selectFieldPath, matchFieldPaths);\n");
+        builder.append("        super(consumer, " + isListenToDataRefreah + ", queryType, selectFieldPath, matchFieldPaths);\n");
         builder.append("    }\n\n");
 
         builder.append("    public " + className + "(HollowConsumer consumer, boolean isListenToDataRefresh, String queryType, String selectFieldPath, String... matchFieldPaths) {\n");
         builder.append("        super(consumer, isListenToDataRefresh, queryType, selectFieldPath, matchFieldPaths);\n");
         builder.append("    }\n\n");
 
-        for(HollowSchema schema : schemaList) {
+        for (HollowSchema schema : schemaList) {
             if (!includeType(schema, dataset))
                 continue;
 

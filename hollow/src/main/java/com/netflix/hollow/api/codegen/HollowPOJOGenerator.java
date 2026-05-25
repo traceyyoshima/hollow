@@ -24,6 +24,7 @@ import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.core.util.HollowWriteStateCreator;
 import com.netflix.hollow.core.write.HollowWriteStateEngine;
 import com.netflix.hollow.core.write.objectmapper.HollowObjectMapper;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -31,11 +32,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * This class is used to generate java code which defines POJOs, which can in turn be used to populate a 
+ * This class is used to generate java code which defines POJOs, which can in turn be used to populate a
  * {@link HollowWriteStateEngine} via a {@link HollowObjectMapper}
- * 
+ * <p>
  * The generated java code is based on a data model (defined by a set of {@link HollowSchema}).
- *
+ * <p>
  * You may also run the main() method directly.
  */
 public class HollowPOJOGenerator {
@@ -86,8 +87,9 @@ public class HollowPOJOGenerator {
     /**
      * Usage: java HollowPOJOGenerator --argName1=argValue1 --argName2==argValue2. See {@link GeneratorArguments}
      * for available arguments.
+     *
      * @param args the arguments
-     * @throws IOException if the POJOs cannot be created
+     * @throws IOException            if the POJOs cannot be created
      * @throws ClassNotFoundException if the class for a data type cannot be loaded
      */
     public static void main(String[] args) throws IOException, ClassNotFoundException {

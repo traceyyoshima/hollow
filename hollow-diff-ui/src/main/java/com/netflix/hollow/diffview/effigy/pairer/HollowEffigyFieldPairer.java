@@ -22,6 +22,7 @@ import com.netflix.hollow.core.schema.HollowMapSchema;
 import com.netflix.hollow.core.schema.HollowSchema;
 import com.netflix.hollow.diffview.effigy.HollowEffigy;
 import com.netflix.hollow.diffview.effigy.HollowEffigy.Field;
+
 import java.util.List;
 import java.util.Map;
 
@@ -61,7 +62,7 @@ public abstract class HollowEffigyFieldPairer {
             if (from.getValue() == null || to.getValue() == null) {
                 return from.getValue() != to.getValue();
             }
-            if(isLeafNode())
+            if (isLeafNode())
                 return !from.getValue().equals(to.getValue());
             return false;
         }
@@ -69,47 +70,53 @@ public abstract class HollowEffigyFieldPairer {
         public HollowEffigy.Field getFrom() {
             return from;
         }
+
         public HollowEffigy.Field getTo() {
             return to;
         }
+
         public int getFromIdx() {
             return fromIdx;
         }
+
         public int getToIdx() {
             return toIdx;
         }
+
         public boolean isLeafNode() {
             return (from != null && from.getValue() != null) ? from.isLeafNode() : to == null ? true : to.isLeafNode();
         }
+
         public boolean isDiff() {
             return isDiff;
         }
+
         public boolean isOrderingDiff() {
             return fromIdx != toIdx;
         }
     }
 
     public static List<EffigyFieldPair> pair(HollowEffigy from, HollowEffigy to, Map<String, PrimaryKey> matchHints) {
-        if(from == null || to == null)
+        if (from == null || to == null)
             return new HollowEffigyNullPartnerPairer(from, to).pair();
 
-        if(from.getDataAccess() == null)
+        if (from.getDataAccess() == null)
             return new HollowEffigyObjectPairer(from, to).pair();
-        
+
         HollowSchema schema = from.getDataAccess().getSchema();
-        
-        switch(schema.getSchemaType()) {
-        case OBJECT:
-            return new HollowEffigyObjectPairer(from, to).pair();
-        case MAP:
-            String keyType = ((HollowMapSchema)schema).getKeyType();
-            return new HollowEffigyMapPairer(from, to, matchHints.get(keyType)).pair();
-        case LIST:
-        case SET:
-            String elementType = ((HollowCollectionSchema)schema).getElementType();
-            return new HollowEffigyCollectionPairer(from, to, matchHints.get(elementType)).pair();
+
+        switch (schema.getSchemaType()) {
+            case OBJECT:
+                return new HollowEffigyObjectPairer(from, to).pair();
+            case MAP:
+                String keyType = ((HollowMapSchema) schema).getKeyType();
+                return new HollowEffigyMapPairer(from, to, matchHints.get(keyType)).pair();
+            case LIST:
+            case SET:
+                String elementType = ((HollowCollectionSchema) schema).getElementType();
+                return new HollowEffigyCollectionPairer(from, to, matchHints.get(elementType)).pair();
         }
-        
+
         throw new IllegalArgumentException("I don't know how to pair fields for type " + schema.getName() + "(" + schema.getSchemaType() + ")");
     }
 }

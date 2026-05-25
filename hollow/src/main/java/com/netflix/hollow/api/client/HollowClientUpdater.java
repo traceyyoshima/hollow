@@ -30,6 +30,7 @@ import com.netflix.hollow.core.read.filter.HollowFilterConfig;
 import com.netflix.hollow.core.read.filter.TypeFilter;
 import com.netflix.hollow.core.schema.HollowSchemaHash;
 import com.netflix.hollow.core.util.HollowObjectHashCodeFinder;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -110,7 +111,7 @@ public class HollowClientUpdater {
     public void setSkipShardUpdateWithNoAdditions(boolean skipTypeShardUpdateWithNoAdditions) {
         this.skipTypeShardUpdateWithNoAdditions = skipTypeShardUpdateWithNoAdditions;
         HollowDataHolder dataHolder = hollowDataHolderVolatile;
-        if(dataHolder != null)
+        if (dataHolder != null)
             dataHolder.getStateEngine().setSkipTypeShardUpdateWithNoAdditions(skipTypeShardUpdateWithNoAdditions);
     }
 
@@ -119,11 +120,11 @@ public class HollowClientUpdater {
      *
      * @param requestedVersion the version to update the client to
      * @return true  if the update was either successfully completed and the updated version is the same as the requested version,
-     *               or no updates were applied because the current version is the same as what the version would be after the updates were applied.
-     *         false if the update completed but the client's updated version is not the same as the requested version, likely due to
-     *               the requested version not being present in the data
+     * or no updates were applied because the current version is the same as what the version would be after the updates were applied.
+     * false if the update completed but the client's updated version is not the same as the requested version, likely due to
+     * the requested version not being present in the data
      * @throws IllegalArgumentException if no data could be retrieved for that version or any earlier versions
-     * @throws Throwable if any other exception occurred and the client could not be updated
+     * @throws Throwable                if any other exception occurred and the client could not be updated
      */
     /*
      * Note that this method is synchronized and it is the only method that modifies the
@@ -133,6 +134,7 @@ public class HollowClientUpdater {
     public synchronized boolean updateTo(long requestedVersion) throws Throwable {
         return updateTo(new HollowConsumer.VersionInfo(requestedVersion));
     }
+
     public synchronized boolean updateTo(HollowConsumer.VersionInfo requestedVersionInfo) throws Throwable {
         long requestedVersion = requestedVersionInfo.getVersion();
         if (requestedVersion == getCurrentVersionId()) {
@@ -163,14 +165,14 @@ public class HollowClientUpdater {
 
         try {
             HollowUpdatePlan updatePlan = shouldCreateSnapshotPlan(requestedVersionInfo)
-                ? planner.planInitializingUpdate(requestedVersionInfo)
-                : planner.planUpdate(hollowDataHolderVolatile.getCurrentVersion(), requestedVersionInfo,
-                        doubleSnapshotConfig.allowDoubleSnapshot());
+                    ? planner.planInitializingUpdate(requestedVersionInfo)
+                    : planner.planUpdate(hollowDataHolderVolatile.getCurrentVersion(), requestedVersionInfo,
+                    doubleSnapshotConfig.allowDoubleSnapshot());
             LOG.info(String.format("Hollow update plan: beforeVersion=%s, requestedVersion=%s, updatePlan={%s}", beforeVersion, requestedVersion, updatePlan));
 
             for (HollowConsumer.RefreshListener listener : localListeners)
                 if (listener instanceof HollowConsumer.TransitionAwareRefreshListener)
-                    ((HollowConsumer.TransitionAwareRefreshListener)listener).transitionsPlanned(beforeVersion, requestedVersion, updatePlan.isSnapshotPlan(), updatePlan.getTransitionSequence());
+                    ((HollowConsumer.TransitionAwareRefreshListener) listener).transitionsPlanned(beforeVersion, requestedVersion, updatePlan.isSnapshotPlan(), updatePlan.getTransitionSequence());
 
             if (updatePlan.destinationVersion() == HollowConstants.VERSION_NONE
                     && requestedVersion != HollowConstants.VERSION_LATEST) {
@@ -215,25 +217,26 @@ public class HollowClientUpdater {
                     forceDoubleSnapshot = false;
                 }
             } else {    // 0 snapshot and 1+ delta transitions
-                hollowDataHolderVolatile.update(updatePlan, localListeners, () -> {});
+                hollowDataHolderVolatile.update(updatePlan, localListeners, () -> {
+                });
             }
 
-            for(HollowConsumer.RefreshListener refreshListener : localListeners)
+            for (HollowConsumer.RefreshListener refreshListener : localListeners)
                 refreshListener.refreshSuccessful(beforeVersion, getCurrentVersionId(), requestedVersion);
 
             metrics.updateTypeStateMetrics(getStateEngine(), requestedVersion);
-            if(metricsCollector != null)
+            if (metricsCollector != null)
                 metricsCollector.collect(metrics);
 
             initialLoad.complete(getCurrentVersionId()); // only set the first time
             metrics.setLastRefreshEndNs(System.nanoTime());
             return getCurrentVersionId() == requestedVersion;
-        } catch(Throwable th) {
+        } catch (Throwable th) {
             forceDoubleSnapshotNextUpdate();
             metrics.updateRefreshFailed();
-            if(metricsCollector != null)
+            if (metricsCollector != null)
                 metricsCollector.collect(metrics);
-            for(HollowConsumer.RefreshListener refreshListener : localListeners)
+            for (HollowConsumer.RefreshListener refreshListener : localListeners)
                 refreshListener.refreshFailed(beforeVersion, getCurrentVersionId(), requestedVersion, th);
 
             // intentionally omitting a call to initialLoad.completeExceptionally(th), for producers
@@ -245,10 +248,10 @@ public class HollowClientUpdater {
     }
 
     public synchronized void addRefreshListener(HollowConsumer.RefreshListener refreshListener,
-            HollowConsumer c) {
+                                                HollowConsumer c) {
         if (refreshListener instanceof HollowConsumer.RefreshRegistrationListener) {
             if (!refreshListeners.contains(refreshListener)) {
-                ((HollowConsumer.RefreshRegistrationListener)refreshListener).onBeforeAddition(c);
+                ((HollowConsumer.RefreshRegistrationListener) refreshListener).onBeforeAddition(c);
             }
             refreshListeners.add(refreshListener);
         } else {
@@ -257,10 +260,10 @@ public class HollowClientUpdater {
     }
 
     public synchronized void removeRefreshListener(HollowConsumer.RefreshListener refreshListener,
-            HollowConsumer c) {
+                                                   HollowConsumer c) {
         if (refreshListeners.remove(refreshListener)) {
             if (refreshListener instanceof HollowConsumer.RefreshRegistrationListener) {
-                ((HollowConsumer.RefreshRegistrationListener)refreshListener).onAfterRemoval(c);
+                ((HollowConsumer.RefreshRegistrationListener) refreshListener).onAfterRemoval(c);
             }
         }
     }
@@ -268,7 +271,7 @@ public class HollowClientUpdater {
     public long getCurrentVersionId() {
         HollowDataHolder hollowDataHolderLocal = hollowDataHolderVolatile;
         return hollowDataHolderLocal != null ? hollowDataHolderLocal.getCurrentVersion()
-            : HollowConstants.VERSION_NONE;
+                : HollowConstants.VERSION_NONE;
     }
 
     public void forceDoubleSnapshotNextUpdate() {
@@ -280,14 +283,14 @@ public class HollowClientUpdater {
      */
     boolean shouldCreateSnapshotPlan(HollowConsumer.VersionInfo incomingVersionInfo) {
         if (getCurrentVersionId() == HollowConstants.VERSION_NONE
-        || (forceDoubleSnapshot && doubleSnapshotConfig.allowDoubleSnapshot())) {
+                || (forceDoubleSnapshot && doubleSnapshotConfig.allowDoubleSnapshot())) {
             return true;
         }
 
         if (doubleSnapshotConfig.doubleSnapshotOnSchemaChange() == true) {
             // double snapshot on schema change relies on presence of a header tag in incoming version metadata
             if (incomingVersionInfo.getAnnouncementMetadata() == null
-             || !incomingVersionInfo.getAnnouncementMetadata().isPresent()) {
+                    || !incomingVersionInfo.getAnnouncementMetadata().isPresent()) {
                 LOG.warning("Double snapshots on schema change are enabled and its functioning depends on " +
                         "visibility into incoming version's schema through metadata but NO metadata was available " +
                         "for version " + incomingVersionInfo.getVersion() + ". Check that the mechanism that triggered " +

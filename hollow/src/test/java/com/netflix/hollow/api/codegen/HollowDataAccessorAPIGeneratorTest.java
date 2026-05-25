@@ -42,7 +42,7 @@ public class HollowDataAccessorAPIGeneratorTest extends AbstractHollowAPIGenerat
         assertClassHasGeneratedAnnotation(PACKAGE_NAME + ".StringGenerated");
     }
 
-    @HollowPrimaryKey(fields="id")
+    @HollowPrimaryKey(fields = "id")
     static class Movie {
         int id;
 
